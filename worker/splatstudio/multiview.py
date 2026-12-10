@@ -14,7 +14,7 @@ import sys
 import tempfile
 from collections.abc import Callable
 from contextlib import closing
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from itertools import islice, pairwise
 from pathlib import Path
 
@@ -31,7 +31,6 @@ class TrainingPreset:
     resolution: int
     steps: int
     max_splats: int
-    dense_refinement: bool = False
 
 
 PRESETS = {
@@ -41,9 +40,6 @@ PRESETS = {
 
 MIN_VIEWS = 3
 PAIR_VIEWS = 2
-# The measured well-covered bowl registered 40 cameras. Keep the baseline
-# growth rate for sparse captures, where additional splits can amplify errors.
-DENSE_REFINEMENT_MIN_VIEWS = 40
 VIDEO_FRAME_BUDGET = {"standard": 48, "high": 80}
 DENSE_VIDEO_FRAME_BUDGET = 80
 MIN_POINTS = 30
@@ -708,8 +704,6 @@ def _train(
         "--export-name",
         "scene.ply",
     ]
-    if preset.dense_refinement:
-        command.extend(("--growth-select-fraction", "0.12"))
     # Brush inherits the worker's process group so an app cancellation stops
     # both processes. Also stop the child for an interrupt handled here.
     with log_path.open("wb", buffering=0) as log, _launch_brush(command, run) as brush:
@@ -921,12 +915,6 @@ def reconstruct(
         )
         progress("Registering cameras", 0.42)
 
-        if (
-            not clips
-            and quality == "standard"
-            and len(registered) >= DENSE_REFINEMENT_MIN_VIEWS
-        ):
-            preset = replace(preset, dense_refinement=True)
         progress("Training Gaussian splat", 0.42)
         export = _train(executable, posed, run, preset, workdir / "brush.log", progress)
         progress("Training Gaussian splat", 0.93)

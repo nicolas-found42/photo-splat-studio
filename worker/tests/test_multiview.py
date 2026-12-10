@@ -421,27 +421,6 @@ class MultiViewTests(unittest.TestCase):
         self.assertLess(callbacks[0][1], 0.93)
         self.assertNotIn("--growth-select-fraction", start.call_args.args[0])
 
-    def test_dense_photo_training_passes_measured_refinement_parameters(self):
-        preset = dataclasses.replace(
-            multiview.PRESETS["standard"], dense_refinement=True
-        )
-        with patch.object(multiview.subprocess, "Popen") as start:
-            brush = start.return_value.__enter__.return_value
-            brush.stdout = []
-            brush.wait.return_value = 0
-            multiview._train(
-                self.root / "brush",
-                self.root / "posed",
-                self.root,
-                preset,
-                self.root / "brush.log",
-                lambda *_: None,
-            )
-        command = start.call_args.args[0]
-        self.assertEqual(
-            command[-2:], ["--growth-select-fraction", "0.12"]
-        )
-
     def test_camera_metadata_uses_the_same_normalized_world_as_the_splat(self):
         model = pycolmap.Reconstruction()
         model.add_camera_with_trivial_rig(
