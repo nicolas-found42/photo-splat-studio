@@ -12,7 +12,7 @@ Platform-specific native dependencies
 
 ## Get the source
 
-Open the [Photo Splat Studio release page](https://github.com/nicolas-found42/photo-splat-studio/releases) for the version of the installed application. Fetch the PyCOLMAP source archive and its SHA-256 from the same release as the binary package. Extract the archive with any tar utility. Read `documentation/source-lock.json` for each archived filename, platform wheel digest and upstream source URL. Provide the matching source archive as a direct public attachment, without relying on a written offer.
+Open the [Photo Splat Studio release page](https://github.com/nicolas-found42/photo-splat-studio/releases) for the version of the installed application. Fetch the corresponding source archive and its SHA-256 from the same release as the binary package. Extract the archive with any tar utility. Read `documentation/source-lock.json` for each archived filename, platform wheel digest and upstream source URL. Provide the matching source archive as a direct public attachment, without relying on a written offer.
 
 ## Rebuild inputs
 
@@ -22,6 +22,6 @@ Open the [Photo Splat Studio release page](https://github.com/nicolas-found42/ph
 
 ## Prepare the release attachment
 
-Run `python tools/build_corresponding_source.py --project-ref <candidate-tag>` from the project checkout. The script verifies all source SHA-256 values and optionally archives tracked project source from that exact candidate ref. An already populated cache can be supplied using `--cache`. Attach the generated `pycolmap-4.2.1-sources.tar` and its printed SHA-256 to each binary release that uses these specific wheels. Verify the public download and checksum before announcing installer availability.
+Run `python tools/build_corresponding_source.py --project-ref <candidate-tag>` from the project checkout. The script verifies all source SHA-256 values and optionally archives tracked project source from that exact candidate ref. An already populated cache can be supplied using `--cache`. Attach the generated `photo-splat-studio-sources.tar` and its printed SHA-256 to each binary release that uses these specific wheels. It includes the matching PyAV and FFmpeg source under `sources/pyav/`. Verify the public download and checksum before announcing installer availability.
 
-This archive documents the source coverage for PyCOLMAP and the bundled GCC/OpenMP libraries used by that wheel. Other third-party components have their own notices in the worker. Pairing the archive with the actual published installer and confirming the release's combined license obligations are separate release steps.
+The PyCOLMAP section documents the source coverage for PyCOLMAP and the bundled GCC/OpenMP libraries used by its wheels. See the [PyAV and FFmpeg source instructions](../pyav-upstream/README.md) for the video libraries.

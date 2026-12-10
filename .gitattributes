@@ -1,2 +1,4 @@
 # Preserve the original upstream license files byte-for-byte.
 licenses/pycolmap-upstream/*.txt -text whitespace=-blank-at-eof
+# Upstream unified-diff context uses a single space for an empty source line.
+licenses/pyav-upstream/FFmpeg-upstream-configure.patch -text whitespace=-blank-at-eol

@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import importlib.metadata
+import json
 import os
 import platform
 import re
@@ -81,6 +82,7 @@ TARGETS = {
 }
 
 NOTICE_PACKAGES = (
+    "av",
     "flatbuffers",
     "numpy",
     "onnxruntime",
@@ -233,7 +235,14 @@ def build(cache: Path) -> Path:
             cwd=ROOT, env=env, check=True,
         )
         built = stage / "dist" / "photo-splat-worker"
-        bundled_assets = built / "_internal" / "assets"
+        internal = built / "_internal"
+        video_lock_file = ROOT / "licenses" / "pyav-upstream" / "source-lock.json"
+        video_lock = json.loads(video_lock_file.read_text(encoding="utf-8"))
+        expected_video_libraries = video_lock["wheels"][target]["vendored_files"]
+        missing = [name for name in expected_video_libraries if not (internal / name).is_file()]
+        if missing:
+            raise RuntimeError(f"PyInstaller did not bundle the expected PyAV libraries: {', '.join(missing)}.")
+        bundled_assets = internal / "assets"
         verify(bundled_assets / DEPTH.name, DEPTH.sha256)
         # PyInstaller may reclassify and re-sign executables even if marked as data.
         # Stage the stock engine after collection to retain its exact upstream bytes.

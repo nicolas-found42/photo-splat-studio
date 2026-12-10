@@ -1,0 +1,327 @@
+{
+  "pyav": "19.0.2",
+  "ffmpeg": "9.0.2",
+  "ffmpeg_recipe": "9.0.2-1",
+  "wheels": {
+    "macos-arm64": {
+      "name": "av-19.0.2-cp312-abi3-macosx_14_0_arm64.whl",
+      "sha256": "b0dff6dfcc6ff9944fbbff15bc4ee2d90a2c1695d493bdea96e86f48823e9feb",
+      "bytes": 18556422,
+      "vendored_files": [
+        "av/.dylibs/libSvtAv1Enc.4.2.0.dylib",
+        "av/.dylibs/libavcodec.63.1.102.dylib",
+        "av/.dylibs/libavdevice.63.1.102.dylib",
+        "av/.dylibs/libavfilter.12.1.102.dylib",
+        "av/.dylibs/libavformat.63.1.102.dylib",
+        "av/.dylibs/libavutil.61.1.102.dylib",
+        "av/.dylibs/libdav1d.7.dylib",
+        "av/.dylibs/libopus.0.dylib",
+        "av/.dylibs/libsharpyuv.0.1.2.dylib",
+        "av/.dylibs/libswresample.7.1.102.dylib",
+        "av/.dylibs/libswscale.10.1.102.dylib",
+        "av/.dylibs/libvmaf.3.dylib",
+        "av/.dylibs/libvpx.12.dylib",
+        "av/.dylibs/libwebp.7.2.0.dylib",
+        "av/.dylibs/libwebpmux.3.1.2.dylib",
+        "av/.dylibs/libx264.165.dylib",
+        "av/.dylibs/libx265.217.dylib"
+      ],
+      "vendored_bytes": 38940544
+    },
+    "linux-x64": {
+      "name": "av-19.0.2-cp312-abi3-manylinux_2_28_x86_64.whl",
+      "sha256": "9c1da7aad0fa6c13b4a5c1e7985be0d13f8526a96284573acaf3d55ead6d3fe8",
+      "bytes": 34990159,
+      "vendored_files": [
+        "av.libs/libSvtAv1Enc-cc8e453e.so.4.2.0",
+        "av.libs/libXau-154567c4.so.6.0.0",
+        "av.libs/libasound-c7818c60.so.2.0.0",
+        "av.libs/libavcodec-d61378e8.so.63.1.102",
+        "av.libs/libavdevice-c9c4901c.so.63.1.102",
+        "av.libs/libavfilter-6a4661f8.so.12.1.102",
+        "av.libs/libavformat-7f5186bf.so.63.1.102",
+        "av.libs/libavutil-8f0ab4ee.so.61.1.102",
+        "av.libs/libdav1d-0fe430b9.so.7.0.0",
+        "av.libs/libdrm-b0291a67.so.2.4.0",
+        "av.libs/libgmp-8c6c054f.so.10.5.0",
+        "av.libs/libgnutls-e2125fb5.so.30.42.0",
+        "av.libs/libhogweed-e2118ea2.so.7.0",
+        "av.libs/libnettle-6eb03162.so.9.0",
+        "av.libs/libopus-114e2b1a.so.0.11.1",
+        "av.libs/libsharpyuv-48a062bd.so.0.1.2",
+        "av.libs/libswresample-d0a74e06.so.7.1.102",
+        "av.libs/libswscale-cd7831fd.so.10.1.102",
+        "av.libs/libunistring-09f6121d.so.5.2.1",
+        "av.libs/libvmaf-258f7447.so.3.2.0",
+        "av.libs/libvpl-e4e9cae8.so.2.16",
+        "av.libs/libvpx-e67815b1.so.12.1.0",
+        "av.libs/libwebp-0c5118d0.so.7.2.0",
+        "av.libs/libwebpmux-e1880640.so.3.1.2",
+        "av.libs/libx264-d6533a8d.so.165",
+        "av.libs/libx265-eebb7db1.so.217",
+        "av.libs/libxcb-5ddf6756.so.1.1.0",
+        "av.libs/libxcb-shape-7716c890.so.0.0.0",
+        "av.libs/libxcb-shm-0be6dfbf.so.0.0.0",
+        "av.libs/libxcb-xfixes-6de855b8.so.0.0.0"
+      ],
+      "vendored_bytes": 105096862
+    },
+    "windows-x64": {
+      "name": "av-19.0.2-cp312-abi3-win_amd64.whl",
+      "sha256": "3ce5a1d7b916d13c16ac58f1756f0fee4af2d53f02bc1403e18550b50d375a22",
+      "bytes": 28150949,
+      "vendored_files": [
+        "av.libs/avcodec-63-2756d4fffb772585dcdece87427716a4.dll",
+        "av.libs/avdevice-63-2b26d22512639c049532c0bc6f6c022f.dll",
+        "av.libs/avfilter-12-87c7677b784d3ea4ecceb3e6cae9c9f1.dll",
+        "av.libs/avformat-63-e8c4f8fc30664f2b7e85dcc683bd4b0d.dll",
+        "av.libs/avutil-61-e540ec7976bbd26a4a94dc737be3001c.dll",
+        "av.libs/libSvtAv1Enc-7a2b2046575991edd70ef501ca085458.dll",
+        "av.libs/libdav1d-5469d6ef7baf7426269a9483c24587b7.dll",
+        "av.libs/libgcc_s_seh-1-3e3b83c1f8de213bb810010a5622b180.dll",
+        "av.libs/libiconv-2-5e7e51fe6a6e182df6c9f30f41700345.dll",
+        "av.libs/libopus-0-278e2dd25a2793d306204c9d966fe0de.dll",
+        "av.libs/libsharpyuv-90c3f670f207c806d3e44db799e78832.dll",
+        "av.libs/libstdc++-6-7ad22040206bf70776b13a24ec3f87b2.dll",
+        "av.libs/libvmaf-e1698aa5c58a07400697833b5f19b0a3.dll",
+        "av.libs/libvpl-45cd70cb42c579529a30ad6fc282c626.dll",
+        "av.libs/libvpx-1-dd81d2b55a771749d485047772201cc1.dll",
+        "av.libs/libwebp-abac96c4759f9eb9b31588c8a839816c.dll",
+        "av.libs/libwebpmux-0b9545d83accdb1110a7efa5d1c54007.dll",
+        "av.libs/libwinpthread-1-3e9f18fdf7e856e1e9fedd138e84e874.dll",
+        "av.libs/libx264-165-0f71f37cf3f3ee0e2ecac2b06829e9ff.dll",
+        "av.libs/libx265-ee9d492f3fb55d0a3b564bb1bf4f6822.dll",
+        "av.libs/swresample-7-4f9462a1fb73b949ccad2774dd941624.dll",
+        "av.libs/swscale-10-9af0a10ad7003982e48548ff39e98465.dll",
+        "av.libs/zlib1-4d767210e087ff082d94ef0a09ddc7f8.dll"
+      ],
+      "vendored_bytes": 67240448
+    }
+  },
+  "sources": [
+    {
+      "component": "amf-headers",
+      "name": "AMF-headers-v1.5.2.tar.gz",
+      "url": "https://github.com/GPUOpen-LibrariesAndSDKs/AMF/releases/download/v1.5.2/AMF-headers-v1.5.2.tar.gz",
+      "sha256": "d3c12eb324edf05e214608b6a395a51dd95770ed9d45520185d6c3a206811c99",
+      "bytes": 83716
+    },
+    {
+      "component": "PyAV",
+      "name": "PyAV-v19.0.2-a4ad0133b13eb84067dc6e8105eb1fc8f8b93c4f.tar.gz",
+      "url": "https://codeload.github.com/PyAV-Org/PyAV/tar.gz/a4ad0133b13eb84067dc6e8105eb1fc8f8b93c4f",
+      "sha256": "e077ad398b1529e1e8bc2baf3f0d84a3dd0a353b6567ffde1624e6ae2d214a99",
+      "bytes": 290760
+    },
+    {
+      "component": "libsvtav1",
+      "name": "SVT-AV1-v4.2.0.tar.bz2",
+      "url": "https://gitlab.com/AOMediaCodec/SVT-AV1/-/archive/v4.2.0/SVT-AV1-v4.2.0.tar.bz2",
+      "sha256": "512f2ea5649e3e76c2dddcc25c2556fb67a9582baaab207c9c96161c94659dad",
+      "bytes": 10334915
+    },
+    {
+      "component": "alsa-lib",
+      "name": "alsa-lib-1.2.14.tar.bz2",
+      "url": "https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.14.tar.bz2",
+      "sha256": "be9c88a0b3604367dd74167a2b754a35e142f670292ae47a2fdef27a2ee97a32",
+      "bytes": 1115517
+    },
+    {
+      "component": "PyAV sdist",
+      "name": "av-19.0.2.tar.gz",
+      "url": "https://files.pythonhosted.org/packages/23/01/76b6bf563fe907597cf58f10d10168e93fe588b6db9f2658db87e87efa7e/av-19.0.2.tar.gz",
+      "sha256": "bebbc52598886480f4d861c575dc2b020785d6c04e1308680ddcc545e1b94c66",
+      "bytes": 4277157
+    },
+    {
+      "component": "lamer",
+      "name": "bwlame-3ffd14f5531e0e5078e31eba4b2fb6ccc277b843.tar.gz",
+      "url": "https://codeload.github.com/basswood-io/bwlame/tar.gz/3ffd14f5531e0e5078e31eba4b2fb6ccc277b843",
+      "sha256": "b9b255f8b58e99c052eb7cfc78daea096d967d08c080fe74455b212e00132995",
+      "bytes": 404880
+    },
+    {
+      "component": "dav1d",
+      "name": "dav1d-1.5.4.tar.bz2",
+      "url": "https://code.videolan.org/videolan/dav1d/-/archive/1.5.4/dav1d-1.5.4.tar.bz2",
+      "sha256": "2abfb0c89212e6e4733a54e0ae509ec00a5b845a6360946f918806e14aedb011",
+      "bytes": 1228274
+    },
+    {
+      "component": "ffmpeg",
+      "name": "ffmpeg-9.0.2.tar.xz",
+      "url": "https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz",
+      "sha256": "8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e",
+      "bytes": 12040788
+    },
+    {
+      "component": "gmp",
+      "name": "gmp-6.3.0.tar.xz",
+      "url": "https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz",
+      "sha256": "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898",
+      "bytes": 2094196
+    },
+    {
+      "component": "gnutls",
+      "name": "gnutls-3.8.13.tar.xz",
+      "url": "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.13.tar.xz",
+      "sha256": "ffed8ec1bf09c2426d4f14aae377de4753b53e537d685e604e99a8b16ca9c97e",
+      "bytes": 7275324
+    },
+    {
+      "component": "libXau",
+      "name": "libXau-1.0.9-3.el8.src.rpm",
+      "url": "https://repo.almalinux.org/vault/8.10/AppStream/Source/Packages/libXau-1.0.9-3.el8.src.rpm",
+      "sha256": "f9e5775417473caa6b5699171eec64253ef90473f36f0efe81d020b52a5de49a",
+      "bytes": 340502
+    },
+    {
+      "component": "libdrm",
+      "name": "libdrm-2.4.115-2.el8.src.rpm",
+      "url": "https://repo.almalinux.org/vault/8.10/AppStream/Source/Packages/libdrm-2.4.115-2.el8.src.rpm",
+      "sha256": "263d4053cbfcce2df8dc255ccc35303c1c7bac8e9dd281f3dee300de7d556251",
+      "bytes": 495613
+    },
+    {
+      "component": "libpciaccess",
+      "name": "libpciaccess-0.14-1.el8.src.rpm",
+      "url": "https://repo.almalinux.org/vault/8.10/BaseOS/Source/Packages/libpciaccess-0.14-1.el8.src.rpm",
+      "sha256": "fd2ffbbeb4a8103a31acef88871e0a6f7b94ea3de3469eb952477fd2a83a9931",
+      "bytes": 379732
+    },
+    {
+      "component": "png",
+      "name": "libpng-1.6.58.tar.xz",
+      "url": "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.58/libpng-1.6.58.tar.xz",
+      "sha256": "28eb403f51f0f7405249132cecfe82ea5c0ef97f1b32c5a65828814ae0d34775",
+      "bytes": 1070096
+    },
+    {
+      "component": "unistring",
+      "name": "libunistring-1.4.2.tar.gz",
+      "url": "https://ftp.gnu.org/gnu/libunistring/libunistring-1.4.2.tar.gz",
+      "sha256": "e82664b170064e62331962126b259d452d53b227bb4a93ab20040d846fec01d8",
+      "bytes": 5046603
+    },
+    {
+      "component": "libxcb",
+      "name": "libxcb-1.13.1-1.el8.src.rpm",
+      "url": "https://repo.almalinux.org/vault/8.10/AppStream/Source/Packages/libxcb-1.13.1-1.el8.src.rpm",
+      "sha256": "baa73f081a3752cedf538c6612583ef3dbfdea534a95537013b2555dddbf75e9",
+      "bytes": 521433
+    },
+    {
+      "component": "crt-14.0.0.r92.g818fa6510-1",
+      "name": "mingw-w64-crt-14.0.0.r92.g818fa6510-1.src.tar.zst",
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-crt-14.0.0.r92.g818fa6510-1.src.tar.zst",
+      "sha256": "ea6229126355c6a7afa7948eef75b169177118b230d6cfc16658c1f809a303ad",
+      "bytes": 51683173
+    },
+    {
+      "component": "gcc-16.1.0-5",
+      "name": "mingw-w64-gcc-16.1.0-5.src.tar.zst",
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-gcc-16.1.0-5.src.tar.zst",
+      "sha256": "947166ed372d28ab8ffa25a66bc5e37a60a42e96a686424ce58cad304fcaea15",
+      "bytes": 102479270
+    },
+    {
+      "component": "libiconv-1.19-1",
+      "name": "mingw-w64-libiconv-1.19-1.src.tar.zst",
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-libiconv-1.19-1.src.tar.zst",
+      "sha256": "74428280c17094da5b702c29b2e1a0abae59556ea5dfdd65705cc8ccc1e000fb",
+      "bytes": 5131029
+    },
+    {
+      "component": "zlib-1.3.2-2",
+      "name": "mingw-w64-zlib-1.3.2-2.src.tar.zst",
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-zlib-1.3.2-2.src.tar.zst",
+      "sha256": "eef69dea52357e01b272d6fd6dc4d7c0773f71260cb7bcde6047c8c383518db3",
+      "bytes": 1326375
+    },
+    {
+      "component": "nv-codec-headers",
+      "name": "n13.0.19.0.tar.gz",
+      "url": "https://github.com/FFmpeg/nv-codec-headers/archive/refs/tags/n13.0.19.0.tar.gz",
+      "sha256": "86d15d1a7c0ac73a0eafdfc57bebfeba7da8264595bf531cf4d8db1c22940116",
+      "bytes": 83385
+    },
+    {
+      "component": "nasm",
+      "name": "nasm-2.16.03.tar.xz",
+      "url": "https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/nasm-2.16.03.tar.xz",
+      "sha256": "1412a1c760bbd05db026b6c0d1657affd6631cd0a63cddb6f73cc6d4aa616148",
+      "bytes": 1032388
+    },
+    {
+      "component": "nettle",
+      "name": "nettle-4.0.tar.gz",
+      "url": "https://ftp.gnu.org/gnu/nettle/nettle-4.0.tar.gz",
+      "sha256": "3addbc00da01846b232fb3bc453538ea5468da43033f21bb345cb1e9073f5094",
+      "bytes": 2630735
+    },
+    {
+      "component": "opus",
+      "name": "opus-1.6.1.tar.gz",
+      "url": "https://ftp.osuosl.org/pub/xiph/releases/opus/opus-1.6.1.tar.gz",
+      "sha256": "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
+      "bytes": 10472813
+    },
+    {
+      "component": "pyav-ffmpeg",
+      "name": "pyav-ffmpeg-9.0.2-1-bac889417e26be29615cb6a3f38318151fed55cd.tar.gz",
+      "url": "https://codeload.github.com/PyAV-Org/pyav-ffmpeg/tar.gz/bac889417e26be29615cb6a3f38318151fed55cd",
+      "sha256": "18cb507f2651902bbd824aec838262a6ac2c85a9883b629360322acadd4c4bfd",
+      "bytes": 20729
+    },
+    {
+      "component": "libvpl",
+      "name": "v2.16.0.tar.gz",
+      "url": "https://github.com/intel/libvpl/archive/refs/tags/v2.16.0.tar.gz",
+      "sha256": "d60931937426130ddad9f1975c010543f0da99e67edb1c6070656b7947f633b6",
+      "bytes": 12968334
+    },
+    {
+      "component": "libvmaf",
+      "name": "vmaf-3.2.1.tar.gz",
+      "url": "https://github.com/Netflix/vmaf/archive/refs/tags/v3.2.1.tar.gz",
+      "sha256": "5df7386911bc15fd1ca783132528748d219768ae4fc5f8e0b61184f041648092",
+      "bytes": 18590364
+    },
+    {
+      "component": "vpx",
+      "name": "vpx-1.17.0.tar.gz",
+      "url": "https://github.com/webmproject/libvpx/archive/refs/tags/v1.17.0.tar.gz",
+      "sha256": "1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a",
+      "bytes": 5670546
+    },
+    {
+      "component": "webp",
+      "name": "webp-1.6.0.tar.gz",
+      "url": "https://github.com/webmproject/libwebp/archive/refs/tags/v1.6.0.tar.gz",
+      "sha256": "93a852c2b3efafee3723efd4636de855b46f9fe1efddd607e1f42f60fc8f2136",
+      "bytes": 3833512
+    },
+    {
+      "component": "x264",
+      "name": "x264-b35605ace3ddf7c1a5d67a2eb553f034aef41d55.tar.bz2",
+      "url": "https://code.videolan.org/videolan/x264/-/archive/b35605ace3ddf7c1a5d67a2eb553f034aef41d55/x264-b35605ace3ddf7c1a5d67a2eb553f034aef41d55.tar.bz2",
+      "sha256": "6eeb82934e69fd51e043bd8c5b0d152839638d1ce7aa4eea65a3fedcf83ff224",
+      "bytes": 848719
+    },
+    {
+      "component": "x265",
+      "name": "x265_4.3.tar.gz",
+      "url": "https://github.com/Multicorewareinc/x265/releases/download/4.3/x265_4.3.tar.gz",
+      "sha256": "83c53e4c8bbb8f1e33ed59e10a7d621d1d7801ca853910c3eb41f038b8ffb121",
+      "bytes": 2052112
+    },
+    {
+      "component": "zlib",
+      "name": "zlib-1.2.11-25.el8.src.rpm",
+      "url": "https://repo.almalinux.org/vault/8.10/BaseOS/Source/Packages/zlib-1.2.11-25.el8.src.rpm",
+      "sha256": "4f302dc61265c1d77da1a5cf96af4aee0481807374b24ac872590744eb13869c",
+      "bytes": 564763
+    }
+  ]
+}

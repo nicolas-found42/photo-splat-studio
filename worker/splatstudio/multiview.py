@@ -7,20 +7,22 @@ import json
 import math
 import os
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
 import tempfile
 from collections.abc import Callable
 from contextlib import closing
-from dataclasses import dataclass
-from itertools import islice
+from dataclasses import asdict, dataclass
+from itertools import islice, pairwise
 from pathlib import Path
 
 import numpy as np
 import pycolmap
 from PIL import Image, ImageOps
 
+from . import video
 from .paths import asset
 
 
@@ -39,10 +41,12 @@ PRESETS = {
 # Retain the established minimum for captures with three or more input photos.
 MIN_VIEWS = 3
 PAIR_VIEWS = 2
+VIDEO_FRAME_BUDGET = {"standard": 48, "high": 80}
+DENSE_VIDEO_FRAME_BUDGET = 80
 MIN_POINTS = 30
 NO_DEPTH_ERROR = (
-    "The matched photos provide too little 3D depth to reconstruct this capture. "
-    "Capture new overlapping views while moving the camera around the subject."
+    "The matched views provide too little 3D depth to reconstruct this capture. "
+    "Capture overlapping views of the same static scene from different camera positions."
 )
 BRUSH_ITERATION = re.compile(rb"\bRefine iter (\d+),")
 SH_REST_PROPERTIES = tuple(
@@ -101,6 +105,126 @@ def _stage_photos(
             raise RuntimeError(f"Unable to read photo {photo.name}: {error}") from error
 
     return staged, duplicates
+
+
+@dataclass(frozen=True)
+class _ViewSource:
+    path: Path
+    frame: video.VideoView | None = None
+    clip_index: int | None = None
+
+    @property
+    def label(self) -> str:
+        if self.frame is None:
+            return self.path.name
+        return f"{self.path.name} at {self.frame.timestamp_seconds:.3f} s"
+
+
+def _stage_video_views(
+    clips: list[Path],
+    images: Path,
+    staged: dict[str, _ViewSource],
+    workdir: Path,
+    quality: str,
+    progress: Callable[[str, float], None],
+    *,
+    frame_budget: int | None = None,
+) -> dict:
+    if len(clips) > video.MAX_CLIPS:
+        raise RuntimeError(
+            f"Select up to {video.MAX_CLIPS} video clips per reconstruction."
+        )
+    signatures = []
+    for name in staged:
+        with Image.open(images / name) as image:
+            signatures.append(video.image_signature(image))
+    budget, remainder = divmod(frame_budget or VIDEO_FRAME_BUDGET[quality], len(clips))
+    metadata = []
+    total = 0
+    sample_size = max(1600, PRESETS[quality].resolution)
+    progress("Sampling video frames", 0.04)
+    for index, clip in enumerate(clips):
+        with tempfile.TemporaryDirectory(prefix="clip-", dir=images.parent) as folder:
+            sample = video.sample_video(
+                clip,
+                Path(folder),
+                limit=budget + (index < remainder),
+                resolution=sample_size,
+            )
+            kept = []
+            for frame in sample.frames:
+                with Image.open(frame.path) as image:
+                    signature = video.image_signature(image)
+                if any(video.same_view(signature, prior) for prior in signatures):
+                    continue
+                name = f"view_{len(staged):05d}.jpg"
+                os.replace(frame.path, images / name)
+                signatures.append(signature)
+                staged[name] = _ViewSource(clip, frame, index)
+                record = asdict(frame)
+                del record["path"]
+                kept.append(record)
+            total += len(kept)
+            metadata.append(
+                {
+                    "filename": clip.name,
+                    "clip_index": index,
+                    "duration_seconds": sample.duration_seconds,
+                    "decoded_frames": sample.decoded_frames,
+                    "analyzed_frames": sample.analyzed_frames,
+                    "selected_frames": len(kept),
+                    "frames": kept,
+                }
+            )
+        progress("Sampling video frames", 0.04 + 0.04 * (index + 1) / len(clips))
+    receipt = {"frame_count": total, "videos": metadata}
+    _write_receipt(workdir / "video-sampling.json", receipt)
+    return receipt
+
+
+def _write_receipt(path: Path, receipt: dict) -> None:
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(receipt, allow_nan=False) + "\n", encoding="utf-8")
+    os.replace(temporary, path)
+
+
+def _extract_features(
+    database: Path,
+    images: Path,
+    staged: dict[str, _ViewSource],
+    resolution: int,
+    threads: int,
+) -> None:
+    options = pycolmap.FeatureExtractionOptions(
+        max_image_size=max(1600, resolution), num_threads=threads
+    )
+    clip_groups: dict[int, list[str]] = {}
+    stills = []
+    for name, source in staged.items():
+        if source.clip_index is None:
+            stills.append(name)
+        else:
+            clip_groups.setdefault(source.clip_index, []).append(name)
+    if stills:
+        pycolmap.extract_features(
+            database,
+            images,
+            image_names=stills,
+            camera_mode=pycolmap.CameraMode.AUTO,
+            extraction_options=options,
+            device=pycolmap.Device.cpu,
+        )
+    # Every frame within a clip has the same image dimensions and belongs to
+    # one lens. Different clips and original stills keep separate calibration.
+    for names in clip_groups.values():
+        pycolmap.extract_features(
+            database,
+            images,
+            image_names=names,
+            camera_mode=pycolmap.CameraMode.SINGLE,
+            extraction_options=options,
+            device=pycolmap.Device.cpu,
+        )
 
 
 def _seed_depth_ratio(model: pycolmap.Reconstruction) -> float:
@@ -193,6 +317,231 @@ def _mapping_options(
         options.mapper.init_min_tri_angle = 4.0
         options.triangulation.ignore_two_view_tracks = False
     return options
+
+
+@dataclass(frozen=True)
+class _Registration:
+    image_dir: Path
+    staged: dict[str, _ViewSource]
+    model_path: Path
+    model: pycolmap.Reconstruction
+    geometric_pairs: int
+    depth_ratio: float
+    components: int
+    registered: tuple[pycolmap.Image, ...]
+    names: frozenset[str]
+
+
+def _register(
+    image_dir: Path,
+    staged: dict[str, _ViewSource],
+    has_clips: bool,
+    preset: TrainingPreset,
+    threads: int,
+    two_view: bool,
+    progress: Callable[[str, float], None],
+) -> _Registration:
+    minimum_views = PAIR_VIEWS if two_view else MIN_VIEWS
+    database = image_dir.parent / "registration.db"
+    sparse = image_dir.parent / "sparse"
+    sparse.mkdir()
+    progress("Registering cameras", 0.08)
+    if has_clips:
+        _extract_features(database, image_dir, staged, preset.resolution, threads)
+    else:
+        pycolmap.extract_features(
+            database,
+            image_dir,
+            camera_mode=pycolmap.CameraMode.AUTO,
+            extraction_options=pycolmap.FeatureExtractionOptions(
+                max_image_size=max(1600, preset.resolution), num_threads=threads
+            ),
+            device=pycolmap.Device.cpu,
+        )
+    progress("Registering cameras", 0.20)
+    pycolmap.match_exhaustive(
+        database,
+        matching_options=pycolmap.FeatureMatchingOptions(num_threads=threads),
+        device=pycolmap.Device.cpu,
+    )
+    pairs = _geometric_pairs(database)
+    if not pairs:
+        with pycolmap.Database.open(database) as registration:
+            if registration.num_verified_image_pairs() > 0:
+                raise RuntimeError(NO_DEPTH_ERROR)
+        raise RuntimeError(
+            "No overlapping views could be matched. Capture distinct, overlapping views of the same scene with visible texture."
+        )
+    progress("Registering cameras", 0.32)
+    models = pycolmap.incremental_mapping(
+        database,
+        image_dir,
+        sparse,
+        options=_mapping_options(threads, two_view),
+    )
+    if not models:
+        if two_view:
+            raise RuntimeError(NO_DEPTH_ERROR)
+        raise RuntimeError(
+            "No coherent camera reconstruction was found. "
+            "Capture the same static scene from more overlapping camera positions."
+        )
+
+    model_id, model, supported_pairs, depth_ratio = _choose_component(
+        models, pairs, minimum_views
+    )
+    registered = tuple(model.image(image_id) for image_id in model.reg_image_ids())
+    return _Registration(
+        image_dir,
+        staged,
+        sparse / str(model_id),
+        model,
+        supported_pairs,
+        depth_ratio,
+        len(models),
+        registered,
+        frozenset(image.name for image in registered),
+    )
+
+
+@dataclass(frozen=True)
+class _ClipCoverage:
+    sampled: int
+    registered: int
+    span_seconds: float
+    largest_gap_seconds: float
+
+    @property
+    def fraction(self) -> float:
+        return self.registered / self.sampled if self.sampled else 0.0
+
+    @property
+    def fragmented(self) -> bool:
+        # Ignore sparse/short samples and normal gaps between adjacent frames.
+        return (
+            self.sampled >= 8
+            and self.fraction < 0.80
+            and self.largest_gap_seconds >= max(3.0, self.span_seconds * 0.18)
+        )
+
+
+def _clip_coverage(registration: _Registration, clip_count: int) -> list[_ClipCoverage]:
+    sampled: list[list[float]] = [[] for _ in range(clip_count)]
+    registered: list[list[float]] = [[] for _ in range(clip_count)]
+    for name, source in registration.staged.items():
+        if source.frame is not None and source.clip_index is not None:
+            seconds = source.frame.timestamp_seconds
+            sampled[source.clip_index].append(seconds)
+            if name in registration.names:
+                registered[source.clip_index].append(seconds)
+
+    coverage = []
+    for timestamps, fits in zip(sampled, registered, strict=True):
+        if not timestamps:
+            coverage.append(_ClipCoverage(0, 0, 0.0, 0.0))
+            continue
+        start, end = min(timestamps), max(timestamps)
+        checkpoints = [start, *sorted(fits), end]
+        gap = max(right - left for left, right in pairwise(checkpoints))
+        coverage.append(_ClipCoverage(len(timestamps), len(fits), end - start, gap))
+    return coverage
+
+
+def _prefer_dense_coverage(
+    first: list[_ClipCoverage], dense: list[_ClipCoverage]
+) -> bool:
+    improved = False
+    for initial, retry in zip(first, dense, strict=True):
+        if initial.registered and (
+            not retry.registered
+            or retry.fraction < initial.fraction - 0.10
+            or retry.largest_gap_seconds
+            > initial.largest_gap_seconds + max(0.75, initial.span_seconds * 0.08)
+        ):
+            return False
+        if initial.fragmented and (
+            initial.largest_gap_seconds - retry.largest_gap_seconds
+            >= max(0.75, initial.largest_gap_seconds * 0.15)
+            and retry.registered >= initial.registered
+        ):
+            improved = True
+    return improved
+
+
+def _recover_video_coverage(
+    first: _Registration,
+    receipt: dict,
+    clips: list[Path],
+    workdir: Path,
+    threads: int,
+    progress: Callable[[str, float], None],
+) -> tuple[_Registration, dict, str | None]:
+    initial_coverage = _clip_coverage(first, len(clips))
+    if not any(clip.fragmented for clip in initial_coverage):
+        return first, receipt, None
+
+    initial_receipt = {
+        **receipt,
+        "coverage": [asdict(clip) for clip in initial_coverage],
+    }
+    _write_receipt(workdir / "video-sampling-first.json", initial_receipt)
+    state = {"attempted": True, "selected_attempt": "initial"}
+    chosen, selected_receipt = first, initial_receipt
+    dense_directory = first.image_dir.parent / "dense"
+    dense_images = dense_directory / "images"
+    dense_images.mkdir(parents=True)
+    dense_staged = {
+        name: source for name, source in first.staged.items() if source.frame is None
+    }
+    first_stills = first.names & dense_staged.keys()
+
+    def retry_progress(_stage: str, fraction: float) -> None:
+        progress("Improving video coverage", 0.32 + min(fraction, 0.32) * 0.25)
+
+    retry_progress("", 0.0)
+    try:
+        # Preserve still pixels/identities and keep both pose runs isolated.
+        for name in dense_staged:
+            shutil.copyfile(first.image_dir / name, dense_images / name)
+        dense_receipt = _stage_video_views(
+            clips,
+            dense_images,
+            dense_staged,
+            dense_directory,
+            "standard",
+            retry_progress,
+            frame_budget=DENSE_VIDEO_FRAME_BUDGET,
+        )
+        _write_receipt(workdir / "video-sampling-retry.json", dense_receipt)
+        dense = _register(
+            dense_images,
+            dense_staged,
+            True,
+            PRESETS["standard"],
+            threads,
+            len(dense_staged) == PAIR_VIEWS,
+            retry_progress,
+        )
+        dense_coverage = _clip_coverage(dense, len(clips))
+        dense_receipt["coverage"] = [asdict(clip) for clip in dense_coverage]
+        _write_receipt(workdir / "video-sampling-retry.json", dense_receipt)
+        if first_stills <= dense.names and _prefer_dense_coverage(
+            initial_coverage, dense_coverage
+        ):
+            chosen, selected_receipt = dense, dense_receipt
+            state["selected_attempt"] = "dense"
+    except (RuntimeError, OSError, ValueError):
+        # Sampling or pose failure must not discard an already usable map.
+        state["retry_failed"] = True
+
+    selected_receipt = {**selected_receipt, "coverage_recovery": state}
+    _write_receipt(workdir / "video-sampling.json", selected_receipt)
+    warning = (
+        "Sampled more video frames and recovered additional camera coverage."
+        if chosen is not first
+        else "Additional video sampling did not improve coverage. Kept the first connected reconstruction."
+    )
+    return chosen, selected_receipt, warning
 
 
 def _validate_export(path: Path) -> tuple[int, str]:
@@ -414,15 +763,14 @@ def reconstruct(
     progress: Callable[[str, float], None],
 ) -> dict:
     """Register independent viewpoints and publish a trained Gaussian scene."""
-    if subject not in {"object", "room"}:
+    if subject not in {"auto", "object", "room"}:
         raise ValueError(f"Unknown subject: {subject}")
     if quality not in PRESETS:
         raise ValueError(f"Unknown reconstruction quality: {quality}")
-    if len(photos) < PAIR_VIEWS:
+    clips = [path for path in photos if video.is_video(path)]
+    stills = [path for path in photos if not video.is_video(path)]
+    if not clips and len(stills) < PAIR_VIEWS:
         raise RuntimeError("Select at least two distinct views for reconstruction.")
-
-    two_view = len(photos) == PAIR_VIEWS
-    minimum_views = PAIR_VIEWS if two_view else MIN_VIEWS
     preset = PRESETS[quality]
     workdir = workdir.resolve()
     workdir.mkdir(parents=True, exist_ok=True)
@@ -433,7 +781,19 @@ def reconstruct(
         image_dir = run / "images"
         image_dir.mkdir()
         progress("Preparing photos", 0.0)
-        staged, duplicates = _stage_photos(photos, image_dir)
+        staged_stills, duplicates = _stage_photos(stills, image_dir)
+        staged = {name: _ViewSource(path) for name, path in staged_stills.items()}
+        video_receipt = {}
+        if clips:
+            video_receipt = _stage_video_views(
+                clips, image_dir, staged, workdir, quality, progress
+            )
+            if len(staged) < PAIR_VIEWS:
+                raise RuntimeError(
+                    "The video has too few distinct views. Record the same static scene from different, overlapping positions."
+                )
+        two_view = (len(staged) if clips else len(stills)) == PAIR_VIEWS
+        minimum_views = PAIR_VIEWS if two_view else MIN_VIEWS
         if len(staged) < minimum_views:
             if two_view:
                 raise RuntimeError(
@@ -444,11 +804,6 @@ def reconstruct(
             )
         if duplicates:
             warnings.append(f"Skipped {len(duplicates)} duplicate input photo(s).")
-        if two_view:
-            warnings.append(
-                "Two-photo reconstruction covers a limited range of views and has no physical scale. "
-                "Add more overlapping photos from different positions for better coverage."
-            )
         progress("Preparing photos", 0.08)
 
         executable = Path(asset("brush.exe" if os.name == "nt" else "brush")).resolve()
@@ -457,69 +812,50 @@ def reconstruct(
                 "The installed Brush training engine could not be found."
             )
 
-        database = run / "registration.db"
-        sparse = run / "sparse"
-        sparse.mkdir()
-        progress("Registering cameras", 0.08)
-        pycolmap.extract_features(
-            database,
-            image_dir,
-            camera_mode=pycolmap.CameraMode.AUTO,
-            extraction_options=pycolmap.FeatureExtractionOptions(
-                max_image_size=max(1600, preset.resolution), num_threads=threads
-            ),
-            device=pycolmap.Device.cpu,
+        registration = _register(
+            image_dir, staged, bool(clips), preset, threads, two_view, progress
         )
-        progress("Registering cameras", 0.20)
-        pycolmap.match_exhaustive(
-            database,
-            matching_options=pycolmap.FeatureMatchingOptions(num_threads=threads),
-            device=pycolmap.Device.cpu,
-        )
-        pairs = _geometric_pairs(database)
-        if not pairs:
-            with pycolmap.Database.open(database) as registration:
-                if registration.num_verified_image_pairs() > 0:
-                    raise RuntimeError(NO_DEPTH_ERROR)
-            raise RuntimeError(
-                "No overlapping views could be matched. Use distinct, overlapping photos with visible texture."
+        if clips:
+            if quality == "standard":
+                registration, video_receipt, recovery_warning = _recover_video_coverage(
+                    registration, video_receipt, clips, workdir, threads, progress
+                )
+                if recovery_warning:
+                    warnings.append(recovery_warning)
+            for clip in video_receipt["videos"]:
+                if not clip["selected_frames"]:
+                    warnings.append(
+                        f"No new viewpoints were selected from {clip['filename']}."
+                    )
+        staged = registration.staged
+        image_dir = registration.image_dir
+        model = registration.model
+        registered = registration.registered
+        selected_names = registration.names
+        if len(registered) == PAIR_VIEWS:
+            warnings.append(
+                "Two-view reconstruction has limited coverage and no physical scale. "
+                "Add overlapping views from more camera positions for better coverage."
             )
-        progress("Registering cameras", 0.32)
-        models = pycolmap.incremental_mapping(
-            database,
-            image_dir,
-            sparse,
-            options=_mapping_options(threads, two_view),
-        )
-        if not models:
-            if two_view:
-                raise RuntimeError(NO_DEPTH_ERROR)
-            raise RuntimeError(
-                "No coherent camera reconstruction was found. "
-                "Capture overlapping photos while moving the camera around the subject."
-            )
-
-        model_id, model, supported_pairs, depth_ratio = _choose_component(
-            models, pairs, minimum_views
-        )
-        registered = [model.image(image_id) for image_id in model.reg_image_ids()]
-        selected_names = {image.name for image in registered}
         missed = [
-            source.name for name, source in staged.items() if name not in selected_names
+            source.label
+            for name, source in staged.items()
+            if name not in selected_names
         ]
         if missed:
+            view_type = "views" if clips else "photos"
             warnings.append(
-                f"Registered {len(registered)} of {len(staged)} distinct photos. "
+                f"Registered {len(registered)} of {len(staged)} distinct {view_type}. "
                 "The result covers only the connected views."
             )
         if len(registered) * 2 < len(staged):
             warnings.append(
-                "Most photos did not join the chosen reconstruction. "
+                "Most views did not join the chosen reconstruction. "
                 "Capture more overlapping viewpoints for wider coverage."
             )
-        if len(models) > 1:
+        if registration.components > 1:
             warnings.append(
-                f"COLMAP found {len(models)} components. The strongest usable component was trained."
+                f"COLMAP found {registration.components} components. The strongest usable component was trained."
             )
 
         # Sparse SfM scale is arbitrary, but Brush uses fixed numerical bounds
@@ -533,7 +869,7 @@ def reconstruct(
             raise RuntimeError(
                 "The registered geometry could not be scaled for training."
             )
-        selected_model = sparse / str(model_id)
+        selected_model = registration.model_path
         model.write(selected_model)
         posed = run / "posed"
         pycolmap.undistort_images(
@@ -563,12 +899,23 @@ def reconstruct(
             image.thumbnail((480, 480), Image.Resampling.LANCZOS)
             image.save(thumbnail, "JPEG", quality=89)
         posed_model = pycolmap.Reconstruction(posed / "sparse")
+        source = staged[thumbnail_source.name]
         camera = _camera_metadata(
-            posed_model,
-            thumbnail_source.name,
-            staged[thumbnail_source.name].name,
-            normalized_from_colmap,
+            posed_model, thumbnail_source.name, source.path.name, normalized_from_colmap
         )
+        thumbnail_metadata = {"type": "input_photo", "filename": source.path.name}
+        if source.frame is not None:
+            camera.update(
+                source_kind="video_frame",
+                source_timestamp_seconds=source.frame.timestamp_seconds,
+                source_frame_index=source.frame.frame_index,
+            )
+            thumbnail_metadata.update(
+                type="video_frame",
+                timestamp_seconds=source.frame.timestamp_seconds,
+                frame_index=source.frame.frame_index,
+                clip_index=source.clip_index,
+            )
         camera_file = run / "camera.json"
         camera_file.write_text(
             json.dumps(camera, indent=2, allow_nan=False) + "\n", encoding="utf-8"
@@ -580,25 +927,25 @@ def reconstruct(
 
         return {
             "warnings": warnings,
-            "input_photos": len(photos),
+            "input_photos": len(stills),
+            **({"input_videos": len(clips), **video_receipt} if clips else {}),
             "unique_photos": len(staged),
             "registered_photos": len(registered),
             "registered_filenames": [
-                source.name for name, source in staged.items() if name in selected_names
+                source.label
+                for name, source in staged.items()
+                if name in selected_names
             ],
             "unregistered_filenames": missed,
             "duplicate_filenames": duplicates,
-            "components": len(models),
+            "components": registration.components,
             "sparse_points": model.num_points3D(),
             "mean_reprojection_error_px": model.compute_mean_reprojection_error(),
-            "geometric_pairs": supported_pairs,
-            "seed_depth_ratio": depth_ratio,
+            "geometric_pairs": registration.geometric_pairs,
+            "seed_depth_ratio": registration.depth_ratio,
             "normalization_scale": normalization_scale,
             "gaussians": gaussians,
             "training_steps": preset.steps,
             "axis_up": axis,
-            "thumbnail_source": {
-                "type": "input_photo",
-                "filename": staged[thumbnail_source.name].name,
-            },
+            "thumbnail_source": thumbnail_metadata,
         }

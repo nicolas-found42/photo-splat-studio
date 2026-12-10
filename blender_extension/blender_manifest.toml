@@ -1,16 +1,16 @@
 schema_version = "1.0.0"
 id = "photo_splat_studio"
-version = "0.1.0"
+version = "0.2.0"
 name = "Photo Splat Studio"
-tagline = "Reconstruct photos and import Gaussian splats"
+tagline = "Reconstruct photos and videos as Gaussian splats"
 maintainer = "Photo Splat Studio contributors"
 type = "add-on"
-blender_version_min = "5.3.0"
+blender_version_min = "5.3.1"
 license = ["SPDX:GPL-3.0-or-later"]
 tags = ["Import-Export"]
 
 [permissions]
-files = "Read photos, Studio settings, and completed splat files"
+files = "Read media, Studio settings, and completed splat files"
 
 [build]
 paths_exclude_pattern = ["/open_job.py", "/__pycache__/"]

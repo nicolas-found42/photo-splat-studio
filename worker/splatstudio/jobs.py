@@ -6,6 +6,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import signal
 import sqlite3
 import subprocess
@@ -13,6 +14,11 @@ import sys
 import time
 import traceback
 from uuid import UUID, uuid4
+
+from .video import VIDEO_SUFFIXES, is_video
+
+PHOTO_SUFFIXES = frozenset((".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".bmp"))
+MEDIA_SUFFIXES = PHOTO_SUFFIXES | VIDEO_SUFFIXES
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
@@ -74,36 +80,77 @@ def lock_file(path: Path):
 
 
 def payload_for(arguments: dict) -> dict:
-    photos = arguments.get("photos")
-    if not isinstance(photos, list) or not photos:
-        raise ValueError("Select at least one photo.")
-    for filename in photos:
+    media = arguments.get("media", arguments.get("photos"))
+    if "media" in arguments and "photos" in arguments and media != arguments["photos"]:
+        raise ValueError("Supply one media selection per request.")
+    if not isinstance(media, list) or not media:
+        raise ValueError("Select at least one photo or video.")
+    for filename in media:
         if not isinstance(filename, str) or not Path(filename).is_absolute():
-            raise ValueError("Each photo must have an absolute path.")
-    subject = arguments.get("subject")
-    if subject not in ("object", "room"):
-        raise ValueError("Subject must be object or room.")
+            raise ValueError("Each photo or video must have an absolute path.")
+    subject = arguments.get("subject", "auto")
+    if subject not in ("auto", "object", "room"):
+        raise ValueError("Subject must be auto, object, or room.")
     quality = arguments.get("quality")
     if quality not in ("standard", "high"):
         raise ValueError("Quality must be standard or high.")
-    return {"photos": photos, "subject": subject, "quality": quality}
+    return {"media": media, "subject": subject, "quality": quality}
 
 
-def available_photos(payload: dict) -> None:
-    for filename in payload["photos"]:
-        if not Path(filename).is_file():
-            raise ValueError(f"Photo is missing or unavailable: {filename}")
+def read_payload(serialized: str) -> dict:
+    """Read both the original photos-only payload and the current media payload."""
+    payload = json.loads(serialized)
+    if "media" not in payload:
+        payload["media"] = payload.pop("photos")
+    return payload
 
 
-def public_job(row: sqlite3.Row) -> dict:
-    payload = json.loads(row["payload"])
+def available_media(media: list[str]) -> None:
+    for filename in media:
+        path = Path(filename)
+        if not path.is_file():
+            kind = "Video" if is_video(path) else "Photo"
+            raise ValueError(f"{kind} is missing or unavailable: {filename}")
+
+
+def video_sampling(path: Path, root: Path) -> dict:
+    # The engine publishes this atomic, attempt-local receipt before registration.
+    # It remains available if the attempt is cancelled or fails after sampling.
+    try:
+        if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
+            return {}
+        result = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(result, dict):
+        return {}
+    frame_count = result.get("frame_count")
+    videos = result.get("videos")
+    if type(frame_count) is int and frame_count >= 0 and isinstance(videos, list):
+        return {"frame_count": frame_count, "videos": videos}
+    return {}
+
+
+def public_job(row: sqlite3.Row, root: Path) -> dict:
+    payload = read_payload(row["payload"])
+    media = payload["media"]
+    video_count = sum(is_video(Path(filename)) for filename in media)
+    photo_count = len(media) - video_count
+    if video_count:
+        mode = "mixed" if photo_count else "video"
+    else:
+        mode = "single_photo" if photo_count == 1 else "multi_photo"
     job = {key: row[key] for key in (
         "id", "status", "stage", "progress", "output_path", "thumbnail_path", "error", "created_at"
     )}
     if row["cancel_requested"] and row["status"] == "running":
         job["stage"] = "cancelling"
-    job.update(input_count=len(payload["photos"]), subject=payload["subject"],
-               quality=payload["quality"], warnings=json.loads(row["warnings"]))
+    job.update(input_count=len(media), photo_count=photo_count, video_count=video_count,
+               input_mode=mode, subject=payload["subject"], quality=payload["quality"],
+               warnings=json.loads(row["warnings"]))
+    if video_count:
+        directory = root / "jobs" / row["id"] / row["attempt"]
+        job.update(video_sampling(directory / "video-sampling.json", root))
     return job
 
 
@@ -168,19 +215,29 @@ class Jobs:
 
     def submit(self, arguments: dict) -> dict:
         job_id = identifier(arguments.get("request_id"))
-        payload = json.dumps(payload_for(arguments), sort_keys=True)
-        # A repeat can recover its original status even if the photos have since moved.
+        payload = payload_for(arguments)
+        paths = payload["media"]
+        # A repeat can recover its original status even if the media have since moved.
         with self.connection() as database:
             database.execute("BEGIN IMMEDIATE")
             row = database.execute("SELECT payload FROM jobs WHERE id = ?", (job_id,)).fetchone()
             if row is None:
-                available_photos(json.loads(payload))
+                if "media" in arguments:
+                    for filename in paths:
+                        path = Path(filename)
+                        if path.suffix.lower() not in MEDIA_SUFFIXES:
+                            raise ValueError(f"Unsupported photo or video format: {path.name}")
+                available_media(paths)
+                if not any(is_video(Path(filename)) for filename in paths):
+                    # Keep the legacy on-disk key for still-only selections.
+                    payload["photos"] = payload.pop("media")
                 database.execute(
                     "INSERT INTO jobs (id, payload, attempt, created_at) VALUES (?, ?, ?, ?)",
-                    (job_id, payload, str(uuid4()), datetime.now(timezone.utc).isoformat()),
+                    (job_id, json.dumps(payload, sort_keys=True), str(uuid4()),
+                     datetime.now(timezone.utc).isoformat()),
                 )
-            elif row["payload"] != payload:
-                raise ValueError("This request ID belongs to a different photo selection or settings.")
+            elif read_payload(row["payload"]) != payload:
+                raise ValueError("This request ID belongs to a different media selection or settings.")
         return self.get(job_id)
 
     def get(self, raw_id: str) -> dict:
@@ -200,7 +257,7 @@ class Jobs:
                        WHERE id = ? AND attempt = ? AND status = 'succeeded'""",
                     ("Saved files are missing. Retry to rebuild the result.", job_id, row["attempt"]),
                 )
-        return public_job(self.row(job_id))
+        return public_job(self.row(job_id), self.root)
 
     def list(self) -> list[dict]:
         with self.connection() as database:
@@ -239,6 +296,7 @@ class Jobs:
             # The process group may survive the process that held the advisory lock.
             if os.name != "nt" and group_exists(row["engine_pid"]):
                 return
+            cleanup_staging(directory)
             if row["cancel_requested"]:
                 self.finish(row["id"], row["attempt"], "cancelled")
             else:
@@ -261,7 +319,7 @@ class Jobs:
         job_id = identifier(raw_id)
         row = self.row(job_id)
         if row["status"] in ("failed", "cancelled"):
-            available_photos(json.loads(row["payload"]))
+            available_media(read_payload(row["payload"])["media"])
             with self.connection() as database:
                 database.execute(
                     """UPDATE jobs SET attempt = ?, status = 'queued', stage = 'queued',
@@ -396,6 +454,25 @@ def stop_engine(process: subprocess.Popen, stop_windows) -> None:
         raise RuntimeError("Waiting for reconstruction subprocesses to stop.")
 
 
+def cleanup_staging(directory: Path) -> None:
+    """Remove engine-owned multiview scratch after its processes have stopped."""
+    for folder in directory.glob(".multiview-*"):
+        if folder.is_symlink() or not folder.is_dir():
+            continue
+        # Windows can take a short time to close native process handles.
+        for attempt in range(3):
+            try:
+                shutil.rmtree(folder)
+                break
+            except FileNotFoundError:
+                break
+            except OSError as error:
+                if attempt == 2:
+                    print(f"Could not clear reconstruction staging: {error}", file=sys.stderr, flush=True)
+                else:
+                    time.sleep(0.10)
+
+
 def attempt_output(directory: Path, name: str, magic: bytes) -> str:
     file = directory / name
     if file.is_symlink() or not file.is_file() or not file.resolve().is_relative_to(directory.resolve()):
@@ -426,6 +503,7 @@ def supervise(jobs: Jobs, job_id: str, attempt: str) -> int:
         if not claimed:
             return 0
         try:
+            cancelled = False
             with windows_job(attempt, owner=True) as stop_windows:
                 engine = spawn(jobs.root, directory, "_engine", job_id, attempt)
                 try:
@@ -438,12 +516,16 @@ def supervise(jobs: Jobs, job_id: str, attempt: str) -> int:
                         row = jobs.row(job_id)
                         if row["attempt"] != attempt or row["cancel_requested"]:
                             stop_engine(engine, stop_windows)
-                            jobs.finish(job_id, attempt, "cancelled")
-                            return 0
+                            cancelled = True
+                            break
                         time.sleep(0.15)
                 finally:
                     if engine.poll() is None or (os.name != "nt" and group_exists(engine.pid)):
                         stop_engine(engine, stop_windows)
+            cleanup_staging(directory)
+            if cancelled:
+                jobs.finish(job_id, attempt, "cancelled")
+                return 0
             receipt = directory / "engine-result.json"
             if not receipt.is_file():
                 raise RuntimeError(f"Reconstruction worker exited with code {engine.returncode}. See worker.log.")
@@ -461,7 +543,11 @@ def supervise(jobs: Jobs, job_id: str, attempt: str) -> int:
                 # A live process group must finish before a retry can publish another result.
                 print(f"Reconstruction supervisor stopped: {error}", file=sys.stderr, flush=True)
                 return 1
-            jobs.finish(job_id, attempt, "failed", error=str(error) or error.__class__.__name__)
+            with lock_file(directory / "engine.lock") as stopped:
+                if not stopped:
+                    return 1
+                cleanup_staging(directory)
+                jobs.finish(job_id, attempt, "failed", error=str(error) or error.__class__.__name__)
             return 1
 
 
@@ -516,14 +602,14 @@ def run_engine(jobs: Jobs, job_id: str, attempt: str) -> int:
             with windows_job(attempt, owner=False):
                 if os.name != "nt":
                     Thread(target=watch_supervisor, args=(directory, done), daemon=True).start()
-                payload = json.loads(row["payload"])
-                available_photos(payload)
-                photos = [Path(filename) for filename in payload["photos"]]
-                if len(photos) == 1:
+                payload = read_payload(row["payload"])
+                available_media(payload["media"])
+                media = [Path(filename) for filename in payload["media"]]
+                if len(media) == 1 and not is_video(media[0]):
                     from .preview import reconstruct
                 else:
                     from .multiview import reconstruct
-                result = reconstruct(photos, payload["subject"], payload["quality"], directory, progress)
+                result = reconstruct(media, payload["subject"], payload["quality"], directory, progress)
             error = False
         except Exception as exception:
             traceback.print_exc()

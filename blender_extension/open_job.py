@@ -18,8 +18,8 @@ def main():
         spec.loader.exec_module(bridge)
     finally:
         sys.dont_write_bytecode = write_disabled
-    if bpy.app.version < (5, 3, 0):
-        raise bridge.BridgeError("Open this splat in Blender 5.3 or newer.")
+    if bpy.app.version < (5, 3, 1):
+        raise bridge.BridgeError("Open this splat in Blender 5.3.1 or newer.")
     if "--" not in sys.argv or len(sys.argv[sys.argv.index("--") + 1:]) != 2:
         raise bridge.BridgeError("Blender needs the Studio worker path and a completed job ID.")
     worker, job_id = sys.argv[sys.argv.index("--") + 1:]

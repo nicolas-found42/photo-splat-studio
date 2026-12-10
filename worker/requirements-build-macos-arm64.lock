@@ -6,6 +6,9 @@ altgraph==0.17.5 \
     # via
     #   macholib
     #   pyinstaller
+av==19.0.2 \
+    --hash=sha256:b0dff6dfcc6ff9944fbbff15bc4ee2d90a2c1695d493bdea96e86f48823e9feb
+    # via -r worker/requirements-runtime.in
 flatbuffers==25.12.19 \
     --hash=sha256:7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4
     # via

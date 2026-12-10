@@ -1,4 +1,5 @@
 # Offline runtime. Changes require regenerating each platform build lock.
+av==19.0.2
 flatbuffers==25.12.19
 numpy==2.5.5
 onnxruntime==1.32.0

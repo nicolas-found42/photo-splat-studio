@@ -3,7 +3,7 @@
 const get = (id) => document.getElementById(id);
 const invoke = window.__TAURI__?.core?.invoke;
 const composer = get("composer");
-const picker = get("pick-photos");
+const picker = get("pick-media");
 const submitButton = get("submit-job");
 const notice = get("notice");
 const thumbnails = new Map();
@@ -11,9 +11,10 @@ const pendingThumbnails = new Set();
 const pendingJobs = new Set();
 const blenderNeedsLocation = new Set();
 const activeStatuses = new Set(["queued", "running"]);
+const videoSuffix = /\.(?:mp4|mov|m4v|webm|mkv|avi)$/i;
 const dateFormat = new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
-let photos = [];
+let media = [];
 let jobs = [];
 let studioJobId = null;
 let historyJobId = null;
@@ -89,29 +90,42 @@ function requestId() {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
 }
 
+function countLabel(count, singular) {
+  return count > 0 ? count + " " + singular + (count === 1 ? "" : "s") : "";
+}
+
+function mediaSummary(photoCount, videoCount) {
+  return [countLabel(photoCount, "photo"), countLabel(videoCount, "video")].filter(Boolean).join(", ");
+}
+
+function captureAdvice(photoCount, videoCount) {
+  if (videoCount) return "Move slowly through the scene or around the subject. Keep the camera steady and avoid zooming. Extra photos should overlap the video views.";
+  if (photoCount === 1) return "One photo creates a limited-view preview. Add overlapping angles to reconstruct more of the scene.";
+  if (photoCount === 2) return "Move the camera to a different position between shots. Two overlapping photos can build a limited 3D view.";
+  if (photoCount > 2) return "Keep details visible in neighboring photos. Move to new positions and include every area you want to reconstruct.";
+  return "Add overlapping photos or a steady video captured from different positions. One photo creates a limited-view preview.";
+}
+
 function renderForm() {
+  const videoCount = media.filter((path) => videoSuffix.test(path)).length;
+  const photoCount = media.length - videoCount;
+  const singlePhoto = photoCount === 1 && !videoCount;
   picker.disabled = loadingPicker || submitting;
-  submitButton.disabled = !photos.length || submitting;
-  get("photo-count").textContent = photos.length + " selected";
-  get("photo-count").hidden = !photos.length;
-  get("picker-label").textContent = loadingPicker ? "Opening file picker…" : photos.length ? "Add photos" : "Choose photos";
-  get("submit-label").textContent = submitting ? "Starting…" : photos.length === 1 ? "Create preview" : "Create splat";
+  submitButton.disabled = !media.length || submitting;
+  get("media-count").textContent = mediaSummary(photoCount, videoCount);
+  get("media-count").hidden = !media.length;
+  get("picker-label").textContent = loadingPicker ? "Opening file picker…" : media.length ? "Add files" : "Choose files";
+  get("submit-label").textContent = submitting ? "Starting…" : singlePhoto ? "Create preview" : "Create splat";
 
   const capture = get("capture-note");
-  capture.classList.toggle("limited", photos.length === 1 || photos.length === 2);
-  const room = composer.elements.subject.value === "room";
-  capture.textContent = photos.length === 1
-    ? "One photo creates a limited-view preview. Add overlapping angles to reconstruct more of the subject."
-    : photos.length === 2
-      ? "Move the camera to a different position between shots. Two overlapping photos can build a limited 3D view."
-      : photos.length > 2
-        ? (room ? "Include the corners and keep adjacent views overlapping." : "Include overlapping angles around the subject, ideally from more than one height.")
-        : "Use overlapping views for 3D reconstruction. One photo creates a limited-view preview.";
+  capture.classList.toggle("limited", !videoCount && (photoCount === 1 || photoCount === 2));
+  capture.textContent = captureAdvice(photoCount, videoCount);
 
-  const list = get("photo-list");
-  list.hidden = !photos.length;
-  list.replaceChildren(...photos.map((path, index) => {
+  const list = get("media-list");
+  list.hidden = !media.length;
+  list.replaceChildren(...media.map((path, index) => {
     const filename = fileName(path);
+    const type = videoSuffix.test(path) ? "Video" : "Photo";
     const name = element("span", "", filename);
     name.title = path;
     const remove = element("button", "icon-button", icon("close"));
@@ -119,11 +133,11 @@ function renderForm() {
     remove.disabled = submitting;
     remove.setAttribute("aria-label", "Remove " + filename);
     remove.addEventListener("click", () => {
-      photos.splice(index, 1);
+      media.splice(index, 1);
       renderForm();
       (list.querySelectorAll("button")[index] || list.lastElementChild?.lastElementChild || picker).focus();
     });
-    return element("li", "", name, remove);
+    return element("li", "", name, element("small", "", type), remove);
   }));
 }
 
@@ -132,9 +146,9 @@ picker.addEventListener("click", async () => {
   renderForm();
   showNotice("");
   try {
-    const picked = await desktop("pick_photos");
+    const picked = await desktop("pick_media");
     if (Array.isArray(picked) && picked.length) {
-      photos = [...new Set([...photos, ...picked.filter((path) => typeof path === "string" && path.length)])];
+      media = [...new Set([...media, ...picked.filter((path) => typeof path === "string" && path.length)])];
     }
   } catch (error) {
     showNotice(errorText(error), true);
@@ -148,10 +162,11 @@ picker.addEventListener("click", async () => {
 composer.addEventListener("change", () => renderForm());
 composer.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (submitting || !photos.length) return;
+  if (submitting || !media.length) return;
   showNotice("");
   const data = new FormData(composer);
-  const input = { photos: [...photos], subject: data.get("subject"), quality: data.get("quality") };
+  const mediaKey = media.some((path) => videoSuffix.test(path)) ? "media" : "photos";
+  const input = { [mediaKey]: [...media], quality: data.get("quality") };
   const signature = JSON.stringify(input);
   if (pendingRequest?.signature !== signature) pendingRequest = { signature, id: requestId() };
   const payload = { ...input, request_id: pendingRequest.id };
@@ -161,7 +176,7 @@ composer.addEventListener("submit", async (event) => {
     const result = await worker("submit", payload);
     if (!result?.job) throw new Error("The reconstruction worker did not return a job.");
     pendingRequest = null;
-    photos = [];
+    media = [];
     studioJobId = result.job.id;
     historyJobId = result.job.id;
     rememberJob(result.job);
@@ -215,14 +230,25 @@ get("new-splat").addEventListener("click", () => {
   selectPage("studio", true);
 });
 
+function isVideoJob(job) {
+  return job.video_count > 0 || job.input_mode === "video" || job.input_mode === "mixed";
+}
+
+function isSinglePhotoJob(job) {
+  return job.input_mode ? job.input_mode === "single_photo" : !isVideoJob(job) && job.input_count === 1;
+}
+
 function jobTitle(job) {
-  const subject = job.subject === "room" ? "Room" : "Object";
-  return subject + (job.input_count === 1 ? " preview" : " splat");
+  if (job.subject === "object" || job.subject === "room") {
+    const subject = job.subject === "room" ? "Room" : "Object";
+    return subject + (isSinglePhotoJob(job) ? " preview" : " splat");
+  }
+  return isSinglePhotoJob(job) ? "Photo preview" : "3D splat";
 }
 
 function jobMeta(job) {
-  const count = Number(job.input_count);
-  const amount = Number.isFinite(count) ? count + (count === 1 ? " photo" : " photos") : "";
+  const photoCount = job.photo_count ?? (isVideoJob(job) ? 0 : job.input_count);
+  const amount = mediaSummary(photoCount, job.video_count);
   const quality = job.quality === "high" ? "High quality" : job.quality === "standard" ? "Standard quality" : "";
   return [amount, quality].filter(Boolean).join(" · ");
 }
@@ -340,7 +366,9 @@ function loadThumbnail(job) {
 const stageNames = new Map([
   ["queued", "Waiting to start"],
   ["cancelling", "Cancelling job…"],
-  ["Registering cameras", "Matching photos and finding camera positions"],
+  ["Sampling video frames", "Selecting frames from video"],
+  ["Preparing photos", "Preparing views"],
+  ["Registering cameras", "Matching views and finding camera positions"],
   ["Training Gaussian splat", "Building the 3D splat"],
 ]);
 
@@ -376,15 +404,19 @@ function renderJob(job) {
       if (url) {
         const image = element("img", "job-thumbnail");
         image.src = url;
-        image.alt = "Source photograph from this reconstruction job";
-        details.append(element("figure", "job-image", image, element("figcaption", "", "Source photo")));
+        const caption = isVideoJob(job) ? "Source view" : "Source photo";
+        image.alt = caption + " from this reconstruction";
+        details.append(element("figure", "job-image", image, element("figcaption", "", caption)));
       } else {
         loadThumbnail(job);
       }
     }
-    description.append(element("p", "", job.input_count === 1
-      ? "Limited-view preview. Add overlapping photos in a new job if you need to view more sides."
+    description.append(element("p", "", isSinglePhotoJob(job)
+      ? "Limited-view preview. Start a new job with overlapping photos or a video that shows more sides."
       : "Your splat is ready to inspect in Blender."));
+    if (isVideoJob(job) && Number.isInteger(job.frame_count) && job.frame_count > 0) {
+      description.append(element("p", "", "Selected " + countLabel(job.frame_count, "video frame") + " for camera matching."));
+    }
     if (job.output_path) {
       actions.append(
         actionButton("Open in Blender", "external", () => outputAction("open_blender", job), "primary"),
@@ -398,7 +430,7 @@ function renderJob(job) {
     if (job.status === "failed") {
       description.append(element("div", "job-note error-note", job.error ? errorText(job.error) : "Reconstruction stopped before an output was created."));
     } else {
-      description.append(element("p", "", "This reconstruction was cancelled. Retry to run it from the same photos."));
+      description.append(element("p", "", "This reconstruction was cancelled. Retry to run it from the same files."));
     }
     const retry = actionButton(pendingJobs.has(job.id) ? "Retrying…" : "Retry", "retry", () => changeJob("retry", job), "primary");
     retry.disabled = pendingJobs.has(job.id);
@@ -476,7 +508,7 @@ function renderJobs() {
           }
         }
         const status = element("span", "", statusLabel(job));
-        const entry = element("button", "job-row", element("span", "job-row-icon", icon(job.subject === "room" ? "room" : "object")), title, status);
+        const entry = element("button", "job-row", element("span", "job-row-icon", icon("image")), title, status);
         entry.type = "button";
         entry.dataset.jobId = job.id;
         entry.setAttribute("aria-pressed", String(job.id === historyJobId));

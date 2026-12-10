@@ -20,6 +20,10 @@ concurrency:
 
 jobs:
   native:
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository ||
+      github.head_ref != 'build-photo-splat-studio'
     name: ${{ matrix.platform }} package and installed worker
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
@@ -116,10 +120,16 @@ jobs:
         run: |
           python tools/ci_artifacts.py "$PLATFORM" \
             --bundle "desktop/src-tauri/target/$RUST_TARGET/release/bundle" \
-            --output "$PACKAGE_OUTPUT" --test-root "$PACKAGE_TEST_ROOT"
+            --output "$PACKAGE_OUTPUT" --test-root "$PACKAGE_TEST_ROOT" \
+            --manifest "$RUNNER_TEMP/studio-package-sha256.json"
       - name: Reconstruct and validate a photo from the packaged worker
         run: |
           python tools/ci_smoke.py --worker "$PACKAGED_WORKER" --desktop "$PACKAGED_DESKTOP" --proof "$PROOF_OUTPUT"
+      - name: Decode and select frames from rotated H.264 in the packaged worker
+        run: |
+          python tools/ci_video.py --worker "$PACKAGED_WORKER" --desktop "$PACKAGED_DESKTOP" \
+            --proof "$PROOF_OUTPUT/video"
+          cp "$RUNNER_TEMP/studio-package-sha256.json" "$PROOF_OUTPUT/package-sha256.json"
       - name: Upload desktop release files
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -134,6 +144,8 @@ jobs:
           path: |
             ${{ env.PROOF_OUTPUT }}/installed-smoke.json
             ${{ env.PROOF_OUTPUT }}/installed-smoke.ply
+            ${{ env.PROOF_OUTPUT }}/video/receipt.json
+            ${{ env.PROOF_OUTPUT }}/package-sha256.json
           if-no-files-found: error
       - name: Probe native multi-photo pose and packaged Brush
         if: github.event_name == 'workflow_dispatch' && inputs.extended_multiview

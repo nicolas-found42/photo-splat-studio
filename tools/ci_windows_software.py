@@ -1,4 +1,4 @@
-"""Native Windows Brush compatibility probe with process-local software Vulkan."""
+"""Native Windows Brush compatibility probe from H.264 with process-local software Vulkan."""
 import argparse
 from hashlib import file_digest
 import json
@@ -8,10 +8,14 @@ import shutil
 import struct
 import subprocess
 
+import numpy as np
 import pycolmap
+from PIL import Image, ImageOps
 
 from build_worker import BRUSH, Download, cached_asset, unpack_brush
 from ci_multiview import FIXTURE_BOWL, pose, prepare, render
+from ci_video import FRAMES_PER_VIEW, encode_views
+from splatstudio.video import sample_video
 
 
 MESA = Download(
@@ -67,6 +71,43 @@ def try_driver(key, brush, scene, output, manifest, driver, timeout):
     return result
 
 
+def pose_video(output):
+    _, original, models = prepare(output, FIXTURE_BOWL)
+    views = []
+    for path in sorted(original.glob("*.jpg")):
+        with Image.open(path) as image:
+            views.append(ImageOps.fit(image, (480, 640), Image.Resampling.LANCZOS))
+    clip = output / "CC0 bowl H.264.mp4"
+    fixture = encode_views(clip, views)
+    selected = output / "selected"
+    selected.mkdir()
+    sampling = sample_video(clip, selected, limit=len(views), resolution=640)
+    indices = [view.frame_index for view in sampling.frames]
+    if len(indices) < 4 or sampling.decoded_frames != fixture["decoded_frames"]:
+        raise RuntimeError(f"CC0 H.264 fixture retained insufficient frames: {indices!r}")
+    rotation_errors = []
+    for view in sampling.frames:
+        if (view.width, view.height, view.rotation_degrees % 360) != (480, 640, 90):
+            raise RuntimeError(f"Incorrectly oriented bowl frame: {view!r}")
+        source = views[view.frame_index // FRAMES_PER_VIEW]
+        with Image.open(view.path) as image:
+            expected = np.asarray(source, dtype=np.int16)
+            actual = np.asarray(image.convert("RGB"), dtype=np.int16)
+        error = float(np.abs(actual - expected).mean())
+        if error >= 10:
+            raise RuntimeError(f"Bowl frame {view.frame_index} did not match its upright RGB: MAE {error:.2f}")
+        rotation_errors.append(error)
+    receipt = {
+        "fixture": fixture,
+        "decoded_frames": sampling.decoded_frames,
+        "analyzed_frames": sampling.analyzed_frames,
+        "frame_indices": indices,
+        "max_upright_rgb_mae": max(rotation_errors),
+        "timestamp_seconds": [view.timestamp_seconds for view in sampling.frames],
+    }
+    return selected, models, receipt
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--proof", required=True, type=Path)
@@ -81,7 +122,7 @@ def main():
     def record():
         receipt.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
-    scene, images, models = prepare(output, FIXTURE_BOWL)
+    images, models, results["video"] = pose_video(output)
     results["pose"] = pose(images, models, output / "pose.db", FIXTURE_BOWL)
     record()
     print(f"Verified native Windows pose: {results['pose']}", flush=True)

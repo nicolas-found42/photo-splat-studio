@@ -37,8 +37,8 @@ def reconstruct(
     """Write a Gaussian PLY, source thumbnail, and assumed camera to a job directory."""
     if len(photos) != 1:
         raise ValueError("Choose one photo for a single-photo preview.")
-    if subject not in {"room", "object"}:
-        raise ValueError("Choose Room or Object for this preview.")
+    if subject not in {"auto", "room", "object"}:
+        raise ValueError("Subject must be auto, object, or room.")
     if quality not in _RASTER_LONG_EDGE:
         raise ValueError("Choose Standard or High quality for this preview.")
 

@@ -11,7 +11,7 @@ from unittest.mock import patch
 import numpy as np
 import pycolmap
 from PIL import Image
-from splatstudio import multiview
+from splatstudio import multiview, video
 
 
 @dataclasses.dataclass
@@ -118,6 +118,130 @@ class MultiViewTests(unittest.TestCase):
             self.assertRaisesRegex(RuntimeError, "too little 3D depth"),
         ):
             multiview._choose_component({0: model}, [(1, 2)], 2)
+
+    def _video_registration(self, stage, times, registered):
+        images = self.root / stage / "images"
+        images.mkdir(parents=True)
+        staged = {}
+        for number, stamp in enumerate(times):
+            name = f"view_{number:05d}.jpg"
+            frame = video.VideoView(images / name, stamp, number, 20, 20, 20, 20, 0)
+            staged[name] = multiview._ViewSource(Path("walk.mp4"), frame, 0)
+        return multiview._Registration(
+            images,
+            staged,
+            self.root / stage / "sparse",
+            None,
+            1,
+            0.1,
+            1,
+            (),
+            frozenset(list(staged)[index] for index in registered),
+        )
+
+    def test_complete_video_does_not_retry(self):
+        ready = self._video_registration("base", range(12), range(12))
+        receipt = {"frame_count": 12, "videos": []}
+        with patch.object(multiview, "_stage_video_views") as sample:
+            result = multiview._recover_video_coverage(
+                ready, receipt, [Path("walk.mp4")], self.root, 2, lambda *_: None
+            )
+        self.assertEqual(result, (ready, receipt, None))
+        sample.assert_not_called()
+        self.assertFalse((self.root / "video-sampling-first.json").exists())
+
+    def test_fragmented_video_selects_one_denser_attempt_before_training(self):
+        base = self._video_registration("base", range(12), [0, 1, 2, 10, 11])
+        better = self._video_registration("better", range(12), range(12))
+
+        with (
+            patch.object(
+                multiview,
+                "_stage_video_views",
+                return_value={"frame_count": 12, "videos": []},
+            ) as sample,
+            patch.object(multiview, "_register", return_value=better) as register,
+        ):
+            chosen, receipt, warning = multiview._recover_video_coverage(
+                base,
+                {"frame_count": 11, "videos": []},
+                [Path("walk.mp4")],
+                self.root,
+                2,
+                lambda *_: None,
+            )
+
+        self.assertIs(chosen, better)
+        self.assertIn("recovered additional camera coverage", warning)
+        self.assertEqual(receipt["coverage_recovery"]["selected_attempt"], "dense")
+        self.assertEqual(
+            json.loads((self.root / "video-sampling.json").read_text())["frame_count"],
+            12,
+        )
+        self.assertEqual(
+            json.loads((self.root / "video-sampling-first.json").read_text())[
+                "frame_count"
+            ],
+            11,
+        )
+        self.assertTrue((self.root / "video-sampling-retry.json").is_file())
+        sample.assert_called_once()
+        self.assertEqual(sample.call_args.kwargs["frame_budget"], 80)
+        register.assert_called_once()
+
+    def test_failed_dense_registration_retains_initial_video_and_receipt(self):
+        base = self._video_registration("base", range(12), [0, 1, 2, 10, 11])
+        with (
+            patch.object(
+                multiview,
+                "_stage_video_views",
+                return_value={"frame_count": 20, "videos": []},
+            ),
+            patch.object(
+                multiview, "_register", side_effect=RuntimeError("could not register")
+            ),
+        ):
+            chosen, receipt, warning = multiview._recover_video_coverage(
+                base,
+                {"frame_count": 12, "videos": []},
+                [Path("walk.mp4")],
+                self.root,
+                2,
+                lambda *_: None,
+            )
+
+        self.assertIs(chosen, base)
+        self.assertIn("Kept the first", warning)
+        self.assertEqual(
+            receipt["coverage_recovery"],
+            {"attempted": True, "selected_attempt": "initial", "retry_failed": True},
+        )
+        self.assertEqual(
+            json.loads((self.root / "video-sampling.json").read_text())["frame_count"],
+            12,
+        )
+        self.assertEqual(
+            json.loads((self.root / "video-sampling-retry.json").read_text())[
+                "frame_count"
+            ],
+            20,
+        )
+
+    def test_dense_retry_cannot_drop_another_connected_clip(self):
+        fragmented = multiview._ClipCoverage(24, 10, 19.0, 9.0)
+        connected = multiview._ClipCoverage(24, 24, 19.0, 1.0)
+        improved = multiview._ClipCoverage(40, 39, 19.0, 1.0)
+        lost = multiview._ClipCoverage(40, 0, 19.0, 19.0)
+        self.assertTrue(fragmented.fragmented)
+        self.assertFalse(connected.fragmented)
+        self.assertFalse(
+            multiview._prefer_dense_coverage([fragmented, connected], [improved, lost])
+        )
+        self.assertTrue(
+            multiview._prefer_dense_coverage(
+                [fragmented, connected], [improved, improved]
+            )
+        )
 
     def _write_pair_database(self, rows):
         database = self.root / "pairs.db"

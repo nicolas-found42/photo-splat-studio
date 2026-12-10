@@ -1,5 +1,7 @@
 """Stage Tauri release artifacts and locate the worker from an installed copy."""
 import argparse
+from hashlib import file_digest
+import json
 import os
 from pathlib import Path
 import shutil
@@ -35,10 +37,16 @@ def macos(bundle, output, test_root):
             "-srcfolder", str(staged), "-format", "UDZO", str(image),
         ])
     checked(["hdiutil", "verify", str(image)])
-    checked(["ditto", "-x", "-k", str(archive), str(test_root)])
+    with tempfile.TemporaryDirectory(prefix="photo-splat-dmg-mount-") as directory:
+        mount = Path(directory)
+        checked(["hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", str(mount), str(image)])
+        try:
+            checked(["ditto", str(mount / app.name), str(test_root / app.name)])
+        finally:
+            checked(["hdiutil", "detach", str(mount)])
     checked(["codesign", "--verify", "--deep", "--strict", str(test_root / app.name)])
     return (
-        only(test_root.rglob("photo-splat-worker"), "worker in the extracted .app"),
+        only(test_root.rglob("photo-splat-worker"), "worker in the app copied from the DMG"),
         test_root / app.name / "Contents" / "MacOS" / "photo-splat-studio",
     )
 
@@ -57,8 +65,9 @@ def windows(bundle, output, test_root):
 
 def linux(bundle, output, test_root):
     package = only((bundle / "deb").glob("*.deb"), "Tauri Debian package")
-    shutil.copy2(package, output / "photo-splat-studio-linux-x64.deb")
-    checked(["dpkg-deb", "--extract", str(package), str(test_root)])
+    archive = output / "photo-splat-studio-linux-x64.deb"
+    shutil.copy2(package, archive)
+    checked(["dpkg-deb", "--extract", str(archive), str(test_root)])
     return (
         only(test_root.rglob("photo-splat-worker"), "worker in the extracted .deb"),
         test_root / "usr" / "bin" / "photo-splat-studio",
@@ -71,6 +80,7 @@ def main():
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--test-root", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path)
     args = parser.parse_args()
     bundle = args.bundle.resolve()
     output = args.output.resolve()
@@ -82,6 +92,16 @@ def main():
     if not desktop.is_file():
         raise RuntimeError(f"Missing desktop executable: {desktop}")
     print(f"Packaged desktop: {desktop}\nPackaged worker: {worker}")
+    if args.manifest:
+        assets = {}
+        for product in sorted(output.iterdir()):
+            if product.is_file():
+                with product.open("rb") as stream:
+                    assets[product.name] = file_digest(stream, "sha256").hexdigest()
+        args.manifest.write_text(
+            json.dumps({"platform": args.target, "assets": assets}, indent=2) + "\n",
+            encoding="utf-8",
+        )
     if environment := os.environ.get("GITHUB_ENV"):
         with open(environment, "a", encoding="utf-8") as stream:
             stream.write(f"PACKAGED_WORKER={worker}\nPACKAGED_DESKTOP={desktop}\n")

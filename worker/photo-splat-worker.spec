@@ -1,39 +1,45 @@
 # -*- mode: python ; coding: utf-8 -*-
 
 import os
+import sys
 from importlib.metadata import distribution
 from pathlib import Path
 
 worker = Path(SPECPATH)
 stage = Path(os.environ["PHOTO_SPLAT_WORKER_STAGE"])
 
-# PyCOLMAP loads these native wheel dependencies relative to its extension.
-# Include the wheel layout for both macOS delocate and Windows/Linux sidecars.
-colmap_binaries = []
-colmap_data = []
-wheel = distribution("pycolmap")
-for file in wheel.files:
-    if file.parts[0] != "pycolmap.libs" and file.parts[:2] != ("pycolmap", ".dylibs"):
-        continue
-    entry = (str(wheel.locate_file(file)), str(file.parent))
-    if file.suffix.lower() in {".dll", ".dylib", ".so"} or ".so." in file.name:
-        colmap_binaries.append(entry)
-    else:
-        colmap_data.append(entry)
+# Preserve wheel-relative libraries for delocate (macOS) and auditwheel (Linux).
+# PyInstaller's av hook already includes Windows delvewheel sidecars as data.
+wheel_binaries = []
+wheel_data = []
+native_packages = ("pycolmap",) if sys.platform == "win32" else ("pycolmap", "av")
+for package in native_packages:
+    wheel = distribution(package)
+    for file in wheel.files or ():
+        if file.parts[0] != f"{package}.libs" and file.parts[:2] != (package, ".dylibs"):
+            continue
+        entry = (str(wheel.locate_file(file)), str(file.parent))
+        if file.suffix.lower() in {".dll", ".dylib", ".so"} or ".so." in file.name:
+            wheel_binaries.append(entry)
+        else:
+            wheel_data.append(entry)
 
 analysis = Analysis(
     [str(worker / "launch.py")],
     pathex=[str(worker)],
-    binaries=colmap_binaries,
+    binaries=wheel_binaries,
     datas=[
         (str(stage / "assets"), "assets"),
         (str(stage / "licenses"), "licenses"),
-        *colmap_data,
+        *wheel_data,
     ],
-    hiddenimports=["numpy", "onnxruntime", "PIL.Image", "pycolmap"],
+    hiddenimports=["av", "numpy", "onnxruntime", "PIL.Image", "pycolmap"],
     excludes=["readline"],
     noarchive=False,
 )
+if sys.platform == "linux":
+    # libmvec belongs to the host glibc, like libm and libc.
+    analysis.binaries = [entry for entry in analysis.binaries if entry[0] != "libmvec.so.1"]
 pyz = PYZ(analysis.pure)
 exe = EXE(
     pyz,

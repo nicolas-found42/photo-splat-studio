@@ -90,6 +90,7 @@ class WorkerRequest:
 
     def __init__(self, worker, action, payload):
         self.action = action
+        self._automatic_submission = action == "submit" and "subject" not in payload
         self.started = time.monotonic()
         self.stdout = tempfile.TemporaryFile()
         self.stderr = tempfile.TemporaryFile()
@@ -124,6 +125,12 @@ class WorkerRequest:
             return parse_response(
                 self.stdout.read(), self.stderr.read(), returncode, self.action
             )
+        except BridgeError as exc:
+            # The original worker expects a photos key and an explicit subject.
+            legacy_errors = {"Select at least one photo.", "Subject must be object or room."}
+            if self._automatic_submission and str(exc) in legacy_errors:
+                raise BridgeError("Update the Photo Splat Studio desktop app to start jobs from this extension.") from exc
+            raise
         finally:
             self.close()
 

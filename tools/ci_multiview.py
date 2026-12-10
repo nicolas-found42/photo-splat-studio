@@ -101,7 +101,8 @@ def pose(images, models, database, fixture):
     if set(reconstructions) != {0}:
         raise RuntimeError(f"Expected one connected model, found {list(reconstructions)}")
     model = reconstructions[0]
-    if model.num_reg_images() != len(fixture.photos) or model.num_points3D() < 30:
+    expected_images = len(list(images.glob("*.jpg")))
+    if model.num_reg_images() != expected_images or model.num_points3D() < 30:
         raise RuntimeError(f"Reconstruction did not recover all views: {model.summary()}")
     return {"registered": model.num_reg_images(), "points3d": model.num_points3D()}
 

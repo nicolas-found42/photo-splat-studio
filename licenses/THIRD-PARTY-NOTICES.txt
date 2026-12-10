@@ -37,3 +37,13 @@ The official PyCOLMAP 4.2.1 wheels use SuiteSparse CHOLMOD and SPQR, which carry
 separate licenses. See pycolmap-upstream/README.md and its accompanying notices,
 source manifest and build plans. Use the corresponding source archive attached to
 the matching binary release at https://github.com/nicolas-found42/photo-splat-studio/releases.
+
+PyAV and FFmpeg video decoding
+PyAV 19.0.2 is BSD-3-Clause. See the PyAV wheel license and
+https://github.com/PyAV-Org/PyAV/releases/tag/v19.0.2.
+The packaged PyAV wheels contain FFmpeg 9.0.2 and other native libraries,
+including the GPL x264 and x265 libraries. The worker uses shared FFmpeg
+libraries from the PyAV vendor build. See pyav-upstream/README.md for the
+component licenses, exact sources, configuration flags and patches.
+Get photo-splat-studio-sources.tar with the matching binary release at
+https://github.com/nicolas-found42/photo-splat-studio/releases.

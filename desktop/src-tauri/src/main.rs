@@ -29,13 +29,16 @@ async fn worker(
 }
 
 #[tauri::command]
-async fn pick_photos(window: tauri::WebviewWindow) -> Result<Vec<String>, String> {
+async fn pick_media(window: tauri::WebviewWindow) -> Result<Vec<String>, String> {
     let files = rfd::AsyncFileDialog::new()
-        .set_title("Choose photos")
+        .set_title("Choose photos and videos")
         .set_parent(&window)
         .add_filter(
-            "Photos",
-            &["jpg", "jpeg", "png", "webp", "tif", "tiff", "bmp"],
+            "Photos and videos",
+            &[
+                "jpg", "jpeg", "png", "webp", "tif", "tiff", "bmp", "mp4", "mov", "m4v", "webm",
+                "mkv", "avi",
+            ],
         )
         .pick_files()
         .await
@@ -46,7 +49,7 @@ async fn pick_photos(window: tauri::WebviewWindow) -> Result<Vec<String>, String
         .map(|file| {
             let path = file.path();
             if !path.is_absolute() || !path.is_file() {
-                return Err("A selected photo is unavailable.".to_owned());
+                return Err("A selected file is unavailable.".to_owned());
             }
             path.to_str()
                 .map(str::to_owned)
@@ -216,7 +219,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         })
         .invoke_handler(tauri::generate_handler![
             worker,
-            pick_photos,
+            pick_media,
             select_blender,
             open_blender,
             show_output,

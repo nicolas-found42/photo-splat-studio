@@ -6,7 +6,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-const MINIMUM_VERSION: (u32, u32) = (5, 3);
+const MINIMUM_VERSION: (u32, u32, u32) = (5, 3, 1);
 const VERSION_TIMEOUT: Duration = Duration::from_secs(4);
 
 pub fn selected(config_dir: &Path) -> Result<PathBuf, String> {
@@ -33,26 +33,26 @@ fn find_compatible(candidates: Vec<PathBuf>) -> Result<PathBuf, String> {
         }
     }
     Err(diagnostic.unwrap_or_else(|| {
-        "Blender could not be found. Install Blender 5.3 or later, or choose its location.".into()
+        "Blender could not be found. Install Blender 5.3.1 or later, or choose its location.".into()
     }))
 }
 
 fn checked(binary: PathBuf) -> Result<PathBuf, String> {
     let output = read_version(&binary).map_err(|error| {
-        format!("Could not check the Blender version. {error} Choose a Blender 5.3 or later installation.")
+        format!("Could not check the Blender version. {error} Choose a Blender 5.3.1 or later installation.")
     })?;
-    let (version, major_minor) = parse_version(&output).ok_or_else(|| {
-        "Could not identify the Blender version. Choose Blender 5.3 or later.".to_owned()
+    let (version, components) = parse_version(&output).ok_or_else(|| {
+        "Could not identify the Blender version. Choose Blender 5.3.1 or later.".to_owned()
     })?;
-    if major_minor < MINIMUM_VERSION {
+    if components < MINIMUM_VERSION {
         return Err(format!(
-            "Found Blender {version}. Photo Splat Studio requires Blender 5.3 or later. Choose a compatible Blender location."
+            "Found Blender {version}. Photo Splat Studio requires Blender 5.3.1 or later. Choose a compatible Blender location."
         ));
     }
     Ok(binary)
 }
 
-fn parse_version(output: &str) -> Option<(&str, (u32, u32))> {
+fn parse_version(output: &str) -> Option<(&str, (u32, u32, u32))> {
     let version = output.lines().find_map(|line| {
         line.trim()
             .strip_prefix("Blender ")?
@@ -62,7 +62,8 @@ fn parse_version(output: &str) -> Option<(&str, (u32, u32))> {
     let mut numbers = version.split('.');
     let major = numbers.next()?.parse().ok()?;
     let minor = numbers.next()?.parse().ok()?;
-    Some((version, (major, minor)))
+    let patch = numbers.next().unwrap_or("0").parse().ok()?;
+    Some((version, (major, minor, patch)))
 }
 
 fn read_version(binary: &Path) -> std::io::Result<String> {
@@ -238,11 +239,11 @@ mod tests {
     fn parses_numeric_minor_versions_and_lts_labels() {
         assert_eq!(
             parse_version("Blender 5.2.2 LTS\n\tdate: today"),
-            Some(("5.2.2", (5, 2)))
+            Some(("5.2.2", (5, 2, 2)))
         );
         assert_eq!(
             parse_version("notice\nBlender 5.10.0\n"),
-            Some(("5.10.0", (5, 10)))
+            Some(("5.10.0", (5, 10, 0)))
         );
         assert_eq!(
             parse_version("something other than a Blender version"),
@@ -268,10 +269,10 @@ mod tests {
             fs::set_permissions(&binary, fs::Permissions::from_mode(0o700)).unwrap();
             binary
         };
-        let outdated = write_version("old", "5.2.2");
+        let outdated = write_version("old", "5.3.0");
         let compatible = write_version("current", "5.3.1");
         let diagnostic = find_compatible(vec![outdated.clone()]).unwrap_err();
-        assert!(diagnostic.contains("Found Blender 5.2.2"));
+        assert!(diagnostic.contains("Found Blender 5.3.0"));
         assert!(diagnostic.contains("Choose a compatible Blender location"));
         assert_eq!(
             find_compatible(vec![outdated, compatible.clone()]).unwrap(),

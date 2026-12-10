@@ -16,8 +16,8 @@ HELD_OUT = {"IMG_20260201_161457", "IMG_20260201_161545", "IMG_20260201_161607",
 GUIDE = f"""Photo Splat Studio sample · Chili salmon bowl
 
 1. Extract this ZIP into a folder.
-2. In Photo Splat Studio choose Add Photos. Select one image in Photos to see a limited-view preview.
-3. For a reconstruction, start a new job. Select all 47 images in Photos and choose Object and Standard.
+2. In Photo Splat Studio click Choose files. Select one image in Photos to see a limited-view preview.
+3. For a reconstruction, start a new job. Select all 47 images in Photos and choose Standard.
 4. When the job finishes, choose Open in Blender. Start near the captured angle and orbit slowly.
 
 The table and background are part of the recorded scene. Moving well above or below the capture path can reveal gaps.

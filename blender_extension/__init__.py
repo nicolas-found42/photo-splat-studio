@@ -28,13 +28,15 @@ _STATUSES = {
     "cancelled": ("Cancelled", "CANCEL"),
 }
 _PHOTO_TYPES = (".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".bmp")
-_PHOTO_GLOB = ";".join(f"*{extension}" for item in _PHOTO_TYPES for extension in (item, item.upper()))
+_VIDEO_TYPES = (".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi")
+_MEDIA_TYPES = _PHOTO_TYPES + _VIDEO_TYPES
+_MEDIA_GLOB = ";".join(f"*{extension}" for item in _MEDIA_TYPES for extension in (item, item.upper()))
 _request = None
 _submission = None
 _refresh_at = 0.0
 
 
-class PHOTOSPLATSTUDIO_PG_photo(bpy.types.PropertyGroup):
+class PHOTOSPLATSTUDIO_PG_media(bpy.types.PropertyGroup):
     path: StringProperty(subtype="FILE_PATH")
 
 
@@ -43,7 +45,9 @@ class PHOTOSPLATSTUDIO_PG_job(bpy.types.PropertyGroup):
     status: StringProperty()
     stage: StringProperty()
     progress: FloatProperty(min=0, max=1)
-    input_count: IntProperty(min=0)
+    photo_count: IntProperty(min=0)
+    video_count: IntProperty(min=0)
+    frame_count: IntProperty(min=0)
     output_path: StringProperty(subtype="FILE_PATH")
     thumbnail_path: StringProperty(subtype="FILE_PATH")
     error_text: StringProperty()
@@ -53,16 +57,9 @@ class PHOTOSPLATSTUDIO_PG_job(bpy.types.PropertyGroup):
 
 
 class PHOTOSPLATSTUDIO_PG_state(bpy.types.PropertyGroup):
-    photos: CollectionProperty(type=PHOTOSPLATSTUDIO_PG_photo)
+    media: CollectionProperty(type=PHOTOSPLATSTUDIO_PG_media)
     jobs: CollectionProperty(type=PHOTOSPLATSTUDIO_PG_job)
     job_index: IntProperty(min=0)
-    subject: EnumProperty(
-        name="Subject",
-        items=(
-            ("object", "Object", "A single object photographed from many angles"),
-            ("room", "Room", "An indoor space photographed from many positions"),
-        ),
-    )
     quality: EnumProperty(
         name="Quality",
         items=(
@@ -83,13 +80,32 @@ def _selected(state):
     return state.jobs[state.job_index] if state.job_index < len(state.jobs) else None
 
 
+def _validated_count(value):
+    return value if type(value) is int and 0 <= value <= 2_147_483_647 else 0
+
+
+def _media_summary(photo_count, video_count):
+    parts = []
+    if photo_count:
+        parts.append(f"{photo_count} {'photo' if photo_count == 1 else 'photos'}")
+    if video_count:
+        parts.append(f"{video_count} {'video' if video_count == 1 else 'videos'}")
+    return " + ".join(parts)
+
+
+def _is_video(path):
+    return Path(path).suffix.lower() in _VIDEO_TYPES
+
+
 def _write_job(row, job):
     row.job_id = job["id"]
     for key in ("status", "stage", "output_path", "thumbnail_path", "subject", "quality"):
         value = job.get(key)
         setattr(row, key, value if isinstance(value, str) else "")
-    count = job.get("input_count")
-    row.input_count = count if isinstance(count, int) and 0 <= count <= 2_147_483_647 else 0
+    # Older workers and existing photo-only history may supply only input_count.
+    row.photo_count = _validated_count(job.get("photo_count", job.get("input_count")))
+    row.video_count = _validated_count(job.get("video_count"))
+    row.frame_count = _validated_count(job.get("frame_count"))
     progress = job.get("progress")
     row.progress = progress if isinstance(progress, (float, int)) and math.isfinite(progress) else 0
     row.error_text = message_text(job.get("error"))
@@ -177,7 +193,7 @@ def _tick():
                 _store_job(state, result["job"])
                 if action == "submit":
                     _submission = None
-                    state.notice = "Photos sent to Studio."
+                    state.notice = "Media sent to Studio."
                 elif action == "cancel":
                     state.notice = "Cancellation requested."
                 elif action == "retry":
@@ -192,13 +208,13 @@ def _tick():
 
 class PHOTOSPLATSTUDIO_OT_choose_photos(bpy.types.Operator):
     bl_idname = "photo_splat_studio.choose_photos"
-    bl_label = "Select Photos"
-    bl_description = "Select JPEG, PNG, WebP, TIFF, or BMP photos for this reconstruction"
+    bl_label = "Add Photos or Videos"
+    bl_description = "Add photos, videos, or a mix to this reconstruction"
 
     directory: StringProperty(subtype="DIR_PATH")
     filepath: StringProperty(subtype="FILE_PATH")
     files: CollectionProperty(type=bpy.types.OperatorFileListElement)
-    filter_glob: StringProperty(default=_PHOTO_GLOB, options={"HIDDEN"})
+    filter_glob: StringProperty(default=_MEDIA_GLOB, options={"HIDDEN"})
 
     def invoke(self, context, _event):
         context.window_manager.fileselect_add(self)
@@ -210,39 +226,51 @@ class PHOTOSPLATSTUDIO_OT_choose_photos(bpy.types.Operator):
             selections = [Path(self.filepath)]
         try:
             paths = list(dict.fromkeys(path.resolve(strict=True) for path in selections))
-            if not paths or any(not p.is_file() or p.suffix.lower() not in _PHOTO_TYPES for p in paths):
-                raise ValueError("Select one or more JPEG, PNG, WebP, TIFF, or BMP files.")
+            if not paths or any(not p.is_file() or p.suffix.lower() not in _MEDIA_TYPES for p in paths):
+                raise ValueError("Select a supported photo or video. Try a JPEG, PNG, MP4, or MOV file.")
         except (OSError, ValueError) as exc:
             self.report({"ERROR"}, str(exc))
             return {"CANCELLED"}
 
         state = _state(context)
-        state.photos.clear()
+        selected = {item.path for item in state.media}
         for path in paths:
-            state.photos.add().path = str(path)
+            if str(path) not in selected:
+                state.media.add().path = str(path)
         state.error_text = ""
         state.notice = ""
+        return {"FINISHED"}
+
+
+class PHOTOSPLATSTUDIO_OT_clear_media(bpy.types.Operator):
+    bl_idname = "photo_splat_studio.clear_media"
+    bl_label = "Clear Selection"
+    bl_description = "Remove all photos and videos from this selection"
+
+    def execute(self, context):
+        _state(context).media.clear()
         return {"FINISHED"}
 
 
 class PHOTOSPLATSTUDIO_OT_submit(bpy.types.Operator):
     bl_idname = "photo_splat_studio.submit"
     bl_label = "Reconstruct"
-    bl_description = "Send these photos to the shared Studio job queue"
+    bl_description = "Send the selected photos and videos to the Studio job queue"
 
     @classmethod
     def poll(cls, context):
         state = _state(context)
-        return bool(state and len(state.photos))
+        available = _request is None or _request.action == "list"
+        return bool(available and state and len(state.media))
 
     def execute(self, context):
         global _submission
         state = _state(context)
-        photos = tuple(photo.path for photo in state.photos)
-        key = photos, state.subject, state.quality
+        media = tuple(item.path for item in state.media)
+        key = media, state.quality
         if _submission is None or _submission[0] != key:
             _submission = key, str(uuid4())
-        payload = dict(photos=photos, subject=state.subject, quality=state.quality, request_id=_submission[1])
+        payload = dict(media=media, quality=state.quality, request_id=_submission[1])
         return {"FINISHED"} if _start(state, "submit", payload) else {"CANCELLED"}
 
 
@@ -299,7 +327,7 @@ class PHOTOSPLATSTUDIO_OT_import_job(bpy.types.Operator):
 
 
 def _job_name(job):
-    subject = {"object": "Object", "room": "Room"}.get(job.subject, "Splat")
+    subject = {"object": "Object", "room": "Room"}.get(job.subject, "Scene")
     return f"{subject} {job.job_id[:8]}"
 
 
@@ -328,9 +356,11 @@ class VIEW3D_PT_photo_splat_studio(bpy.types.Panel):
         busy = _request is not None and _request.action != "list"
         form = layout.column(align=True)
         form.operator("photo_splat_studio.choose_photos", icon="FILE_FOLDER")
-        if state.photos:
-            form.label(text=f"{len(state.photos)} photos selected")
-        form.prop(state, "subject")
+        if state.media:
+            video_count = sum(_is_video(item.path) for item in state.media)
+            chosen = form.row(align=True)
+            chosen.label(text=_media_summary(len(state.media) - video_count, video_count))
+            chosen.operator("photo_splat_studio.clear_media", text="", icon="X")
         form.prop(state, "quality")
         submit = form.row()
         submit.enabled = not busy and not state.connection
@@ -349,8 +379,12 @@ class VIEW3D_PT_photo_splat_studio(bpy.types.Panel):
 
         job = _selected(state)
         if job is not None:
-            if job.input_count:
-                layout.label(text=f"{job.input_count} photos • {job.quality.title() or 'Standard'}")
+            inputs = _media_summary(job.photo_count, job.video_count)
+            if inputs:
+                layout.label(text=f"{inputs} · {job.quality.title() or 'Standard'}")
+            if job.frame_count:
+                frames = "frame" if job.frame_count == 1 else "frames"
+                layout.label(text=f"{job.frame_count} sampled {frames}")
             if job.status in {"queued", "running"}:
                 stage = job.stage.replace("_", " ").replace("-", " ").strip().capitalize()
                 stage = stage or _STATUSES[job.status][0]
@@ -377,10 +411,11 @@ class VIEW3D_PT_photo_splat_studio(bpy.types.Panel):
 
 
 _CLASSES = (
-    PHOTOSPLATSTUDIO_PG_photo,
+    PHOTOSPLATSTUDIO_PG_media,
     PHOTOSPLATSTUDIO_PG_job,
     PHOTOSPLATSTUDIO_PG_state,
     PHOTOSPLATSTUDIO_OT_choose_photos,
+    PHOTOSPLATSTUDIO_OT_clear_media,
     PHOTOSPLATSTUDIO_OT_submit,
     PHOTOSPLATSTUDIO_OT_refresh,
     PHOTOSPLATSTUDIO_OT_job_action,
