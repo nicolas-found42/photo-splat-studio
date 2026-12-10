@@ -109,7 +109,7 @@ img { display: block; max-width: 100%; }
 .view-button:hover { color: var(--ink); background: #e9edf5; }
 .view-button[aria-pressed="true"] { background: #fff; color: #214394; border-color: #d7e0f2; }
 .view-button .icon { width: 18px; height: 18px; }
-.image-comparison { --split: 50%; position: relative; isolation: isolate; aspect-ratio: 1.47; background: #d1bfa7; overflow: hidden; }
+.image-comparison { --split: 50%; position: relative; isolation: isolate; width: 100%; aspect-ratio: 1.47; max-height: 500px; background: #d1bfa7; overflow: hidden; }
 .image-comparison img { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover; object-position: 50% 48%; }
 .example-splat { clip-path: inset(0 0 0 var(--split)); }
 .image-comparison[data-mode="photo"] .example-splat,
@@ -145,8 +145,8 @@ img { display: block; max-width: 100%; }
 .job-row-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 7px; background: #eaf0fd; color: var(--accent); }
 .job-row-icon .icon { width: 17px; height: 17px; }
 .job-row strong { display: block; font-size: .89rem; font-weight: 690; }
-.job-row small { display: block; color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
-.job-row > .icon { width: 15px; height: 15px; color: var(--quiet); }
+.job-row small, .job-row time { display: block; color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
+.history-empty .button { margin-top: 11px; }
 .job-details { min-width: 0; }
 .job-description { min-width: 0; padding: 0 18px 17px; }
 .job-description p { font-size: .87rem; color: var(--muted); overflow-wrap: anywhere; }
@@ -167,8 +167,10 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 20px; }
 .error-note { border-color: #ecc9c6; background: var(--danger-soft); color: var(--danger); }
 .job-warnings { list-style: none; padding: 0; margin: 0; }
 .job-actions { padding: 13px 18px 16px; border-top: 1px solid #edf0f3; display: flex; gap: 8px; flex-wrap: wrap; }
-.job-thumbnail { background: #e9edf2; width: 100%; max-height: 435px; object-fit: contain; aspect-ratio: 1.6; }
-.job-thumbnail + .job-description, .job-details:has(.job-thumbnail) .job-description { padding-top: 13px; }
+.job-thumbnail { background: #e9edf2; width: 100%; max-height: min(365px, 36vh); object-fit: contain; aspect-ratio: 1.6; }
+.job-image { position: relative; }
+.job-image figcaption { position: absolute; bottom: 10px; left: 13px; padding: 4px 8px; border-radius: 5px; background: #20252be8; color: #fff; font-size: .73rem; }
+.job-details:has(.job-thumbnail) .job-description { padding-top: 13px; }
 
 @media (min-width: 1100px) {
   .composer { padding: 25px; }

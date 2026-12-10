@@ -88,9 +88,9 @@ def check_ply(path):
     return {"vertices": rows, "fields": len(names), "bytes": path.stat().st_size}
 
 
-def invoke(worker, action, payload, environment, cwd):
+def invoke(command, action, payload, environment, cwd):
     proc = subprocess.run(
-        [str(worker), action],
+        [*command, *([action] if action else [])],
         input=json.dumps(payload),
         text=True,
         encoding="utf-8",
@@ -107,14 +107,14 @@ def invoke(worker, action, payload, environment, cwd):
         raise RuntimeError(f"worker {action} did not return JSON\n{proc.stdout}\n{proc.stderr}") from error
 
 
-def run_job(worker, photos, environment, timeout, staging):
+def run_job(command, photos, environment, timeout, staging):
     request = {
         "photos": [str(photo) for photo in photos],
         "subject": "object",
         "quality": "standard",
         "request_id": str(uuid.uuid4()),
     }
-    job = invoke(worker, "submit", request, environment, staging)["job"]
+    job = invoke(command, "submit", request, environment, staging)["job"]
     job_id = job["id"]
     last = None
     deadline = time.monotonic() + timeout
@@ -124,18 +124,19 @@ def run_job(worker, photos, environment, timeout, staging):
         if state != last:
             print(f"{job_id} {state}", flush=True)
             last = state
-        if status in {"complete", "completed", "success", "succeeded"}:
+        if status == "succeeded":
             return job
-        if status in {"failed", "canceled", "cancelled"}:
+        if status in {"failed", "cancelled"}:
             raise RuntimeError(f"reconstruction did not succeed: {job!r}")
         time.sleep(1)
-        job = invoke(worker, "get", {"id": job_id}, environment, staging)["job"]
+        job = invoke(command, "get", {"id": job_id}, environment, staging)["job"]
     raise TimeoutError(f"reconstruction exceeded {timeout}s, last job: {job!r}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worker", type=Path, required=True)
+    parser.add_argument("--desktop", type=Path)
     parser.add_argument("--proof", type=Path, required=True)
     parser.add_argument("--timeout", type=int, default=240)
     parser.add_argument("--photo", type=Path, action="append", default=[])
@@ -149,19 +150,27 @@ def main():
     environment = os.environ.copy()
     environment.pop("PYTHONPATH", None)
     environment.pop("PYTHONHOME", None)
+    environment.pop("PHOTO_SPLAT_ASSETS", None)
     environment.update({
         "PHOTO_SPLAT_HOME": str(data_root),
         "HF_HUB_OFFLINE": "1",
         "TRANSFORMERS_OFFLINE": "1",
         "OMP_NUM_THREADS": "2",
-        "ONNXRUNTIME_INTRA_OP_NUM_THREADS": "2",
         "PYTHONIOENCODING": "utf-8",
     })
 
-    info = invoke(worker, "info", {}, environment, staging)
+    worker_command = [str(worker)]
+    if args.desktop:
+        command = [str(args.desktop.resolve(strict=True)), "--smoke"]
+        info = invoke(command, "", {}, environment, staging)
+    else:
+        command = worker_command
+        info = invoke(command, "info", {}, environment, staging)
     if not worker.samefile(info["worker"]):
         raise RuntimeError(f"Worker self-report names an unexpected executable: {info!r}")
-    health = invoke(worker, "health", {}, environment, staging)
+    health = invoke(worker_command, "health", {}, environment, staging)
+    if health.get("pycolmap") != "4.2.1" or health.get("protocol") != info.get("protocol"):
+        raise RuntimeError(f"Unexpected packaged worker diagnostics: {health!r}")
     print("Worker diagnostics:", json.dumps(health), flush=True)
     photos = [photo.resolve(strict=True) for photo in args.photo]
     if not photos:
@@ -169,7 +178,7 @@ def main():
         make_fixture(photo)
         photos.append(photo)
 
-    job = run_job(worker, photos, environment, args.timeout, staging)
+    job = run_job(command, photos, environment, args.timeout, staging)
     generated = Path(job["output_path"]).resolve(strict=True)
     if not generated.is_relative_to(data_root.resolve()):
         raise RuntimeError(f"Worker wrote outside its declared data root: {generated}")

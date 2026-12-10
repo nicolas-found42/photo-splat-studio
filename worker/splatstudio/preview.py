@@ -3,6 +3,7 @@
 from collections.abc import Callable
 import json
 import math
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -111,7 +112,10 @@ def reconstruct(
 
 
 def _estimate_depth(photo: Image.Image, model_path: Path) -> tuple[np.ndarray, tuple[int, int]]:
+    os.environ["ORT_DISABLE_TELEMETRY"] = "1"
     import onnxruntime as ort
+
+    ort.disable_telemetry_events()
 
     scale = min(518 / min(photo.size), 1036 / max(photo.size))
     width, height = (

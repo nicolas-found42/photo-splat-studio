@@ -33,7 +33,10 @@ def macos(bundle, output, test_root):
         ])
     checked(["hdiutil", "verify", str(image)])
     checked(["ditto", "-x", "-k", str(archive), str(test_root)])
-    return only(test_root.rglob("photo-splat-worker"), "worker in the extracted .app")
+    return (
+        only(test_root.rglob("photo-splat-worker"), "worker in the extracted .app"),
+        test_root / app.name / "Contents" / "MacOS" / "photo-splat-studio",
+    )
 
 
 def windows(bundle, output, test_root):
@@ -42,14 +45,20 @@ def windows(bundle, output, test_root):
     shutil.copy2(installer, archive)
     # NSIS requires /D to be last, and treats the unquoted remainder as its path.
     checked(f'"{archive}" /S /D={test_root}')
-    return only(test_root.rglob("photo-splat-worker.exe"), "worker installed by NSIS")
+    return (
+        only(test_root.rglob("photo-splat-worker.exe"), "worker installed by NSIS"),
+        only(test_root.rglob("photo-splat-studio.exe"), "desktop executable installed by NSIS"),
+    )
 
 
 def linux(bundle, output, test_root):
     package = only((bundle / "deb").glob("*.deb"), "Tauri Debian package")
     shutil.copy2(package, output / "photo-splat-studio-linux-x64.deb")
     checked(["dpkg-deb", "--extract", str(package), str(test_root)])
-    return only(test_root.rglob("photo-splat-worker"), "worker in the extracted .deb")
+    return (
+        only(test_root.rglob("photo-splat-worker"), "worker in the extracted .deb"),
+        test_root / "usr" / "bin" / "photo-splat-studio",
+    )
 
 
 def main():
@@ -65,11 +74,13 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     test_root.mkdir(parents=True, exist_ok=False)
     stage = {"macos-arm64": macos, "windows-x64": windows, "linux-x64": linux}[args.target]
-    worker = stage(bundle, output, test_root)
-    print(f"Packaged worker: {worker}")
+    worker, desktop = stage(bundle, output, test_root)
+    if not desktop.is_file():
+        raise RuntimeError(f"Missing desktop executable: {desktop}")
+    print(f"Packaged desktop: {desktop}\nPackaged worker: {worker}")
     if environment := os.environ.get("GITHUB_ENV"):
         with open(environment, "a", encoding="utf-8") as stream:
-            stream.write(f"PACKAGED_WORKER={worker}\n")
+            stream.write(f"PACKAGED_WORKER={worker}\nPACKAGED_DESKTOP={desktop}\n")
 
 
 if __name__ == "__main__":

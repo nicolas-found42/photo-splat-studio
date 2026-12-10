@@ -5,6 +5,11 @@ on:
     branches: [main, build-photo-splat-studio]
   pull_request:
   workflow_dispatch:
+    inputs:
+      extended_multiview:
+        description: "Run pinned public fixtures through CPU pose and packaged Brush"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -91,6 +96,10 @@ jobs:
         run: |
           python -m pip install --require-hashes -r "worker/requirements-build-$PLATFORM.lock"
           python tools/build_worker.py --assets-cache "$WORKER_ASSET_CACHE"
+      - name: Run worker regression tests
+        env:
+          PYTHONPATH: worker
+        run: python -m unittest discover -s worker/tests -v
       - name: Build native desktop bundle
         working-directory: desktop
         env:
@@ -109,7 +118,7 @@ jobs:
             --output "$PACKAGE_OUTPUT" --test-root "$PACKAGE_TEST_ROOT"
       - name: Reconstruct and validate a photo from the packaged worker
         run: |
-          python tools/ci_smoke.py --worker "$PACKAGED_WORKER" --proof "$PROOF_OUTPUT"
+          python tools/ci_smoke.py --worker "$PACKAGED_WORKER" --desktop "$PACKAGED_DESKTOP" --proof "$PROOF_OUTPUT"
       - name: Upload desktop release files
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -125,12 +134,35 @@ jobs:
             ${{ env.PROOF_OUTPUT }}/installed-smoke.json
             ${{ env.PROOF_OUTPUT }}/installed-smoke.ply
           if-no-files-found: error
+      - name: Probe native multi-photo pose and packaged Brush
+        if: github.event_name == 'workflow_dispatch' && inputs.extended_multiview
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          if [[ "$PLATFORM" == linux-x64 ]]; then
+            sudo apt-get install --no-install-recommends -y libvulkan1 mesa-vulkan-drivers
+            export VK_DRIVER_FILES
+            VK_DRIVER_FILES=$(find /usr/share/vulkan/icd.d -name '*lvp*' -print -quit)
+          fi
+          python tools/ci_multiview.py --worker "$PACKAGED_WORKER" --proof "$PROOF_OUTPUT/multiview"
+      - name: Upload optional multi-photo diagnostics
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.extended_multiview
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: native-multiview-${{ matrix.platform }}
+          path: |
+            ${{ env.PROOF_OUTPUT }}/multiview/receipt.json
+            ${{ env.PROOF_OUTPUT }}/multiview/brush.log
+            ${{ env.PROOF_OUTPUT }}/multiview/scene.ply
+          if-no-files-found: warn
       - name: Cache the pinned Blender test distribution
         if: matrix.platform == 'macos-arm64'
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ runner.temp }}/studio-blender-cache
-          key: blender-5.3.0-macos-arm64
+          key: blender-5.3.1-macos-arm64
       - name: Build, install and smoke-test the Blender extension
         if: matrix.platform == 'macos-arm64'
         run: |

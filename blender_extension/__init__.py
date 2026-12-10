@@ -27,7 +27,8 @@ _STATUSES = {
     "failed": ("Failed", "ERROR"),
     "cancelled": ("Cancelled", "CANCEL"),
 }
-_PHOTO_TYPES = {".jpg", ".jpeg", ".png"}
+_PHOTO_TYPES = (".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".bmp")
+_PHOTO_GLOB = ";".join(f"*{extension}" for item in _PHOTO_TYPES for extension in (item, item.upper()))
 _request = None
 _submission = None
 _refresh_at = 0.0
@@ -132,7 +133,7 @@ def _redraw():
                     area.tag_redraw()
 
 
-def _start(state, action, payload):
+def _start(state, action, payload, *, clear_error=True):
     global _request, _refresh_at
     if _request is not None and _request.action != "list":
         state.error_text = "A Studio request is still finishing."
@@ -140,7 +141,8 @@ def _start(state, action, payload):
     if _request is not None:
         _request.close(stop=True)
         _request = None
-    state.error_text = ""
+    if clear_error:
+        state.error_text = ""
     try:
         _request = WorkerRequest(installed_worker(), action, payload)
     except BridgeError as exc:
@@ -183,7 +185,7 @@ def _tick():
             _refresh_at = time.monotonic() + (2 if any(j.status in {"queued", "running"} for j in state.jobs) else 8)
         _redraw()
     elif time.monotonic() >= _refresh_at:
-        if not _start(state, "list", {}):
+        if not _start(state, "list", {}, clear_error=False):
             _redraw()
     return 0.25 if _request is not None else 0.75
 
@@ -191,12 +193,12 @@ def _tick():
 class PHOTOSPLATSTUDIO_OT_choose_photos(bpy.types.Operator):
     bl_idname = "photo_splat_studio.choose_photos"
     bl_label = "Select Photos"
-    bl_description = "Select the JPEG or PNG photos for this reconstruction"
+    bl_description = "Select JPEG, PNG, WebP, TIFF, or BMP photos for this reconstruction"
 
     directory: StringProperty(subtype="DIR_PATH")
     filepath: StringProperty(subtype="FILE_PATH")
     files: CollectionProperty(type=bpy.types.OperatorFileListElement)
-    filter_glob: StringProperty(default="*.jpg;*.jpeg;*.png", options={"HIDDEN"})
+    filter_glob: StringProperty(default=_PHOTO_GLOB, options={"HIDDEN"})
 
     def invoke(self, context, _event):
         context.window_manager.fileselect_add(self)
@@ -209,7 +211,7 @@ class PHOTOSPLATSTUDIO_OT_choose_photos(bpy.types.Operator):
         try:
             paths = list(dict.fromkeys(path.resolve(strict=True) for path in selections))
             if not paths or any(not p.is_file() or p.suffix.lower() not in _PHOTO_TYPES for p in paths):
-                raise ValueError("Select one or more JPEG or PNG files.")
+                raise ValueError("Select one or more JPEG, PNG, WebP, TIFF, or BMP files.")
         except (OSError, ValueError) as exc:
             self.report({"ERROR"}, str(exc))
             return {"CANCELLED"}

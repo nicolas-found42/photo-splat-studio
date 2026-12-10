@@ -9,6 +9,7 @@ import os
 import re
 import sqlite3
 import subprocess
+import sys
 import tempfile
 from collections.abc import Callable
 from contextlib import closing
@@ -39,6 +40,10 @@ PRESETS = {
 # component for this workflow. Coverage of the intended subject remains separate.
 MIN_VIEWS = 3
 MIN_POINTS = 30
+NO_DEPTH_ERROR = (
+    "The matched photos provide too little 3D depth to reconstruct this capture. "
+    "Capture new overlapping views while moving the camera around the subject."
+)
 BRUSH_ITERATION = re.compile(rb"\bRefine iter (\d+),")
 SH_REST_PROPERTIES = tuple(
     {f"f_rest_{index}" for index in range(count)} for count in (9, 24, 45)
@@ -53,7 +58,10 @@ GEOMETRIC_PAIR_CONFIGS = frozenset(
 )
 SPLAT_PROPERTIES = frozenset(
     [
-        "x", "y", "z", "opacity",
+        "x",
+        "y",
+        "z",
+        "opacity",
         *(f"f_dc_{index}" for index in range(3)),
         *(f"scale_{index}" for index in range(3)),
         *(f"rot_{index}" for index in range(4)),
@@ -81,10 +89,12 @@ def _stage_photos(
 
                 name = f"view_{len(staged):05d}.jpg"
                 tags = image.getexif()
-                # The input may have been a HEIF or PNG. Normalize the codec and
-                # orientation while retaining the optical metadata when available.
+                # Normalize the codec and orientation while retaining optical
+                # metadata when available.
                 save_args = {"exif": tags.tobytes()} if tags else {}
-                image.save(staged_dir / name, "JPEG", quality=96, subsampling=0, **save_args)
+                image.save(
+                    staged_dir / name, "JPEG", quality=96, subsampling=0, **save_args
+                )
                 staged[name] = photo
                 seen.add(digest)
         except (OSError, ValueError, Image.DecompressionBombError) as error:
@@ -97,7 +107,9 @@ def _seed_depth_ratio(model: pycolmap.Reconstruction) -> float:
     # Sample at most 4096 points and downweight the influence of isolated floaters
     # before estimating how nearly planar the reconstruction is.
     stride = max(1, math.ceil(model.num_points3D() / 4096))
-    xyz = np.asarray([point.xyz for point in islice(model.points3D.values(), 0, None, stride)])
+    xyz = np.asarray(
+        [point.xyz for point in islice(model.points3D.values(), 0, None, stride)]
+    )
     xyz = xyz[np.isfinite(xyz).all(axis=1)]
     if len(xyz) < MIN_POINTS:
         return 0.0
@@ -107,7 +119,9 @@ def _seed_depth_ratio(model: pycolmap.Reconstruction) -> float:
     singular_values = np.linalg.svd(
         trimmed - np.median(trimmed, axis=0), compute_uv=False
     )
-    return float(singular_values[-1] / singular_values[0]) if singular_values[0] else 0.0
+    return (
+        float(singular_values[-1] / singular_values[0]) if singular_values[0] else 0.0
+    )
 
 
 def _geometric_pairs(database: Path) -> list[tuple[int, int]]:
@@ -124,9 +138,8 @@ def _geometric_pairs(database: Path) -> list[tuple[int, int]]:
 
 
 def _choose_component(
-    models: dict[int, pycolmap.Reconstruction], database: Path
+    models: dict[int, pycolmap.Reconstruction], pairs: list[tuple[int, int]]
 ) -> tuple[int, pycolmap.Reconstruction, int, float]:
-    pairs = _geometric_pairs(database)
     candidates = sorted(
         models.items(),
         key=lambda entry: (
@@ -142,20 +155,21 @@ def _choose_component(
         if not math.isfinite(model.compute_mean_reprojection_error()):
             continue
         registered_ids = set(model.reg_image_ids())
-        supported_pairs = sum(a in registered_ids and b in registered_ids for a, b in pairs)
+        supported_pairs = sum(
+            a in registered_ids and b in registered_ids for a, b in pairs
+        )
         depth_ratio = _seed_depth_ratio(model)
-        # Crops of a single perspective can yield many points with low residual.
-        # Reject a nearly planar model when its pairs also lack 3D match evidence.
-        if supported_pairs == 0 and depth_ratio < 0.01:
+        # Crops of a single perspective can yield many points with low residual
+        # and misleading depth estimates. Require parallax evidence from matches.
+        if supported_pairs == 0 or (
+            depth_ratio < 0.01 and supported_pairs < MIN_VIEWS - 1
+        ):
             degenerate = True
             continue
         return model_id, model, supported_pairs, depth_ratio
 
     if degenerate:
-        raise RuntimeError(
-            "The matched photos provide too little 3D depth to reconstruct this capture. "
-            "Capture new overlapping views while moving the camera around the subject."
-        )
+        raise RuntimeError(NO_DEPTH_ERROR)
     raise RuntimeError(
         "The photos could not be registered into one coherent 3D view set. "
         "Use at least three distinct, overlapping views with visible texture and camera movement."
@@ -199,7 +213,9 @@ def _validate_export(path: Path) -> tuple[int, str]:
             sh = {name for name in properties if name.startswith("f_rest_")}
             if sh and sh not in SH_REST_PROPERTIES:
                 raise ValueError("incomplete spherical harmonics properties")
-            if path.stat().st_size - stream.tell() != 4 * vertex_count * len(properties):
+            if path.stat().st_size - stream.tell() != 4 * vertex_count * len(
+                properties
+            ):
                 raise ValueError("PLY payload size does not match its header")
 
             while chunk := stream.read(1024 * 1024):
@@ -207,11 +223,67 @@ def _validate_export(path: Path) -> tuple[int, str]:
                     raise ValueError("non-finite Gaussian splat parameters")
             return vertex_count, axis or "y"
     except (OSError, ValueError) as error:
-        raise RuntimeError(f"Brush did not produce a valid Gaussian PLY: {error}") from error
+        raise RuntimeError(
+            f"Brush did not produce a valid Gaussian PLY: {error}"
+        ) from error
+
+
+def _launch_brush(command: list[str], run: Path) -> subprocess.Popen:
+    env = {**os.environ, "RUST_LOG": "info"}
+    frozen_root = getattr(sys, "_MEIPASS", None)
+    if frozen_root and sys.platform.startswith("linux"):
+        old_path = env.get("LD_LIBRARY_PATH_ORIG")
+        if old_path is None:
+            env.pop("LD_LIBRARY_PATH", None)
+        else:
+            env["LD_LIBRARY_PATH"] = old_path
+
+    if frozen_root and (sys.platform == "darwin" or os.name == "nt"):
+        path_name = "DYLD_LIBRARY_PATH" if sys.platform == "darwin" else "PATH"
+        if path_name in env:
+            root = Path(frozen_root).resolve()
+            paths = env[path_name].split(os.pathsep)
+            kept = [
+                entry
+                for entry in paths
+                if not entry or not Path(entry).resolve().is_relative_to(root)
+            ]
+            if kept:
+                env[path_name] = os.pathsep.join(kept)
+            else:
+                env.pop(path_name)
+
+    settings = {
+        "stdout": subprocess.PIPE,
+        "stderr": subprocess.STDOUT,
+        "cwd": run,
+        "env": env,
+        "creationflags": subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+    }
+    if os.name != "nt" or not frozen_root:
+        return subprocess.Popen(command, **settings)
+
+    # The Windows bootloader alters the DLL search directory at process level.
+    # Launch the external engine with the default search and restore ours
+    # immediately afterward for subsequent imports in this worker.
+    import ctypes
+
+    set_directory = ctypes.windll.kernel32.SetDllDirectoryW
+    set_directory.argtypes = [ctypes.c_wchar_p]
+    if not set_directory(None):
+        raise OSError("Could not restore the system DLL search path for Brush.")
+    try:
+        return subprocess.Popen(command, **settings)
+    finally:
+        set_directory(str(frozen_root))
 
 
 def _train(
-    executable: Path, posed: Path, run: Path, preset: TrainingPreset, log_path: Path,
+    executable: Path,
+    posed: Path,
+    run: Path,
+    preset: TrainingPreset,
+    log_path: Path,
     progress: Callable[[str, float], None],
 ) -> Path:
     folder = run / "result"
@@ -219,35 +291,37 @@ def _train(
     command = [
         str(executable),
         str(posed),
-        "--total-steps", str(preset.steps),
-        "--max-resolution", str(preset.resolution),
-        "--max-splats", str(preset.max_splats),
-        "--export-every", str(preset.steps),
-        "--export-path", str(folder),
-        "--export-name", "scene.ply",
+        "--total-steps",
+        str(preset.steps),
+        "--max-resolution",
+        str(preset.resolution),
+        "--max-splats",
+        str(preset.max_splats),
+        "--export-every",
+        str(preset.steps),
+        "--export-path",
+        str(folder),
+        "--export-name",
+        "scene.ply",
     ]
-    env = {**os.environ, "RUST_LOG": "info"}
-    with log_path.open("wb", buffering=0) as log:
-        # Inherit the launching worker's process group. The app can kill both the
-        # worker and Brush on cancellation; a handled interrupt also stops Brush.
-        with subprocess.Popen(
-            command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=run, env=env,
-            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
-        ) as brush:
+    # Brush inherits the worker's process group so an app cancellation stops
+    # both processes. Also stop the child for an interrupt handled here.
+    with log_path.open("wb", buffering=0) as log, _launch_brush(command, run) as brush:
+        assert brush.stdout is not None
+        try:
+            for line in brush.stdout:
+                log.write(line)
+                if match := BRUSH_ITERATION.search(line):
+                    fraction = min(1.0, int(match[1]) / preset.steps)
+                    progress("Training Gaussian splat", 0.42 + 0.51 * fraction)
+            code = brush.wait()
+        except BaseException:
+            brush.terminate()
             try:
-                for line in brush.stdout:
-                    log.write(line)
-                    if match := BRUSH_ITERATION.search(line):
-                        fraction = min(1.0, int(match[1]) / preset.steps)
-                        progress("Training Gaussian splat", 0.42 + 0.51 * fraction)
-                code = brush.wait()
-            except BaseException:
-                brush.terminate()
-                try:
-                    brush.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    brush.kill()
-                raise
+                brush.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                brush.kill()
+            raise
     if code != 0:
         with log_path.open("rb") as log:
             log.seek(max(0, log_path.stat().st_size - 6000))
@@ -256,26 +330,42 @@ def _train(
             phrase in tail.lower()
             for phrase in ("no possible adapter", "failed to find", "no adapter")
         ):
-            raise RuntimeError("Brush could not find a compatible GPU adapter. See brush.log.")
+            raise RuntimeError(
+                "Brush could not find a compatible GPU adapter. See brush.log."
+            )
+        if "min > max" in tail and "Starting from colmap points" in tail:
+            raise RuntimeError(
+                "The sparse reconstruction is too small or degenerate for Brush training. "
+                "Capture wider, overlapping viewpoints. See brush.log."
+            )
         raise RuntimeError(f"Brush training failed (exit code {code}). See brush.log.")
     return folder / "scene.ply"
 
 
 def _camera_metadata(
-    posed_model: pycolmap.Reconstruction, image_name: str, original_name: str
+    posed_model: pycolmap.Reconstruction,
+    image_name: str,
+    original_name: str,
+    world_from_colmap: pycolmap.Sim3d,
 ) -> dict:
     image = posed_model.find_image_with_name(image_name)
     if image is None or not image.has_pose:
-        raise RuntimeError("The undistorted camera for the thumbnail could not be recovered.")
+        raise RuntimeError(
+            "The undistorted camera for the thumbnail could not be recovered."
+        )
     camera = posed_model.camera(image.camera_id)
     matrix = image.cam_from_world().matrix()
     intrinsics = (
-        camera.focal_length_x, camera.focal_length_y,
-        camera.principal_point_x, camera.principal_point_y,
+        camera.focal_length_x,
+        camera.focal_length_y,
+        camera.principal_point_x,
+        camera.principal_point_y,
     )
     if (
-        not np.isfinite(matrix).all() or not np.isfinite(intrinsics).all()
-        or min(intrinsics[:2]) <= 0 or min(camera.width, camera.height) <= 0
+        not np.isfinite(matrix).all()
+        or not np.isfinite(intrinsics).all()
+        or min(intrinsics[:2]) <= 0
+        or min(camera.width, camera.height) <= 0
     ):
         raise RuntimeError("The reconstructed camera has invalid calibration.")
     # Brush initializes directly from the COLMAP sparse positions and keeps
@@ -291,7 +381,8 @@ def _camera_metadata(
         "world_to_camera": matrix.tolist(),
         "camera_convention": "OpenCV: +X right, +Y down, +Z forward",
         "camera_calibration": "undistorted COLMAP intrinsics and pose",
-        "distance_units": "arbitrary COLMAP reconstruction units",
+        "distance_units": "normalized reconstruction units, without physical scale",
+        "world_from_colmap": world_from_colmap.matrix().tolist(),
         "source_filename": original_name,
     }
 
@@ -309,7 +400,9 @@ def reconstruct(
     if quality not in PRESETS:
         raise ValueError(f"Unknown reconstruction quality: {quality}")
     if len(photos) < MIN_VIEWS:
-        raise RuntimeError("Multi-photo reconstruction requires at least three distinct views.")
+        raise RuntimeError(
+            "Multi-photo reconstruction requires at least three distinct views."
+        )
 
     preset = PRESETS[quality]
     workdir = workdir.resolve()
@@ -323,21 +416,27 @@ def reconstruct(
         progress("Preparing photos", 0.0)
         staged, duplicates = _stage_photos(photos, image_dir)
         if len(staged) < MIN_VIEWS:
-            raise RuntimeError("Multi-photo reconstruction requires at least three distinct views.")
+            raise RuntimeError(
+                "Multi-photo reconstruction requires at least three distinct views."
+            )
         if duplicates:
             warnings.append(f"Skipped {len(duplicates)} duplicate input photo(s).")
         progress("Preparing photos", 0.08)
 
         executable = Path(asset("brush.exe" if os.name == "nt" else "brush")).resolve()
         if not executable.is_file():
-            raise RuntimeError("The installed Brush training engine could not be found.")
+            raise RuntimeError(
+                "The installed Brush training engine could not be found."
+            )
 
         database = run / "registration.db"
         sparse = run / "sparse"
         sparse.mkdir()
         progress("Registering cameras", 0.08)
         pycolmap.extract_features(
-            database, image_dir, camera_mode=pycolmap.CameraMode.AUTO,
+            database,
+            image_dir,
+            camera_mode=pycolmap.CameraMode.AUTO,
             extraction_options=pycolmap.FeatureExtractionOptions(
                 max_image_size=max(1600, preset.resolution), num_threads=threads
             ),
@@ -345,13 +444,26 @@ def reconstruct(
         )
         progress("Registering cameras", 0.20)
         pycolmap.match_exhaustive(
-            database, matching_options=pycolmap.FeatureMatchingOptions(num_threads=threads),
+            database,
+            matching_options=pycolmap.FeatureMatchingOptions(num_threads=threads),
             device=pycolmap.Device.cpu,
         )
+        pairs = _geometric_pairs(database)
+        if not pairs:
+            with pycolmap.Database.open(database) as registration:
+                if registration.num_verified_image_pairs() > 0:
+                    raise RuntimeError(NO_DEPTH_ERROR)
+            raise RuntimeError(
+                "No overlapping views could be matched. Use distinct, overlapping photos with visible texture."
+            )
         progress("Registering cameras", 0.32)
         models = pycolmap.incremental_mapping(
-            database, image_dir, sparse,
-            options=pycolmap.IncrementalPipelineOptions(num_threads=threads, random_seed=42),
+            database,
+            image_dir,
+            sparse,
+            options=pycolmap.IncrementalPipelineOptions(
+                num_threads=threads, random_seed=42
+            ),
         )
         if not models:
             raise RuntimeError(
@@ -359,25 +471,50 @@ def reconstruct(
                 "Capture overlapping photos while moving the camera around the subject."
             )
 
-        model_id, model, supported_pairs, depth_ratio = _choose_component(models, database)
-        registered = [
-            model.image(image_id) for image_id in model.reg_image_ids()
-        ]
+        model_id, model, supported_pairs, depth_ratio = _choose_component(models, pairs)
+        registered = [model.image(image_id) for image_id in model.reg_image_ids()]
         selected_names = {image.name for image in registered}
-        missed = [source.name for name, source in staged.items() if name not in selected_names]
+        missed = [
+            source.name for name, source in staged.items() if name not in selected_names
+        ]
         if missed:
             warnings.append(
                 f"Registered {len(registered)} of {len(staged)} distinct photos. "
                 "The result covers only the connected views."
             )
+        if len(registered) * 2 < len(staged):
+            warnings.append(
+                "Most photos did not join the chosen reconstruction. "
+                "Capture more overlapping viewpoints for wider coverage."
+            )
         if len(models) > 1:
-            warnings.append(f"COLMAP found {len(models)} components. The strongest usable component was trained.")
+            warnings.append(
+                f"COLMAP found {len(models)} components. The strongest usable component was trained."
+            )
 
+        # Sparse SfM scale is arbitrary, but Brush uses fixed numerical bounds
+        # in its seed initialization. Normalize points and cameras together.
+        normalized_from_colmap = model.normalize(extent=10.0, use_images=False)
+        normalization_scale = float(np.asarray(normalized_from_colmap.scale).item())
+        if (
+            not np.isfinite(normalized_from_colmap.matrix()).all()
+            or normalization_scale <= 0
+        ):
+            raise RuntimeError(
+                "The registered geometry could not be scaled for training."
+            )
+        selected_model = sparse / str(model_id)
+        model.write(selected_model)
         posed = run / "posed"
         pycolmap.undistort_images(
-            posed, sparse / str(model_id), image_dir,
-            undistort_options=pycolmap.UndistortCameraOptions(max_image_size=preset.resolution),
-            jpeg_quality=96, num_threads=threads,
+            posed,
+            selected_model,
+            image_dir,
+            undistort_options=pycolmap.UndistortCameraOptions(
+                max_image_size=preset.resolution
+            ),
+            jpeg_quality=96,
+            num_threads=threads,
         )
         progress("Registering cameras", 0.42)
 
@@ -387,7 +524,9 @@ def reconstruct(
 
         progress("Exporting scene", 0.94)
         gaussians, axis = _validate_export(export)
-        thumbnail_source = max(registered, key=lambda image: (image.num_points3D, image.name))
+        thumbnail_source = max(
+            registered, key=lambda image: (image.num_points3D, image.name)
+        )
         thumbnail = run / "thumbnail.jpg"
         with Image.open(posed / "images" / thumbnail_source.name) as source:
             image = source.convert("RGB")
@@ -395,10 +534,15 @@ def reconstruct(
             image.save(thumbnail, "JPEG", quality=89)
         posed_model = pycolmap.Reconstruction(posed / "sparse")
         camera = _camera_metadata(
-            posed_model, thumbnail_source.name, staged[thumbnail_source.name].name
+            posed_model,
+            thumbnail_source.name,
+            staged[thumbnail_source.name].name,
+            normalized_from_colmap,
         )
         camera_file = run / "camera.json"
-        camera_file.write_text(json.dumps(camera, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        camera_file.write_text(
+            json.dumps(camera, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        )
         os.replace(thumbnail, workdir / "thumbnail.jpg")
         os.replace(camera_file, workdir / "camera.json")
         os.replace(export, workdir / "scene.ply")
@@ -419,10 +563,12 @@ def reconstruct(
             "mean_reprojection_error_px": model.compute_mean_reprojection_error(),
             "geometric_pairs": supported_pairs,
             "seed_depth_ratio": depth_ratio,
+            "normalization_scale": normalization_scale,
             "gaussians": gaussians,
             "training_steps": preset.steps,
             "axis_up": axis,
             "thumbnail_source": {
-                "type": "input_photo", "filename": staged[thumbnail_source.name].name
+                "type": "input_photo",
+                "filename": staged[thumbnail_source.name].name,
             },
         }

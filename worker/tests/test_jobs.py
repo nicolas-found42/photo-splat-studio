@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -10,18 +11,22 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
-from splatstudio.jobs import Jobs
+from splatstudio.jobs import Jobs, group_exists
 from splatstudio.paths import asset, register_installation
 
 
 STUB = '''
 from pathlib import Path
-import time
+import subprocess
+import sys
 
 def reconstruct(photos, subject, quality, workdir, progress):
-    progress("fake-engine", 0.1)
     if photos[0].stem == "wait":
-        time.sleep(30)
+        child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+        progress("fake-engine", 0.1)
+        child.wait()
+    else:
+        progress("fake-engine", 0.1)
     if photos[0].stem == "fail":
         raise RuntimeError("Fixture deliberately failed")
     if photos[0].stem != "no-output":
@@ -89,20 +94,65 @@ class JobsTest(unittest.TestCase):
         self.assertIn("different", self.call("submit", {**args, "quality": "standard"}, checked=False)["error"])
         Path(args["photos"][0]).unlink()
         self.assertEqual(self.call("submit", args)["job"], finished)
+        Path(finished["output_path"]).unlink()
+        lost = self.call("get", {"id": job["id"]})["job"]
+        self.assertEqual(lost["status"], "failed")
+        self.assertIn("missing", lost["error"])
+        self.assertIsNone(lost["output_path"])
+
+    def test_concurrent_submit_reuses_single_attempt(self):
+        args = {"request_id": str(uuid4()), "photos": [self.photo("same")],
+                "subject": "room", "quality": "standard"}
+        command = [sys.executable, "-m", "splatstudio", "submit"]
+        clients = []
+        for _ in range(2):
+            clients.append(subprocess.Popen(
+                command, cwd=self.base, env=self.env, text=True,
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            ))
+        for client in clients:
+            client.stdin.write(json.dumps(args))
+            client.stdin.close()
+        responses = []
+        for client in clients:
+            client.stdin = None
+            stdout, stderr = client.communicate(timeout=10)
+            self.assertEqual(client.returncode, 0, stdout + stderr)
+            responses.append(json.loads(stdout)["job"])
+        self.assertEqual({job["id"] for job in responses}, {args["request_id"]})
+        self.until(responses[0], lambda job: job["status"] == "succeeded")
+        self.assertEqual(len(list((self.root / "jobs" / args["request_id"]).iterdir())), 1)
 
     def test_cancel_running_attempt_and_retry(self):
         job, _ = self.submit("wait")
         running = self.until(job, lambda j: j["stage"] == "fake-engine")
         self.assertEqual(running["status"], "running")
+        store = Jobs(self.root)
+        original = store.row(job["id"])
         self.call("cancel", {"id": job["id"]})
         cancelled = self.until(job, lambda j: j["status"] == "cancelled")
         self.assertIsNone(cancelled["output_path"])
-        store = Jobs(self.root)
-        original_attempt = store.row(job["id"])["attempt"]
+        if os.name != "nt":
+            self.assertFalse(group_exists(original["engine_pid"]))
+        original_attempt = original["attempt"]
         self.call("retry", {"id": job["id"]})
         self.assertNotEqual(store.row(job["id"])["attempt"], original_attempt)
         self.call("cancel", {"id": job["id"]})
         self.until(job, lambda j: j["status"] == "cancelled")
+
+    @unittest.skipIf(os.name == "nt", "POSIX supervisor and process group")
+    def test_supervisor_crash_does_not_leave_an_active_engine(self):
+        job, _ = self.submit("wait")
+        self.until(job, lambda j: j["stage"] == "fake-engine")
+        engine_pid = Jobs(self.root).row(job["id"])["engine_pid"]
+        self.assertEqual(os.getpgid(engine_pid), engine_pid)
+        parent_pid = int(subprocess.check_output(["ps", "-o", "ppid=", "-p", str(engine_pid)], text=True))
+        command = subprocess.check_output(["ps", "-o", "command=", "-p", str(parent_pid)], text=True)
+        self.assertIn(f"splatstudio _supervise {job['id']}", command)
+        os.kill(parent_pid, signal.SIGKILL)
+        failed = self.until(job, lambda j: j["status"] == "failed")
+        self.assertIn("interrupted", failed["error"])
+        self.assertFalse(group_exists(engine_pid))
 
     def test_missing_validated_output_and_interruption(self):
         job, _ = self.submit("no-output")

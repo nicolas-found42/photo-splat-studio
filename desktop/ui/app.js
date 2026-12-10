@@ -11,6 +11,7 @@ const pendingThumbnails = new Set();
 const pendingJobs = new Set();
 const blenderNeedsLocation = new Set();
 const activeStatuses = new Set(["queued", "running"]);
+const dateFormat = new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 let photos = [];
 let jobs = [];
@@ -23,6 +24,7 @@ let pendingRequest = null;
 let refreshSequence = 0;
 let refreshTimer;
 let listError = "";
+let listLoaded = !invoke;
 let lastJobView = "";
 let lastHistory = "";
 
@@ -47,6 +49,7 @@ function icon(name) {
 function actionButton(text, glyph, handler, className = "secondary") {
   const button = element("button", "button " + className, icon(glyph), text);
   button.type = "button";
+  button.dataset.action = text;
   button.addEventListener("click", handler);
   return button;
 }
@@ -250,12 +253,14 @@ async function refresh() {
     if (sequence !== refreshSequence) return;
     if (!Array.isArray(response?.jobs)) throw new Error("The reconstruction worker did not return its job list.");
     listError = "";
+    listLoaded = true;
     jobs = response.jobs;
     if (!historyJobId || !jobs.some((job) => job.id === historyJobId)) historyJobId = jobs[0]?.id ?? null;
     renderJobs();
   } catch (error) {
     if (sequence !== refreshSequence) return;
     listError = errorText(error);
+    listLoaded = true;
     renderJobs();
   } finally {
     if (sequence === refreshSequence) scheduleRefresh();
@@ -267,6 +272,7 @@ function rememberJob(job) {
   const index = jobs.findIndex((item) => item.id === job.id);
   if (index === -1) jobs = [job, ...jobs];
   else jobs = jobs.map((item, offset) => offset === index ? job : item);
+  listLoaded = true;
   renderJobs();
   scheduleRefresh();
 }
@@ -311,8 +317,7 @@ async function selectBlender(job) {
     const blender = await desktop("select_blender");
     if (blender) {
       blenderNeedsLocation.delete(job.id);
-      showNotice("Blender location saved.");
-      await outputAction("open_blender", job);
+        await outputAction("open_blender", job);
     }
   } catch (error) {
     showNotice(errorText(error), true);
@@ -330,11 +335,18 @@ function loadThumbnail(job) {
   }).catch(() => {}).finally(() => pendingThumbnails.delete(job.id));
 }
 
+const stageNames = new Map([
+  ["queued", "Waiting to start"],
+  ["cancelling", "Cancelling job…"],
+  ["Registering cameras", "Matching photos and finding camera positions"],
+  ["Training Gaussian splat", "Building the 3D splat"],
+]);
+
 function progressFor(job) {
   const progress = Number.isFinite(job.progress) ? Math.min(1, Math.max(0, job.progress)) : 0;
   const percent = Math.floor(100 * progress);
   const label = typeof job.stage === "string" && job.stage.trim()
-    ? job.stage
+    ? stageNames.get(job.stage) || job.stage
     : job.status === "queued" ? "Waiting to start" : "Preparing reconstruction";
   const meter = element("progress");
   meter.max = 100;
@@ -352,8 +364,9 @@ function renderJob(job) {
 
   if (activeStatuses.has(job.status)) {
     description.append(progressFor(job));
-    const cancel = actionButton(pendingJobs.has(job.id) ? "Cancelling…" : "Cancel job", "close", () => changeJob("cancel", job));
-    cancel.disabled = pendingJobs.has(job.id);
+    const cancelling = pendingJobs.has(job.id) || job.stage === "cancelling";
+    const cancel = actionButton(cancelling ? "Cancelling…" : "Cancel job", "close", () => changeJob("cancel", job));
+    cancel.disabled = cancelling;
     actions.append(cancel);
   } else if (job.status === "succeeded") {
     if (job.thumbnail_path) {
@@ -361,8 +374,8 @@ function renderJob(job) {
       if (url) {
         const image = element("img", "job-thumbnail");
         image.src = url;
-        image.alt = "Preview of the reconstructed " + (job.subject === "room" ? "room" : "object");
-        details.append(image);
+        image.alt = "Source photograph from this reconstruction job";
+        details.append(element("figure", "job-image", image, element("figcaption", "", "Source photo")));
       } else {
         loadThumbnail(job);
       }
@@ -405,6 +418,16 @@ function jobFingerprint(job) {
   return JSON.stringify([job, pendingJobs.has(job.id), thumbnails.get(job.id), blenderNeedsLocation.has(job.id)]);
 }
 
+function updateJobPanel(panel, job) {
+  const active = document.activeElement;
+  const focusedAction = panel.contains(active) ? active.dataset.action : null;
+  panel.replaceChildren(...(job ? [renderJob(job)] : []));
+  if (focusedAction) {
+    const sameControl = Array.from(panel.querySelectorAll("button")).find((button) => button.dataset.action === focusedAction && !button.disabled);
+    (sameControl || panel).focus({ preventScroll: true });
+  }
+}
+
 function renderJobs() {
   const count = get("history-count");
   count.hidden = !jobs.length;
@@ -417,24 +440,39 @@ function renderJobs() {
   studio.tabIndex = -1;
   const studioKey = jobFingerprint(studioJob);
   if (lastJobView !== studioKey) {
-    studio.replaceChildren(...(studioJob ? [renderJob(studioJob)] : []));
+    updateJobPanel(studio, studioJob);
     lastJobView = studioKey;
   }
 
   const current = jobs.find((job) => job.id === historyJobId);
   const list = get("history-list");
   const preview = get("history-preview");
-  const summary = jobs.map((job) => [job.id, job.status, jobTitle(job), jobMeta(job)]);
-  const historyKey = JSON.stringify([summary, historyJobId, listError]);
+  const summary = jobs.map((job) => [job.id, job.status, jobTitle(job), jobMeta(job), job.created_at]);
+  const historyKey = JSON.stringify([summary, historyJobId, listError, listLoaded]);
   if (list.dataset.key !== historyKey) {
     const priorFocus = document.activeElement?.dataset?.jobId;
     list.dataset.key = historyKey;
     if (!jobs.length) {
-      const message = listError || "Your reconstructions will appear here after you create a splat.";
-      list.replaceChildren(element("div", "history-empty", element("h2", "", listError ? "History unavailable" : "No reconstructions yet"), element("p", "", message)));
+      const empty = element("div", "history-empty");
+      if (listError) {
+        empty.append(element("h2", "", "History unavailable"), element("p", "", listError), actionButton("Refresh history", "retry", refresh));
+      } else if (!listLoaded) {
+        empty.append(element("h2", "", "Loading history…"));
+      } else {
+        empty.append(element("h2", "", "No reconstructions yet"), element("p", "", "Your reconstructions will appear here after you create a splat."));
+      }
+      list.replaceChildren(empty);
     } else {
       list.replaceChildren(...jobs.map((job) => {
         const title = element("span", "", element("strong", "", jobTitle(job)), element("small", "", jobMeta(job)));
+        if (typeof job.created_at === "string") {
+          const timestamp = new Date(job.created_at);
+          if (Number.isFinite(timestamp.getTime())) {
+            const time = element("time", "", dateFormat.format(timestamp));
+            time.dateTime = job.created_at;
+            title.append(time);
+          }
+        }
         const status = element("span", "", statusLabel(job));
         const entry = element("button", "job-row", element("span", "job-row-icon", icon(job.subject === "room" ? "room" : "object")), title, status);
         entry.type = "button";
@@ -450,9 +488,10 @@ function renderJobs() {
     }
   }
   preview.hidden = !current;
+  preview.tabIndex = -1;
   const historyDetailKey = jobFingerprint(current);
   if (lastHistory !== historyDetailKey) {
-    preview.replaceChildren(...(current ? [renderJob(current)] : []));
+    updateJobPanel(preview, current);
     lastHistory = historyDetailKey;
   }
 }

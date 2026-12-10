@@ -8,7 +8,7 @@ use std::{
 
 use serde_json::{json, Value};
 
-const ACTIONS: &[&str] = &["info", "list", "submit", "get", "cancel", "retry"];
+const ACTIONS: &[&str] = &["info", "health", "list", "submit", "get", "cancel", "retry"];
 const WORKER_PROTOCOL: u64 = 1;
 const MAX_REQUEST_BYTES: usize = 1024 * 1024;
 const MAX_RESPONSE_BYTES: usize = 32 * 1024 * 1024;
@@ -16,6 +16,8 @@ const MAX_RESPONSE_BYTES: usize = 32 * 1024 * 1024;
 pub struct Worker {
     resources: PathBuf,
     data_root: OnceLock<PathBuf>,
+    #[cfg(target_os = "linux")]
+    persistent_resources: OnceLock<Result<PathBuf, String>>,
 }
 
 impl Worker {
@@ -23,12 +25,24 @@ impl Worker {
         Self {
             resources,
             data_root: OnceLock::new(),
+            #[cfg(target_os = "linux")]
+            persistent_resources: OnceLock::new(),
         }
     }
 
     pub fn resource(&self, relative: &str) -> Result<PathBuf, String> {
-        let root = self
-            .resources
+        #[cfg(target_os = "linux")]
+        let resources = self
+            .persistent_resources
+            .get_or_init(|| {
+                crate::appimage::persistent_resources(&self.resources)
+                    .map_err(|error| format!("Could not prepare local app resources. {error}"))
+            })
+            .as_ref()
+            .map_err(Clone::clone)?;
+        #[cfg(not(target_os = "linux"))]
+        let resources = &self.resources;
+        let root = resources
             .canonicalize()
             .map_err(|_| "App resources are missing. Reinstall Photo Splat Studio.".to_owned())?;
         let path = root.join(relative).canonicalize().map_err(|_| {

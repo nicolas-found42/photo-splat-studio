@@ -12,6 +12,8 @@ def main():
     spec = importlib.util.spec_from_file_location("_photo_splat_studio_desktop_bridge", script)
     bridge = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bridge)
+    if bpy.app.version < (5, 3, 0):
+        raise bridge.BridgeError("Open this splat in Blender 5.3 or newer.")
     if "--" not in sys.argv or len(sys.argv[sys.argv.index("--") + 1:]) != 2:
         raise bridge.BridgeError("Blender needs the Studio worker path and a completed job ID.")
     worker, job_id = sys.argv[sys.argv.index("--") + 1:]

@@ -6,9 +6,9 @@ proof_dir=$2
 cache="$runner_temp/studio-blender-cache"
 mountpoint="$runner_temp/studio-blender-mount"
 release_dir="$runner_temp/studio-blender-release"
-archive_name=blender-5.3.0-macos-arm64.dmg
+archive_name=blender-5.3.1-macos-arm64.dmg
 archive="$cache/$archive_name"
-expected=2d802b54766741e612cead50b03ebbc8eb64dadc71eda932573d256b8a784720
+expected=06033f8b57a87dc29cd93ad0046cb9b8aabfdcc7f03414bf31d652670da7288f
 
 mkdir -p "$cache" "$mountpoint" "$release_dir"
 if [[ ! -f "$archive" ]]; then

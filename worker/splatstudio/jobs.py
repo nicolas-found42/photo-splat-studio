@@ -11,6 +11,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+import traceback
 from uuid import UUID, uuid4
 
 SCHEMA = """
@@ -189,6 +190,16 @@ class Jobs:
             self.dispatch(row)
         elif row["status"] == "running":
             self.recover(row)
+        elif row["status"] == "succeeded" and not all(
+            row[key] and Path(row[key]).is_file() for key in ("output_path", "thumbnail_path")
+        ):
+            with self.connection() as database:
+                database.execute(
+                    """UPDATE jobs SET status = 'failed', stage = 'failed',
+                           output_path = NULL, thumbnail_path = NULL, error = ?
+                       WHERE id = ? AND attempt = ? AND status = 'succeeded'""",
+                    ("Saved files are missing. Retry to rebuild the result.", job_id, row["attempt"]),
+                )
         return public_job(self.row(job_id))
 
     def list(self) -> list[dict]:
@@ -445,6 +456,7 @@ def supervise(jobs: Jobs, job_id: str, attempt: str) -> int:
                         output=output, thumbnail=thumbnail)
             return 0
         except Exception as error:
+            traceback.print_exc()
             if os.name != "nt" and group_exists(jobs.row(job_id)["engine_pid"]):
                 # A live process group must finish before a retry can publish another result.
                 print(f"Reconstruction supervisor stopped: {error}", file=sys.stderr, flush=True)
@@ -458,7 +470,7 @@ def watch_supervisor(directory: Path, done) -> None:
         with lock_file(directory / "supervisor.lock") as gone:
             if gone:
                 # This engine was launched in its own POSIX session.
-                os.killpg(os.getpgrp(), signal.SIGTERM)
+                os.killpg(os.getpgrp(), signal.SIGKILL)
                 return
 
 
@@ -472,6 +484,8 @@ def run_engine(jobs: Jobs, job_id: str, attempt: str) -> int:
         time.sleep(0.05)
         row = jobs.row(job_id)
     if row["attempt"] != attempt or row["status"] != "running" or row["cancel_requested"]:
+        return 1
+    if os.name != "nt" and os.getpgrp() != row["engine_pid"]:
         return 1
     with lock_file(directory / "engine.lock") as owns:
         if not owns:
@@ -492,7 +506,7 @@ def run_engine(jobs: Jobs, job_id: str, attempt: str) -> int:
                 database.execute(
                     """UPDATE jobs SET stage = ?, progress = MAX(progress, ?)
                        WHERE id = ? AND attempt = ? AND status = 'running' AND cancel_requested = 0""",
-                    (str(stage), max(0, min(1, amount)), job_id, attempt),
+                    (str(stage), max(0, min(0.99, amount)), job_id, attempt),
                 )
             last_stage, last_update = stage, now
 
@@ -512,6 +526,7 @@ def run_engine(jobs: Jobs, job_id: str, attempt: str) -> int:
                 result = reconstruct(photos, payload["subject"], payload["quality"], directory, progress)
             error = False
         except Exception as exception:
+            traceback.print_exc()
             result = {"error": str(exception) or exception.__class__.__name__}
             error = True
         finally:

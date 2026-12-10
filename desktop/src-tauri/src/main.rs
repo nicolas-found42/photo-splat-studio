@@ -1,5 +1,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+#[cfg(target_os = "linux")]
+mod appimage;
 mod blender;
 mod worker;
 
@@ -126,34 +128,35 @@ async fn thumbnail(
     id: String,
 ) -> Result<Option<String>, String> {
     let engine = Arc::clone(engine.inner());
-    run_blocking(move || {
-        let job = engine.completed_job(&id)?;
-        let Some(location) = job.get("thumbnail_path").and_then(Value::as_str) else {
-            return Ok(None);
-        };
-        let path = engine.job_file(&id, location)?;
-        let mut bytes = Vec::new();
-        File::open(path)
-            .and_then(|file| file.take(MAX_THUMBNAIL_BYTES + 1).read_to_end(&mut bytes))
-            .map_err(|_| "The preview image is unavailable.".to_owned())?;
-        if bytes.len() as u64 > MAX_THUMBNAIL_BYTES {
-            return Err("The preview image is too large.".into());
-        }
-        let mime = if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
-            "image/png"
-        } else if bytes.starts_with(b"\xff\xd8\xff") {
-            "image/jpeg"
-        } else if bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WEBP") {
-            "image/webp"
-        } else {
-            return Err("The preview image format is unsupported.".into());
-        };
-        Ok(Some(format!(
-            "data:{mime};base64,{}",
-            STANDARD.encode(bytes)
-        )))
-    })
-    .await
+    run_blocking(move || thumbnail_data(&engine, &id)).await
+}
+
+fn thumbnail_data(engine: &Worker, id: &str) -> Result<Option<String>, String> {
+    let job = engine.completed_job(id)?;
+    let Some(location) = job.get("thumbnail_path").and_then(Value::as_str) else {
+        return Ok(None);
+    };
+    let path = engine.job_file(id, location)?;
+    let mut bytes = Vec::new();
+    File::open(path)
+        .and_then(|file| file.take(MAX_THUMBNAIL_BYTES + 1).read_to_end(&mut bytes))
+        .map_err(|_| "The preview image is unavailable.".to_owned())?;
+    if bytes.len() as u64 > MAX_THUMBNAIL_BYTES {
+        return Err("The preview image is too large.".into());
+    }
+    let mime = if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        "image/png"
+    } else if bytes.starts_with(b"\xff\xd8\xff") {
+        "image/jpeg"
+    } else if bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WEBP") {
+        "image/webp"
+    } else {
+        return Err("The preview image format is unsupported.".into());
+    };
+    Ok(Some(format!(
+        "data:{mime};base64,{}",
+        STANDARD.encode(bytes)
+    )))
 }
 
 async fn run_blocking<T, F>(operation: F) -> Result<T, String>
@@ -182,7 +185,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             } else {
                 serde_json::from_str(&request)?
             };
-            engine.execute(&action, payload)?
+            if action == "thumbnail" {
+                let id = payload
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or("Missing job ID.")?;
+                json!({ "thumbnail": thumbnail_data(&engine, id)? })
+            } else {
+                engine.execute(&action, payload)?
+            }
         } else {
             engine.resource("blender_extension/open_job.py")?;
             engine.resource("blender_extension/job_bridge.py")?;

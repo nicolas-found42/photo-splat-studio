@@ -37,7 +37,7 @@ def main() -> int:
                 raise ValueError("Internal command needs a job and attempt.")
             implementation = supervise if action == "_supervise" else run_engine
             return implementation(Jobs(data_root()), sys.argv[2], sys.argv[3])
-        raw = sys.stdin.buffer.read()
+        raw = b"" if sys.stdin.isatty() else sys.stdin.buffer.read()
         arguments = json.loads(raw) if raw.strip() else {}
         if not isinstance(arguments, dict):
             raise ValueError("Expected a JSON object on stdin.")
