@@ -2,7 +2,7 @@ name: Native packages
 
 on:
   push:
-    branches: [main, build-photo-splat-studio]
+    branches: [main, build-photo-splat-studio, improve-splat-quality]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -23,7 +23,7 @@ jobs:
     if: >-
       github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name != github.repository ||
-      github.head_ref != 'build-photo-splat-studio'
+      (github.head_ref != 'build-photo-splat-studio' && github.head_ref != 'improve-splat-quality')
     name: ${{ matrix.platform }} package and installed worker
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
