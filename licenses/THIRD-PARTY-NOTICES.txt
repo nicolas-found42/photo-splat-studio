@@ -1,0 +1,49 @@
+Photo Splat Studio third-party notices
+
+Brush 0.3.0
+Copyright Arthur Brussee and the Brush contributors.
+Official pinned executables from the Brush 0.3.0 release are redistributed without modification.
+https://github.com/ArthurBrussee/brush/releases/tag/v0.3.0
+Source: https://github.com/ArthurBrussee/brush/tree/v0.3.0
+License: Apache License 2.0. See Brush-LICENSE.txt.
+
+Depth Anything V2 Small
+By Lihe Yang, Bingyi Kang, Zilong Huang, Xiaogang Xu, Jiashi Feng, and Hengshuang Zhao.
+Paper: https://arxiv.org/abs/2406.09414
+Original project and license: https://github.com/DepthAnything/Depth-Anything-V2
+The weights are from the Apache-2.0 Small model at Hugging Face revision
+5426e4f0f36572d16453bbda7a8389317b1bef99.
+https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf/tree/5426e4f0f36572d16453bbda7a8389317b1bef99
+Original model.safetensors SHA-256:
+3152477ce0d8d6978d76b995120de97cb5b928701fd0f817769f59e249a16b70
+Modifications: converted to a standalone opset-17 ONNX graph. The export uses symbolic
+height and width and explicitly resizes feature-fusion residuals to the current tensor
+shape. The learned weights remain unchanged.
+Derived depth-dynamic.onnx SHA-256:
+ca8c0e3f9f543bad6238cab8ec3581b127ffb2afe517413cb4f0673334426fe4
+License: Apache License 2.0. See Depth-Anything-V2-Small-LICENSE.txt.
+
+Worker environment
+Python Software Foundation CPython: https://www.python.org/downloads/
+PyInstaller bootloader: https://pyinstaller.org/
+Refer to the distributed CPython LICENSE and PyInstaller COPYING, which includes the
+bootloader exception. The build also copies notices from the pinned installed wheels,
+including NumPy, Pillow, ONNX Runtime, pyCOLMAP, protobuf, and packaging. The FlatBuffers
+wheel does not include a separate license file. See FlatBuffers-LICENSE.txt and
+https://github.com/google/flatbuffers.
+
+PyCOLMAP native dependencies
+The official PyCOLMAP 4.2.1 wheels use SuiteSparse CHOLMOD and SPQR, which carry
+separate licenses. See pycolmap-upstream/README.md and its accompanying notices,
+source manifest and build plans. Use the corresponding source archive attached to
+the matching binary release at https://github.com/nicolas-found42/photo-splat-studio/releases.
+
+PyAV and FFmpeg video decoding
+PyAV 19.0.2 is BSD-3-Clause. See the PyAV wheel license and
+https://github.com/PyAV-Org/PyAV/releases/tag/v19.0.2.
+The packaged PyAV wheels contain FFmpeg 9.0.2 and other native libraries,
+including the GPL x264 and x265 libraries. The worker uses shared FFmpeg
+libraries from the PyAV vendor build. See pyav-upstream/README.md for the
+component licenses, exact sources, configuration flags and patches.
+Get photo-splat-studio-sources.tar with the matching binary release at
+https://github.com/nicolas-found42/photo-splat-studio/releases.

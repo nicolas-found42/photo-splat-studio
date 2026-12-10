@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Photo Splat Studio</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-mark" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m21 15-5-5-8 10"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 4h7v7m0-7-9 9m6 1v5H5V7h5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5m0 4h.01"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4M12 5v14"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5m-4 1a7 7 0 0 0 12 5m2-7A7 7 0 0 0 7 6"/></symbol>
+  </svg>
+  <header class="titlebar">
+    <div class="titlebar-inner">
+      <div class="brand"><span class="brand-icon"><svg class="icon"><use href="#i-mark"/></svg></span><span>Photo Splat Studio</span></div>
+      <nav aria-label="Workspace" class="nav">
+        <button class="nav-button" id="nav-studio" type="button" aria-current="page">Studio</button>
+        <button class="nav-button" id="nav-history" type="button">History <span id="history-count" hidden></span></button>
+      </nav>
+      <span class="local-indicator" title="Local processing" aria-label="Local processing"><svg class="icon"><use href="#i-lock"/></svg><span>Local processing</span></span>
+    </div>
+  </header>
+  <main class="workspace">
+    <div id="notice" class="notice" role="status" hidden></div>
+    <section id="studio-page" aria-labelledby="studio-title">
+      <header class="page-heading">
+        <h1 id="studio-title">Create a splat</h1>
+        <p>Turn photos or video into a 3D scene you can open in Blender.</p>
+      </header>
+      <div class="studio-grid">
+        <form class="composer" id="composer" aria-label="New reconstruction">
+          <div class="form-section">
+            <div class="section-heading"><h2>Photos and videos</h2><span id="media-count" class="small-label" aria-live="polite" hidden></span></div>
+            <button type="button" class="picker" id="pick-media">
+              <span class="picker-icon"><svg class="icon"><use href="#i-image"/></svg></span>
+              <span><strong id="picker-label">Choose files</strong><span class="picker-subtitle">Photos, videos, or both</span></span>
+              <svg class="icon picker-plus"><use href="#i-plus"/></svg>
+            </button>
+            <ul class="media-list" id="media-list" aria-label="Selected files" hidden></ul>
+            <p class="capture-note" id="capture-note">Add overlapping photos or a steady video captured from different positions. One photo creates a limited-view preview.</p>
+            <details class="format-help"><summary>Supported formats</summary><p>Photos: JPEG, PNG, WebP, TIFF and BMP. Export HEIC photos as JPEG first.</p><p>Videos: MP4, MOV, M4V, WebM, MKV and AVI.</p></details>
+          </div>
+          <fieldset class="form-section quality-section">
+            <legend>Quality</legend>
+            <div class="option-pair">
+              <label class="option">
+                <input name="quality" type="radio" value="standard" checked>
+                <span class="option-body"><span><strong>Standard</strong><small>Faster processing</small></span></span>
+              </label>
+              <label class="option">
+                <input name="quality" type="radio" value="high">
+                <span class="option-body"><span><strong>High</strong><small>More processing time</small></span></span>
+              </label>
+            </div>
+          </fieldset>
+          <div class="form-footer">
+            <button class="button primary create-button" id="submit-job" type="submit" disabled><span id="submit-label">Create splat</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+          </div>
+        </form>
+        <section class="workbench" id="workbench" aria-label="Preview">
+          <div id="job-preview" hidden></div>
+          <figure class="example" id="capture-example">
+            <div class="workbench-header">
+              <div><h2>Capture example</h2><p>Chili salmon bowl</p></div>
+              <div class="view-toggle" aria-label="Example view">
+                <button type="button" data-example="compare" class="view-button" aria-pressed="true" aria-label="Compare photo and splat" title="Compare"><svg class="icon"><use href="#i-compare"/></svg></button>
+                <button type="button" data-example="photo" class="view-button" aria-pressed="false">Photo</button>
+                <button type="button" data-example="splat" class="view-button" aria-pressed="false">Splat</button>
+              </div>
+            </div>
+            <div class="image-comparison" id="image-comparison" data-mode="compare">
+              <img class="example-photo" src="assets/bowl-photo.webp" alt="Source photograph of a black ceramic bowl containing salmon">
+              <img class="example-splat" src="assets/bowl-splat.webp" alt="Gaussian splat render from the same view">
+              <span class="image-label photo-label" aria-hidden="true">Photo</span><span class="image-label splat-label" aria-hidden="true">Splat</span>
+              <span class="comparison-divider" aria-hidden="true"><span><svg class="icon"><use href="#i-compare"/></svg></span></span>
+              <input id="comparison-slider" type="range" min="0" max="100" value="50" aria-label="Position of the photo and splat comparison divider">
+            </div>
+            <figcaption class="example-footer">
+              <p>Move the camera through the scene or around the subject. Keep recognizable detail in neighboring views. For video, move slowly and keep the camera steady.</p>
+            </figcaption>
+          </figure>
+        </section>
+      </div>
+    </section>
+    <section id="history-page" aria-labelledby="history-title" hidden>
+      <header class="page-heading history-heading">
+        <div><h1 id="history-title">History</h1><p>Review progress and return to earlier splats.</p></div>
+        <button class="button secondary" type="button" id="new-splat"><svg class="icon"><use href="#i-plus"/></svg>New splat</button>
+      </header>
+      <div class="history-grid">
+        <div class="history-list" id="history-list" aria-label="Reconstruction jobs"></div>
+        <section class="workbench history-preview" id="history-preview" aria-label="Selected job" hidden></section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

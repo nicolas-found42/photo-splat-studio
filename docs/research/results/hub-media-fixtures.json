@@ -1,0 +1,50 @@
+{
+  "omni_pngs": 16,
+  "omni_sizes": [
+    [
+      512,
+      512
+    ]
+  ],
+  "uco3d": [
+    {
+      "rgb_file": "rgb_video-28.mp4",
+      "bytes": 9508317,
+      "sha256": "b114a0ef49d67473d1fc42a1d2e04a9568016a77363617ff62d7cc2fd5898e9c",
+      "decoded": 268,
+      "analyzed": 268,
+      "selected": 48,
+      "duration": 8.933333333333334,
+      "native_wh": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "rgb_file": "rgb_video-48.mp4",
+      "bytes": 9574404,
+      "sha256": "ea32489a792150a9ba2d9ed259749f25eb30c0803d81f83ec4b2033c30304899",
+      "decoded": 356,
+      "analyzed": 356,
+      "selected": 48,
+      "duration": 11.998651836872261,
+      "native_wh": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "rgb_file": "rgb_video-9.mp4",
+      "bytes": 9403329,
+      "sha256": "656348438d0678438c8ed7ac6b502ab25854e1a240572df83c84fcb452f4e344",
+      "decoded": 352,
+      "analyzed": 352,
+      "selected": 48,
+      "duration": 11.863835524098416,
+      "native_wh": [
+        1920,
+        1080
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "selected_default": "COLMAP SIFT",
+  "experimental_candidate": "XFeat sparse detector with mutual nearest neighbors, adjacent pairing only",
+  "integrate_this_release": false,
+  "tested_fixture": "promc/reconstruction-scenes @ bb2ec30fd17ffb65e24ab40e713517d0c65de41b, chili salmon bowl and unrelated lawn-tree photo",
+  "reason": "XFeat MNN recovers many more independently pose-consistent matches on neighboring bowl frames, but gives weaker or inconsistent wide-baseline recovery and can fit convincing false fundamental matrices, including on unrelated images. No complete reconstruction-graph lift measured.",
+  "tested_model": {
+    "repo": "kornia/xfeat",
+    "revision": "1296058905af4117b33e252336f4efa6c01b5beb",
+    "files": [
+      {
+        "file": "xfeat_backbone.onnx",
+        "bytes": 187433,
+        "sha256": "86d7d549b380405f208933efb5202e1584d9762f3a72e06e7ed81ca1436972e0"
+      },
+      {
+        "file": "xfeat_backbone.onnx.data",
+        "bytes": 2632324,
+        "sha256": "d4498528d37bf7c737cce9c135f9b0340d828bab7dc808339e50553ac8c1b7d9"
+      }
+    ],
+    "format": "ONNX float in/out with external data sidecar",
+    "hub_license": "Apache-2.0",
+    "upstream_pretrained_weight_confirmation": "https://github.com/verlab/accelerated_features/issues/123"
+  },
+  "candidate_weights": [
+    {
+      "repo": "kornia/disk",
+      "revision": "485603ef6deccd8f64cbba964e469307fcfe7b0a",
+      "filename": "depth-save.pth",
+      "bytes": 4375832,
+      "sha256": "9c2ee4ded238892dfa51569941372601e35e4a74aa6f84ea80053d2ab1c07abe",
+      "matches_original": true,
+      "benchmarked": false,
+      "license_upstream": "Apache-2.0",
+      "hub_card_license": "MIT"
+    },
+    {
+      "repo": "kornia/aliked",
+      "revision": "0e6209632e05e1f4e30908b63997870124985e9b",
+      "filename": "aliked-t16.pth",
+      "bytes": 794859,
+      "sha256": "56782336919db220144a884e710e2b6af13b3b8f8da15b915a239078ab471085",
+      "matches_original": true,
+      "benchmarked": false,
+      "license_upstream": "BSD-3-Clause",
+      "hub_card_license": "other"
+    }
+  ],
+  "adjacent_calibrated_inliers": {
+    "sift_mnn": [
+      110,
+      31,
+      23
+    ],
+    "xfeat_mnn": [
+      598,
+      223,
+      54
+    ],
+    "xfeat_mnn_cos_0.82": [
+      598,
+      155,
+      36
+    ]
+  },
+  "wide_calibrated_inliers": {
+    "sift_mnn": [
+      17,
+      15,
+      10
+    ],
+    "xfeat_mnn": [
+      2,
+      12,
+      12
+    ],
+    "xfeat_mnn_cos_0.82": [
+      1,
+      1,
+      2
+    ]
+  },
+  "negative_ransac_inliers": {
+    "sift_mnn": [
+      24,
+      25,
+      19
+    ],
+    "xfeat_mnn": [
+      35,
+      40,
+      38
+    ],
+    "xfeat_mnn_cos_0.82": [
+      10,
+      16,
+      7
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+lib libgfortran.so.5
+83c28ebaf89c4072df0a9577a507212d5b8eca64fb4f3e462e0f8deb8de6dc23  /usr/lib64/libgfortran.so.5.0.0
+libgfortran 8.5.0-28.el8_10.alma.1 gcc-8.5.0-28.el8_10.alma.1.src.rpm
+lib libgomp.so.1
+e985bcbb6b444c2c472de70c331ab101e6de860affa3a20d1d1aecd06d9242e8  /usr/lib64/libgomp.so.1.0.0
+libgomp 8.5.0-28.el8_10.alma.1 gcc-8.5.0-28.el8_10.alma.1.src.rpm
+lib libquadmath.so.0
+2284e5833f5ea62b141499d32373fc207878c1778fe004b4867bc41d75086be2  /usr/lib64/libquadmath.so.0.0.0
+libquadmath 8.5.0-28.el8_10.alma.1 gcc-8.5.0-28.el8_10.alma.1.src.rpm
+NAME="AlmaLinux"
+VERSION="8.10 (Cerulean Leopard)"
+ID="almalinux"
+ID_LIKE="rhel centos fedora"
+VERSION_ID="8.10"

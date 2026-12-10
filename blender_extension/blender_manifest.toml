@@ -1,0 +1,16 @@
+schema_version = "1.0.0"
+id = "photo_splat_studio"
+version = "0.2.0"
+name = "Photo Splat Studio"
+tagline = "Reconstruct photos and videos as Gaussian splats"
+maintainer = "Photo Splat Studio contributors"
+type = "add-on"
+blender_version_min = "5.3.1"
+license = ["SPDX:GPL-3.0-or-later"]
+tags = ["Import-Export"]
+
+[permissions]
+files = "Read media, Studio settings, and completed splat files"
+
+[build]
+paths_exclude_pattern = ["/open_job.py", "/__pycache__/"]

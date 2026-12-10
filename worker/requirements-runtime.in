@@ -1,0 +1,9 @@
+# Offline runtime. Changes require regenerating each platform build lock.
+av==19.0.2
+flatbuffers==25.12.19
+numpy==2.5.5
+onnxruntime==1.32.0
+packaging==26.4
+Pillow==13.0.0
+protobuf==7.37.0
+pycolmap==4.2.1

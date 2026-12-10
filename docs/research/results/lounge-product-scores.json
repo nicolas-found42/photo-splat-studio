@@ -1,0 +1,101 @@
+[
+  {
+    "label": "training-reference",
+    "size": [
+      343,
+      229
+    ],
+    "PSNR_dB": 19.435688403144116,
+    "alpha_ge_half_fraction": 0.9931887914242428
+  },
+  {
+    "label": "held_40_DSC0071_5.jpg",
+    "size": [
+      336,
+      223
+    ],
+    "PSNR_dB": 19.287831845318365,
+    "alpha_ge_half_fraction": 0.9229660474055092
+  },
+  {
+    "label": "held_40_DSC0169_12.jpg",
+    "size": [
+      340,
+      226
+    ],
+    "PSNR_dB": 21.719277235446196,
+    "alpha_ge_half_fraction": 0.9872722540343571
+  },
+  {
+    "label": "held_40_DSC0267_19.jpg",
+    "size": [
+      335,
+      222
+    ],
+    "PSNR_dB": 19.318705718377778,
+    "alpha_ge_half_fraction": 0.9918381067634799
+  },
+  {
+    "label": "held_40_DSC0365_26.jpg",
+    "size": [
+      335,
+      223
+    ],
+    "PSNR_dB": 19.237603091857217,
+    "alpha_ge_half_fraction": 0.9703768154741985
+  },
+  {
+    "label": "held_40_DSC0463_33.jpg",
+    "size": [
+      335,
+      223
+    ],
+    "PSNR_dB": 22.34765256931322,
+    "alpha_ge_half_fraction": 0.9924101465765344
+  },
+  {
+    "label": "held_42_DSC0057_76.jpg",
+    "size": [
+      343,
+      228
+    ],
+    "PSNR_dB": 20.60230461513427,
+    "alpha_ge_half_fraction": 0.9925579254258095
+  },
+  {
+    "label": "held_42_DSC0155_83.jpg",
+    "size": [
+      343,
+      228
+    ],
+    "PSNR_dB": 18.90034670723168,
+    "alpha_ge_half_fraction": 0.9683136412459721
+  },
+  {
+    "label": "held_42_DSC0253_90.jpg",
+    "size": [
+      341,
+      227
+    ],
+    "PSNR_dB": 18.42414423773631,
+    "alpha_ge_half_fraction": 0.943441807588461
+  },
+  {
+    "label": "held_42_DSC0351_97.jpg",
+    "size": [
+      336,
+      224
+    ],
+    "PSNR_dB": 19.218087689141687,
+    "alpha_ge_half_fraction": 0.9807876275510204
+  },
+  {
+    "label": "held_42_DSC0449_104.jpg",
+    "size": [
+      343,
+      228
+    ],
+    "PSNR_dB": 18.94934331383244,
+    "alpha_ge_half_fraction": 0.9847194516904506
+  }
+]
