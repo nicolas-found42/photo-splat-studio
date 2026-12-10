@@ -1,0 +1,12 @@
+raw/
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+target/
+dist/
+build/
+artifacts/
+src-tauri/gen/
