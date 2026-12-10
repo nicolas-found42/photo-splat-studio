@@ -22,6 +22,8 @@ def handle(action: str, arguments: dict) -> dict:
     jobs = Jobs(root)
     if action == "list":
         return {"jobs": jobs.list()}
+    if action == "sources":
+        return {"media": jobs.sources(arguments.get("id"))}
     if action == "submit":
         return {"job": jobs.submit(arguments)}
     if action in ("get", "cancel", "retry"):

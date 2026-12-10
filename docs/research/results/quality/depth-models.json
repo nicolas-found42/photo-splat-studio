@@ -1,0 +1,62 @@
+[
+  {
+    "scene": "bowl",
+    "name": "view_00000.jpg",
+    "points": 547,
+    "valid": 1.0,
+    "moge_rank": 0.9393367760756657,
+    "depth_anything_rank": 0.9464284480288415,
+    "moge_hfov": 35.90759277497295,
+    "bundle_hfov": 38.5096526249081
+  },
+  {
+    "scene": "bowl",
+    "name": "view_00027.jpg",
+    "points": 353,
+    "valid": 1.0,
+    "moge_rank": 0.8820348717780491,
+    "depth_anything_rank": 0.9247835859522092,
+    "moge_hfov": 41.15150281696373,
+    "bundle_hfov": 35.16101967961739
+  },
+  {
+    "scene": "bowl",
+    "name": "view_00046.jpg",
+    "points": 344,
+    "valid": 1.0,
+    "moge_rank": 0.9860848882619363,
+    "depth_anything_rank": 0.9927913213747384,
+    "moge_hfov": 37.223001922446706,
+    "bundle_hfov": 34.51104016315088
+  },
+  {
+    "scene": "tree",
+    "name": "view_00000.jpg",
+    "points": 1028,
+    "valid": 1.0,
+    "moge_rank": 0.9909956336915118,
+    "depth_anything_rank": 0.9898909520017654,
+    "moge_hfov": 57.33459280819641,
+    "bundle_hfov": 56.28483529576186
+  },
+  {
+    "scene": "tree",
+    "name": "view_00090.jpg",
+    "points": 987,
+    "valid": 1.0,
+    "moge_rank": 0.9660496358208295,
+    "depth_anything_rank": 0.9873562203314014,
+    "moge_hfov": 51.65867783764788,
+    "bundle_hfov": 56.311152590428
+  },
+  {
+    "scene": "tree",
+    "name": "view_00184.jpg",
+    "points": 1166,
+    "valid": 1.0,
+    "moge_rank": 0.9881714220874501,
+    "depth_anything_rank": 0.9873031344543602,
+    "moge_hfov": 53.793363409150885,
+    "bundle_hfov": 56.311152590428
+  }
+]

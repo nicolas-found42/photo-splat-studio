@@ -2,6 +2,7 @@
 
 import json
 import math
+import os
 from pathlib import Path
 import textwrap
 import time
@@ -33,6 +34,7 @@ _MEDIA_TYPES = _PHOTO_TYPES + _VIDEO_TYPES
 _MEDIA_GLOB = ";".join(f"*{extension}" for item in _MEDIA_TYPES for extension in (item, item.upper()))
 _request = None
 _submission = None
+_additional_views = None
 _refresh_at = 0.0
 
 
@@ -170,7 +172,7 @@ def _start(state, action, payload, *, clear_error=True):
 
 
 def _tick():
-    global _request, _refresh_at, _submission
+    global _additional_views, _request, _refresh_at, _submission
     state = _state(bpy.context)
     if state is None:
         return 0.5
@@ -183,12 +185,30 @@ def _tick():
         except (BridgeError, OSError) as exc:
             _request.close(stop=True)
             _request = None
+            _additional_views = None
             state.error_text = str(exc)
             _refresh_at = time.monotonic() + 8
         else:
             _request = None
             if action == "list":
                 _replace_jobs(state, result["jobs"])
+            elif action == "sources":
+                paths, quality = _additional_views
+                _additional_views = None
+                selection = {}
+                for path in result["media"]:
+                    selection.setdefault(os.path.normcase(os.path.realpath(path)), path)
+                saved_count = len(selection)
+                for path in paths:
+                    selection.setdefault(os.path.normcase(os.path.realpath(path)), path)
+                if len(selection) == saved_count:
+                    state.notice = "Those files are already part of this job."
+                else:
+                    state.media.clear()
+                    for path in selection.values():
+                        state.media.add().path = path
+                    state.quality = quality
+                    state.notice = "Views are ready. Reconstruct to create a new job."
             else:
                 _store_job(state, result["job"])
                 if action == "submit":
@@ -215,12 +235,15 @@ class PHOTOSPLATSTUDIO_OT_choose_photos(bpy.types.Operator):
     filepath: StringProperty(subtype="FILE_PATH")
     files: CollectionProperty(type=bpy.types.OperatorFileListElement)
     filter_glob: StringProperty(default=_MEDIA_GLOB, options={"HIDDEN"})
+    source_job_id: StringProperty(options={"HIDDEN", "SKIP_SAVE"})
+    source_quality: StringProperty(options={"HIDDEN", "SKIP_SAVE"})
 
     def invoke(self, context, _event):
         context.window_manager.fileselect_add(self)
         return {"RUNNING_MODAL"}
 
     def execute(self, context):
+        global _additional_views
         selections = [Path(self.directory) / item.name for item in self.files]
         if not selections and self.filepath:
             selections = [Path(self.filepath)]
@@ -233,6 +256,12 @@ class PHOTOSPLATSTUDIO_OT_choose_photos(bpy.types.Operator):
             return {"CANCELLED"}
 
         state = _state(context)
+        if self.source_job_id:
+            if not _start(state, "sources", {"id": self.source_job_id}):
+                return {"CANCELLED"}
+            quality = "high" if self.source_quality == "high" else "standard"
+            _additional_views = tuple(str(path) for path in paths), quality
+            return {"FINISHED"}
         selected = {item.path for item in state.media}
         for path in paths:
             if str(path) not in selected:
@@ -240,6 +269,46 @@ class PHOTOSPLATSTUDIO_OT_choose_photos(bpy.types.Operator):
         state.error_text = ""
         state.notice = ""
         return {"FINISHED"}
+
+
+class PHOTOSPLATSTUDIO_OT_add_views(bpy.types.Operator):
+    bl_idname = "photo_splat_studio.add_views"
+    bl_label = "Add More Views"
+    bl_description = "Reuse the job's saved inputs and prepare a new reconstruction"
+
+    source_job_id: StringProperty(options={"HIDDEN", "SKIP_SAVE"})
+    source_quality: StringProperty(options={"HIDDEN", "SKIP_SAVE"})
+
+    @classmethod
+    def poll(cls, context):
+        state = _state(context)
+        job = _selected(state) if state else None
+        available = _request is None or _request.action == "list"
+        return bool(available and job and job.status in {"succeeded", "failed", "cancelled"})
+
+    def invoke(self, context, event):
+        state = _state(context)
+        job = _selected(state)
+        self.source_job_id = job.job_id
+        self.source_quality = job.quality
+        if state.media:
+            return context.window_manager.invoke_confirm(
+                self, event, title="Replace Current Selection?",
+                message="The current draft is kept until the new views are loaded.",
+                confirm_text="Choose Views",
+            )
+        return self.execute(context)
+
+    def execute(self, context):
+        if self.source_job_id:
+            source_id, quality = self.source_job_id, self.source_quality
+        else:
+            job = _selected(_state(context))
+            source_id, quality = job.job_id, job.quality
+        result = bpy.ops.photo_splat_studio.choose_photos(
+            "INVOKE_DEFAULT", source_job_id=source_id, source_quality=quality,
+        )
+        return {"FINISHED"} if "RUNNING_MODAL" in result else {"CANCELLED"}
 
 
 class PHOTOSPLATSTUDIO_OT_clear_media(bpy.types.Operator):
@@ -355,13 +424,18 @@ class VIEW3D_PT_photo_splat_studio(bpy.types.Panel):
         state = _state(context)
         busy = _request is not None and _request.action != "list"
         form = layout.column(align=True)
-        form.operator("photo_splat_studio.choose_photos", icon="FILE_FOLDER")
+        pick = form.row(align=True)
+        pick.enabled = not busy
+        pick.operator("photo_splat_studio.choose_photos", icon="FILE_FOLDER")
         if state.media:
             video_count = sum(_is_video(item.path) for item in state.media)
             chosen = form.row(align=True)
+            chosen.enabled = not busy
             chosen.label(text=_media_summary(len(state.media) - video_count, video_count))
             chosen.operator("photo_splat_studio.clear_media", text="", icon="X")
-        form.prop(state, "quality")
+        quality = form.row(align=True)
+        quality.enabled = not busy
+        quality.prop(state, "quality")
         submit = form.row()
         submit.enabled = not busy and not state.connection
         submit.operator("photo_splat_studio.submit", icon="PLAY")
@@ -398,6 +472,10 @@ class VIEW3D_PT_photo_splat_studio(bpy.types.Panel):
                 row.operator("photo_splat_studio.job_action", text="Retry Job", icon="FILE_REFRESH").action = "retry"
             elif job.status == "succeeded":
                 layout.operator("photo_splat_studio.import_job", icon="IMPORT")
+            if job.status in {"succeeded", "failed", "cancelled"}:
+                row = layout.row()
+                row.enabled = not busy and not state.connection
+                row.operator("photo_splat_studio.add_views", icon="ADD")
             _lines(layout, job.error_text, "ERROR")
             for warning in json.loads(job.warnings_json):
                 _lines(layout, warning, "INFO")
@@ -415,6 +493,7 @@ _CLASSES = (
     PHOTOSPLATSTUDIO_PG_job,
     PHOTOSPLATSTUDIO_PG_state,
     PHOTOSPLATSTUDIO_OT_choose_photos,
+    PHOTOSPLATSTUDIO_OT_add_views,
     PHOTOSPLATSTUDIO_OT_clear_media,
     PHOTOSPLATSTUDIO_OT_submit,
     PHOTOSPLATSTUDIO_OT_refresh,
@@ -435,13 +514,14 @@ def register():
 
 
 def unregister():
-    global _request, _submission
+    global _additional_views, _request, _submission
     if bpy.app.timers.is_registered(_tick):
         bpy.app.timers.unregister(_tick)
     if _request is not None:
         _request.close(stop=True)
         _request = None
     _submission = None
+    _additional_views = None
     del bpy.types.WindowManager.photo_splat_studio
     for cls in reversed(_CLASSES):
         bpy.utils.unregister_class(cls)

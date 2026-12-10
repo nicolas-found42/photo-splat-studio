@@ -20,10 +20,26 @@ fi
   cd "$cache"
   printf '%s  %s\n' "$expected" "$archive_name" | shasum -a 256 -c -
 )
-hdiutil attach -readonly -nobrowse -mountpoint "$mountpoint" "$archive"
-trap 'hdiutil detach "$mountpoint"' EXIT
+detach_blender_image() {
+  local delay
+  for delay in 0 1 2 4 8; do
+    sleep "$delay"
+    if hdiutil detach "$mountpoint"; then
+      return 0
+    fi
+  done
+  return 1
+}
 
-blender="$mountpoint/Blender.app/Contents/MacOS/Blender"
+# Blender can leave the disk busy briefly after a background process exits.
+# Copy the verified app and eject its read-only volume before running it.
+hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$mountpoint" "$archive"
+trap 'detach_blender_image' EXIT
+ditto "$mountpoint/Blender.app" "$runner_temp/Studio Test Blender.app"
+detach_blender_image
+trap - EXIT
+
+blender="$runner_temp/Studio Test Blender.app/Contents/MacOS/Blender"
 export BLENDER_USER_RESOURCES="$runner_temp/studio-blender-profile"
 mkdir -p "$BLENDER_USER_RESOURCES"
 "$blender" --version

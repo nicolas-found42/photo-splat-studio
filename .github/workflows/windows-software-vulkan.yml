@@ -2,14 +2,11 @@ name: Windows software Vulkan smoke
 
 on:
   push:
-    branches: [main, build-photo-splat-studio]
+    branches: [main, build-photo-splat-studio, improve-splat-quality]
     paths:
       - ".github/workflows/windows-software-vulkan.yml"
-      - "tools/ci_multiview.py"
-      - "tools/ci_smoke.py"
-      - "tools/ci_video.py"
-      - "worker/splatstudio/video.py"
-      - "tools/ci_windows_software.py"
+      - "tools/ci_*"
+      - "worker/splatstudio/**"
       - "tools/build_worker.py"
       - "worker/requirements-build-windows-x64.lock"
   workflow_dispatch:

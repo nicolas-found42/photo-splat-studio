@@ -1,0 +1,82 @@
+{
+  "old-bowl-calibrated": {
+    "PSNR_dB": 28.959,
+    "SSIM": 0.9061,
+    "edge_gradient_ratio": 0.716,
+    "edge_MAE": 14.122,
+    "hfov_degrees": 62.0,
+    "calibration_source": "assumed_horizontal_fov",
+    "reprojection_px": 1.1444091796875e-05,
+    "points": 150528
+  },
+  "new-bowl-calibrated": {
+    "PSNR_dB": 29.847,
+    "SSIM": 0.9101,
+    "edge_gradient_ratio": 0.732,
+    "edge_MAE": 14.486,
+    "hfov_degrees": 37.7181,
+    "calibration_source": "exif_focal_length_35mm",
+    "reprojection_px": 2.193450927734375e-05,
+    "points": 150528
+  },
+  "old-bowl-untagged": {
+    "PSNR_dB": 28.959,
+    "SSIM": 0.9061,
+    "edge_gradient_ratio": 0.716,
+    "edge_MAE": 14.122,
+    "hfov_degrees": 62.0,
+    "calibration_source": "assumed_horizontal_fov",
+    "reprojection_px": 1.1444091796875e-05,
+    "points": 150528
+  },
+  "new-bowl-untagged": {
+    "PSNR_dB": 29.849,
+    "SSIM": 0.9106,
+    "edge_gradient_ratio": 0.7323,
+    "edge_MAE": 14.433,
+    "hfov_degrees": 62.0,
+    "calibration_source": "assumed_horizontal_fov",
+    "reprojection_px": 1.1444091796875e-05,
+    "points": 150528
+  },
+  "old-room-calibrated": {
+    "PSNR_dB": 35.213,
+    "SSIM": 0.9707,
+    "edge_gradient_ratio": 0.7921,
+    "edge_MAE": 3.704,
+    "hfov_degrees": 62.0,
+    "calibration_source": "assumed_horizontal_fov",
+    "reprojection_px": 1.1444091796875e-05,
+    "points": 133952
+  },
+  "new-room-calibrated": {
+    "PSNR_dB": 38.559,
+    "SSIM": 0.9781,
+    "edge_gradient_ratio": 0.8048,
+    "edge_MAE": 2.996,
+    "hfov_degrees": 121.8741,
+    "calibration_source": "exif_focal_length_35mm",
+    "reprojection_px": 1.1444091796875e-05,
+    "points": 133952
+  },
+  "old-room-untagged": {
+    "PSNR_dB": 35.213,
+    "SSIM": 0.9707,
+    "edge_gradient_ratio": 0.7921,
+    "edge_MAE": 3.704,
+    "hfov_degrees": 62.0,
+    "calibration_source": "assumed_horizontal_fov",
+    "reprojection_px": 1.1444091796875e-05,
+    "points": 133952
+  },
+  "new-room-untagged": {
+    "PSNR_dB": 39.061,
+    "SSIM": 0.9784,
+    "edge_gradient_ratio": 0.806,
+    "edge_MAE": 2.913,
+    "hfov_degrees": 62.0,
+    "calibration_source": "assumed_horizontal_fov",
+    "reprojection_px": 1.1444091796875e-05,
+    "points": 133952
+  }
+}

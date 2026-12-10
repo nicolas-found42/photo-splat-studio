@@ -22,7 +22,7 @@ This preview uses an ad-hoc signature on Mac and ships without a Windows publish
 
 1. Download and extract **Sample-Photos-Bowl.zip** from the release. For a video example, extract **Sample-Video-Plant.zip** and select the MP4 inside it.
 2. In Studio, click **Choose files** and select **one** bowl image. Create the preview. Once it finishes, choose **Open in Blender**. Begin at the photographed angle. A small side-to-side move gives a sense of depth. Larger moves reveal gaps.
-3. Start a new job, select **all 47 photos** in the folder, and choose **Standard**. To try video, select the sample MP4 on its own. The app estimates the camera positions and trains a splat. This takes longer than a preview. Check **History** for progress and capture warnings.
+3. From the completed preview choose **Add more views**, select the other bowl photos, and choose **Standard**. This makes a new reconstruction and keeps the first preview in History. To try video, select the sample MP4 on its own. The app estimates the camera positions and trains a splat. This takes longer than a preview. Check **History** for progress and capture warnings.
 4. Open the completed reconstruction in Blender. The photographed table is part of the capture. Save the Blender scene as a `.blend` file, or use Studio’s folder action to find the original Gaussian `.ply`.
 
 ![The sample source photo and native Blender render from its saved camera](docs/screenshots/sample-in-blender.jpg)
@@ -59,6 +59,8 @@ npm run --prefix desktop tauri -- build --bundles app
 ```
 
 On a source checkout, run the worker regression tests with `PYTHONPATH=worker python -m unittest discover -s worker/tests -v`. Packaged previews and real Blender imports have separate integration checks. See the [native workflow](.github/workflows/native-packages.yml), [engine and platform research](docs/research/photo-to-gaussian-splats.md), [measurements](docs/research/evidence.json), and [dependency notices](licenses/THIRD-PARTY-NOTICES.txt).
+
+The [one-photo and multi-view quality study](docs/research/quality-from-one-or-more-views.md) shows real before-and-after Blender renders, how adding overlapping views changes the output, and which models were tested.
 
 The [multiview dataset, compact model and paper study](docs/research/testing-diverse-captures.md) covers outdoor captures, video and local feature matching. The [Hugging Face developer study](docs/research/hugging-face-for-photo-splat-studio.md) includes an orbitable public example, depth calibration fixtures, and an offline test on refractive objects.
 

@@ -78,6 +78,12 @@ def parse_response(raw, error_text, returncode, action):
         jobs = response.get("jobs")
         if not isinstance(jobs, list) or not all(isinstance(job, dict) for job in jobs):
             raise BridgeError("The Studio worker did not return a job history.")
+    elif action == "sources":
+        media = response.get("media")
+        if not isinstance(media, list) or not media or not all(
+            isinstance(path, str) and Path(path).is_absolute() for path in media
+        ):
+            raise BridgeError("The Studio worker did not return the saved input paths.")
     elif action != "info":
         job = response.get("job")
         if not isinstance(job, dict) or not isinstance(job.get("id"), str):
@@ -130,6 +136,8 @@ class WorkerRequest:
             legacy_errors = {"Select at least one photo.", "Subject must be object or room."}
             if self._automatic_submission and str(exc) in legacy_errors:
                 raise BridgeError("Update the Photo Splat Studio desktop app to start jobs from this extension.") from exc
+            if self.action == "sources" and str(exc) == "Unknown command: sources":
+                raise BridgeError("Update the Photo Splat Studio desktop app to add views to a saved job.") from exc
             raise
         finally:
             self.close()
@@ -216,12 +224,24 @@ def _scene_camera(context, suggested, job_id):
         return scene.camera
     pose, width, height, fx, fy, cx, cy = suggested
     data = bpy.data.cameras.new("Recommended View")
+    focal_ratio = fx / width
+    lens = focal_ratio * data.sensor_width
+    lens_limits = data.bl_rna.properties["lens"]
+    supported_lens = min(max(lens, lens_limits.hard_min), lens_limits.hard_max)
+    if lens != supported_lens:
+        # Perspective projection depends on lens divided by sensor width.
+        sensor_width = supported_lens / focal_ratio if focal_ratio > 0 else math.inf
+        sensor_limits = data.bl_rna.properties["sensor_width"]
+        if not sensor_limits.hard_min <= sensor_width <= sensor_limits.hard_max:
+            bpy.data.cameras.remove(data)
+            return None
+        data.sensor_width = sensor_width
     camera = bpy.data.objects.new("Recommended View", data)
     scene.collection.objects.link(camera)
     camera.matrix_world = pose
     camera["photo_splat_studio_view"] = job_id
     data.sensor_fit = "HORIZONTAL"
-    data.lens = fx * data.sensor_width / width
+    data.lens = supported_lens
     aspect = fx / fy
     data.shift_x = (width / 2 - cx) / width
     data.shift_y = (cy - height / 2) * aspect / width
