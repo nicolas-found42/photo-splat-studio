@@ -27,9 +27,15 @@ jobs:
         env:
           PREVIOUS_COMMIT: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: python3 tools/check_user_guide.py --previous "$PREVIOUS_COMMIT"
+      - name: Install the media checker
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ffmpeg
       - name: Verify the encoded walkthrough
+        shell: bash
         run: |
           ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,duration -of json docs/site/media/walkthrough.mp4 | python3 -c 'import json,sys; s=json.load(sys.stdin)["streams"][0]; assert s["codec_name"]=="h264" and s["width"] >= 1200 and s["height"] >= 720 and float(s["duration"]) >= 60'
+          ffmpeg -v error -xerror -i docs/site/media/walkthrough.mp4 -f null -
       - name: Set up GitHub Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
