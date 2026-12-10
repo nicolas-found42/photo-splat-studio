@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Add views, use video, save a result, or fix a job.">
+  <title>Guides · Photo Splat Studio</title>
+  <link rel="icon" href="../media/icon.png" type="image/png">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="../"><img src="../media/icon.png" alt="" width="36" height="36"> Photo Splat Studio</a>
+      <nav aria-label="Guide">
+        <a href="../start/">Quick start</a>
+        <a href="../learn/">Learn</a>
+        <a href="../guides/" aria-current="page">Guides</a>
+        <a href="../reference/">Reference</a>
+        <a href="../watch/">Video</a>
+      </nav>
+      <a class="download" aria-label="Download Studio" href="https://github.com/nicolas-found42/photo-splat-studio/releases/latest">Download</a>
+    </div>
+  </header>
+  <main id="content" tabindex="-1">
+<div class="wrap page-head" id="guides">
+      <p class="eyebrow">Guides</p>
+      <h1>Work with your capture.</h1>
+      <p class="lede">Choose the task you want to do next.</p>
+    </div>
+    <div class="wrap article-layout">
+      <nav class="page-links" aria-label="On this page">
+        <a href="#guide-add-views">Add photos</a>
+        <a href="#guide-video">Use a video</a>
+        <a href="#guide-open-export">Find and save a result</a>
+        <a href="#guide-recover">Fix a job</a>
+      </nav>
+      <div class="prose">
+        <section class="block" id="guide-add-views">
+          <h2>Add photos to a preview</h2>
+          <p>Make a new splat for the same scene. Keep your first <a href="../learn/#learn-preview">preview</a> in <a data-control="history" href="../reference/#history">History</a>.</p>
+          <ol class="steps">
+            <li>Open <a data-control="history" href="../reference/#history">History</a>. Select the first preview.</li>
+            <li>Click <a data-control="add-more-views" href="../reference/#add-more-views">Add more views</a>. Choose more <a href="../learn/#learn-capture">views from different positions</a>.</li>
+            <li>Check that Studio lists your first photo and the new photos. Click <a data-control="create-splat" href="../reference/#create-splat">Create splat</a>.</li>
+          </ol>
+          <figure class="shot"><img src="../media/history.webp" alt="A complete photo preview in History with Open in Blender, Show output, and Add more views." width="1280" height="900" loading="lazy"><figcaption>Select the preview in History to see its actions.</figcaption></figure>
+        </section>
+        <section class="block" id="guide-video">
+          <h2>Make a splat from a video</h2>
+          <p>Use the <a href="https://github.com/nicolas-found42/photo-splat-studio/releases/latest/download/Sample-Video-Plant.zip">plant video ZIP</a> or <a href="../learn/#learn-capture">record different views</a> of your scene. If you use the sample, extract the ZIP. Use the MP4 from that ZIP.</p>
+          <ol class="steps">
+            <li>In <a data-control="history" href="../reference/#history">History</a>, click <a data-control="new-splat" href="../reference/#new-splat">New splat</a>.</li>
+            <li>Click <a data-control="choose-files" href="../reference/#choose-files">Choose files</a>. Select the video. To use photos from the same scene, click <a data-control="choose-files" href="../reference/#choose-files">Add files</a>.</li>
+            <li>Click <a data-control="create-splat" href="../reference/#create-splat">Create splat</a>. When Studio completes the job, read the frame count and warnings in <a data-control="history" href="../reference/#history">History</a>.</li>
+          </ol>
+          <figure class="shot"><img src="../media/video-complete.webp" alt="A complete video job. Studio shows the source frame and the selected frame count." width="1280" height="900" loading="lazy"><figcaption>Studio shows how many frames it selected from the video.</figcaption></figure>
+        </section>
+        <section class="block" id="guide-open-export">
+          <h2>Find and save a result</h2>
+          <ol class="steps">
+            <li>On a complete job, click <a data-control="open-in-blender" href="../reference/#open-in-blender">Open in Blender</a>. If Studio cannot find Blender, click <a data-control="choose-blender-location" href="../reference/#choose-blender-location">Choose Blender location</a>.</li>
+            <li>To import the splat into an open Blender scene, use the <a href="../blender/#make-splat">Blender quick start</a>.</li>
+            <li>In Blender, select <strong>File → Save As</strong> to keep a <a href="../learn/#learn-jobs">Blender project</a>. In Studio, click <a data-control="show-output" href="../reference/#show-output">Show output</a> to find the original Gaussian PLY file.</li>
+          </ol>
+        </section>
+        <section class="block" id="guide-recover">
+          <h2>Fix a failed or cancelled job</h2>
+          <dl class="troubleshoot">
+            <dt>Studio cannot read a file</dt>
+            <dd>Check <a data-control="formats" href="../reference/#formats">Supported formats</a>. Export a fresh copy. Use that copy in a new draft.</dd>
+            <dt>Studio finds too little depth</dt>
+            <dd>Click <a data-control="add-more-views" href="../reference/#add-more-views">Add more views</a>. Use more <a href="../learn/#learn-capture">views from different positions</a>.</dd>
+            <dt>A job takes too long</dt>
+            <dd>Click <a data-control="cancel-job" href="../reference/#cancel-job">Cancel job</a>. After you fix a temporary problem, click <a data-control="retry" href="../reference/#retry">Retry</a>. For less processing time, select <a data-control="quality" href="../reference/#quality">Standard</a> in a new draft.</dd>
+            <dt>Your computer shows a publisher message</dt>
+            <dd>The Windows installer is unsigned. The Mac app uses an ad-hoc signature. Compare the file with the <a href="https://github.com/nicolas-found42/photo-splat-studio/releases/latest/download/SHA256SUMS.txt">release checksums</a> before you open it.</dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap footer">
+    <a href="../">Photo Splat Studio</a>
+    <a href="https://github.com/nicolas-found42/photo-splat-studio">GitHub</a>
+    <a href="https://github.com/nicolas-found42/photo-splat-studio/blob/main/docs/research/quality-from-one-or-more-views.md">Quality tests</a>
+    <a href="../media/credits.txt">Credits</a>
+  </footer>
+</body>
+</html>

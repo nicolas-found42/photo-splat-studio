@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find the controls in Studio and in the Blender sidebar.">
+  <title>Reference · Photo Splat Studio</title>
+  <link rel="icon" href="../media/icon.png" type="image/png">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="../"><img src="../media/icon.png" alt="" width="36" height="36"> Photo Splat Studio</a>
+      <nav aria-label="Guide">
+        <a href="../start/">Quick start</a>
+        <a href="../learn/">Learn</a>
+        <a href="../guides/">Guides</a>
+        <a href="../reference/" aria-current="page">Reference</a>
+        <a href="../watch/">Video</a>
+      </nav>
+      <a class="download" aria-label="Download Studio" href="https://github.com/nicolas-found42/photo-splat-studio/releases/latest">Download</a>
+    </div>
+  </header>
+  <main id="content" tabindex="-1">
+<div class="wrap page-head" id="reference">
+      <p class="eyebrow">Reference</p>
+      <h1>Find a control.</h1>
+      <p class="lede">Use the names you see in Studio and Blender.</p>
+    </div>
+    <div class="wrap article-layout">
+      <nav class="page-links" aria-label="On this page">
+        <a href="#desktop-controls">Desktop controls</a>
+        <a href="#job-controls">Job actions</a>
+        <a href="#blender-controls">Blender sidebar</a>
+      </nav>
+      <div>
+      <section id="desktop-controls" class="block reference-section">
+        <h2>Desktop controls</h2>
+        <div class="reference-grid">
+          <article data-entry="studio"><h3 id="studio">Studio</h3><p>Opens the <a href="../learn/#learn-jobs">draft</a>.</p></article>
+          <article data-entry="history"><h3 id="history">History</h3><p>Lists your <a href="../learn/#learn-jobs">jobs</a>. Select a job to see its status, progress, and warnings.</p></article>
+          <article data-entry="new-splat"><h3 id="new-splat">New splat</h3><p>Opens Studio so that you can prepare a <a href="../learn/#learn-jobs">draft</a>.</p></article>
+          <article data-entry="choose-files"><h3 id="choose-files">Choose files / Add files</h3><p>Opens the file picker. Each selection adds <a href="../learn/#learn-capture">photos or videos</a> to the draft.</p></article>
+          <article data-entry="remove-file"><h3 id="remove-file">Remove file</h3><p>The × removes one file from the <a href="../learn/#learn-jobs">draft</a>.</p></article>
+          <article data-entry="formats"><h3 id="formats">Supported formats</h3><p>Photos can be JPEG, PNG, WebP, TIFF, or BMP. Video files can be MP4, MOV, M4V, WebM, MKV, or AVI. The file must have a supported video track. A <a href="../learn/#learn-capture">capture</a> can have up to eight clips. Each clip can be up to three minutes long and use up to 4 GiB. Export HEIC or RAW photos as JPEG.</p></article>
+          <article data-entry="quality"><h3 id="quality">Quality</h3><p>Standard is the initial setting. High uses more processing time for the <a href="../learn/#learn-jobs">job</a>.</p></article>
+          <article data-entry="create-preview"><h3 id="create-preview">Create preview</h3><p>Starts a <a href="../learn/#learn-preview">preview</a> when the draft contains only one photo.</p></article>
+          <article data-entry="create-splat"><h3 id="create-splat">Create splat</h3><p>Starts work on a <a href="../learn/#learn-capture">set of views</a> from photos, video, or both. This work requires a graphics adapter that supports Metal or Vulkan.</p></article>
+          <article data-entry="comparison"><h3 id="comparison">Capture example</h3><p>Shows a sample photo and its <a href="../learn/#learn-preview">splat</a>. Use Photo, Splat, or the divider.</p></article>
+        </div>
+      </section>
+      <section id="job-controls" class="block reference-section">
+        <h2>Job actions</h2>
+        <div class="reference-grid">
+          <article data-entry="cancel-job"><h3 id="cancel-job">Cancel job / Cancel Job</h3><p>Stops a queued or running <a href="../learn/#learn-jobs">job</a>.</p></article>
+          <article data-entry="retry"><h3 id="retry">Retry / Retry Job</h3><p>Runs a failed or cancelled <a href="../learn/#learn-jobs">job</a> again. It uses the saved files and quality.</p></article>
+          <article data-entry="open-in-blender"><h3 id="open-in-blender">Open in Blender</h3><p>Opens a complete <a href="../learn/#learn-preview">splat</a> in Blender. Use the <a href="../start/#install">Blender version in the quick start</a>. The desktop action works without the sidebar.</p></article>
+          <article data-entry="choose-blender-location"><h3 id="choose-blender-location">Choose Blender location</h3><p>Lets you select Blender if Studio cannot open a complete <a href="../learn/#learn-preview">splat</a>.</p></article>
+          <article data-entry="show-output"><h3 id="show-output">Show output</h3><p>Opens the folder for the complete <a href="../learn/#learn-jobs">job’s PLY file</a>.</p></article>
+          <article data-entry="add-more-views"><h3 id="add-more-views">Add more views / Add More Views</h3><p>Uses the files and quality from a complete, failed, or cancelled job to make a new <a href="../learn/#learn-jobs">draft</a>. Studio asks before it replaces other files in a draft. Blender asks before it opens the file picker if the draft has files. Select the files, then start the new job.</p></article>
+          <article data-entry="refresh-history"><h3 id="refresh-history">Refresh history</h3><p>Reloads the desktop <a href="../learn/#learn-jobs">job library</a> after a connection error.</p></article>
+        </div>
+      </section>
+      <section id="blender-controls" class="block reference-section">
+        <h2>Blender sidebar</h2>
+        <div class="reference-grid">
+          <article data-entry="add-photos-or-videos"><h3 id="add-photos-or-videos">Add Photos or Videos</h3><p>Opens the Blender file picker. Each selection adds files to the sidebar <a href="../learn/#learn-jobs">draft</a>.</p></article>
+          <article data-entry="clear-media"><h3 id="clear-media">Clear Selection</h3><p>The × removes all files from the sidebar <a href="../learn/#learn-jobs">draft</a>.</p></article>
+          <article data-entry="reconstruct"><h3 id="reconstruct">Reconstruct</h3><p>Starts a <a href="../learn/#learn-jobs">job</a> with the sidebar files and quality.</p></article>
+          <article data-entry="studio-jobs"><h3 id="studio-jobs">Studio Jobs / Refresh Studio Jobs</h3><p>Lists the shared <a href="../learn/#learn-jobs">jobs</a>. Click the circular arrow to reload the list.</p></article>
+          <article data-entry="import-splat"><h3 id="import-splat">Import Gaussian Splat</h3><p>Adds the selected job’s complete <a href="../learn/#learn-preview">splat</a> to the current Blender scene.</p></article>
+        </div>
+      </section>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap footer">
+    <a href="../">Photo Splat Studio</a>
+    <a href="https://github.com/nicolas-found42/photo-splat-studio">GitHub</a>
+    <a href="https://github.com/nicolas-found42/photo-splat-studio/blob/main/docs/research/quality-from-one-or-more-views.md">Quality tests</a>
+    <a href="../media/credits.txt">Credits</a>
+  </footer>
+</body>
+</html>

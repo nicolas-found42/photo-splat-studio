@@ -8,13 +8,3 @@ for (const chapter of document.querySelectorAll("#video-chapters a[data-time]"))
     player.play().catch(() => {});
   });
 }
-
-const transcript = document.getElementById("transcript");
-function openTranscript() {
-  if (location.hash === "#transcript") transcript.open = true;
-}
-window.addEventListener("hashchange", openTranscript);
-document.querySelector('a[href="#transcript"]').addEventListener("click", () => {
-  transcript.open = true;
-});
-openTranscript();
