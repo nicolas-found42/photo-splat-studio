@@ -1,0 +1,114 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:09.000
+Download Studio for your computer. Install Blender 5.3.1 or later. Extract
+the bowl and plant samples.
+
+00:00:09.000 --> 00:00:12.880
+Open Studio. Start with the downloadable bowl sample or one clear photo.
+
+00:00:12.880 --> 00:00:16.680
+Drag the comparison divider or toggle Photo and Splat to inspect the built-
+in example.
+
+00:00:16.680 --> 00:00:20.560
+Supported formats lists import options. Convert HEIC to JPEG first.
+
+00:00:20.560 --> 00:00:24.920
+Use the × on a row to remove the wrong file. Add files can reopen the
+picker.
+
+00:00:24.920 --> 00:00:31.120
+Start with Standard. High uses more processing time. Click Create preview
+for one photo.
+
+00:00:31.120 --> 00:00:35.000
+The thumbnail is the source photo. Open in Blender to inspect the actual
+splat.
+
+00:00:35.000 --> 00:00:38.840
+If Blender is not found, choose its location. Studio connects to a
+compatible installation.
+
+00:00:38.840 --> 00:00:45.840
+Open in Blender imports a native Gaussian splat. Inspect the suggested
+camera, render with F12, and save with File → Save As.
+
+00:00:45.840 --> 00:00:49.680
+History keeps earlier jobs. Select a row to see its output and warnings.
+
+00:00:49.680 --> 00:00:53.640
+Show output opens the folder with the original Gaussian PLY.
+
+00:00:53.640 --> 00:00:57.680
+Add more views reuses your first photo. Choose the other angles, then
+Create splat.
+
+00:00:57.680 --> 00:01:01.440
+Watch the job stages while Studio finds matching details and trains the
+splat.
+
+00:01:01.440 --> 00:01:05.400
+Read the reported capture coverage. The earlier preview is still in
+History.
+
+00:01:05.400 --> 00:01:11.400
+This is the Blender result for the 47-photo bowl capture. Studio registered
+40 views in this run.
+
+00:01:11.400 --> 00:01:15.400
+Start a new splat with a steady video. You can add overlapping photos from
+the same scene.
+
+00:01:15.400 --> 00:01:20.160
+Choose Cancel job to stop processing. History keeps a record of the
+cancelled run.
+
+00:01:20.160 --> 00:01:24.240
+Retry runs the same input files again. Use Add more views when the capture
+needs new angles.
+
+00:01:24.240 --> 00:01:28.000
+Studio selects frames and applies phone orientation locally. The recording
+skips the wait.
+
+00:01:28.000 --> 00:01:31.640
+A completed video job shows its selected frame count. Inspect the result in
+Blender.
+
+00:01:31.640 --> 00:01:37.640
+This is the completed video reconstruction imported and rendered in
+Blender. Fine foliage remains soft.
+
+00:01:37.640 --> 00:01:41.440
+If a job fails, read the error. An unreadable file needs replacing. Capture
+errors need more overlap.
+
+00:01:41.440 --> 00:01:51.440
+Open Studio once. In Blender, go to Edit → Preferences → Get Extensions,
+then use Install from Disk with the ZIP. Press N in the 3D Viewport and
+select Splat Studio.
+
+00:01:51.440 --> 00:01:56.520
+In the 3D Viewport, the Splat Studio tab opens the sidebar. Choose Add
+Photos or Videos.
+
+00:01:56.520 --> 00:02:00.600
+The sidebar displays your selected file count. The × clears the draft.
+Choose Standard or High, then Reconstruct.
+
+00:02:00.600 --> 00:02:07.480
+Watch Studio Jobs. Click the circular arrow to refresh. When the job is
+Ready, choose Import Gaussian Splat.
+
+00:02:07.480 --> 00:02:10.760
+The completed splat now appears in the Blender scene. The recommended view
+is a starting point.
+
+00:02:10.760 --> 00:02:18.760
+The sidebar can reuse a saved job with Add More Views, stop a running job
+with Cancel Job, or run a stopped job again with Retry Job.
+
+00:02:18.760 --> 00:02:23.760
+Here is a render from the imported splat. The guide includes
+troubleshooting, every control, and sample downloads.

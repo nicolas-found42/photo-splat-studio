@@ -1,49 +1,67 @@
 # Photo Splat Studio
 
-Turn photos, videos, or a mix of both into a Gaussian splat you can open in Blender. Choose the files and Studio works out how to process them. One photo gives you a limited-view depth preview. For multiple views, Studio selects frames, estimates camera positions and trains a splat on your computer.
+Turn photos or a video into a **Gaussian splat** you can open in Blender. Think of a splat as a 3D photograph built from many small, soft shapes. Start with one photo for a preview. Add overlapping angles to cover more of the scene. Studio processes your files on your computer.
 
-**[Download the desktop app, Blender extension, and sample captures](https://github.com/nicolas-found42/photo-splat-studio/releases/latest)**
+**[Download Photo Splat Studio](https://github.com/nicolas-found42/photo-splat-studio/releases/latest)** · **[Read the illustrated guide](https://nicolas-found42.github.io/photo-splat-studio/)** · **[Watch the annotated walkthrough](https://nicolas-found42.github.io/photo-splat-studio/#walkthrough)**
 
-![Studio photo and video selection with the captured bowl comparison](docs/screenshots/studio.png)
+[![Play the annotated walkthrough covering Studio, video import, History, and the Blender sidebar](docs/site/media/walkthrough-poster.webp)](https://nicolas-found42.github.io/photo-splat-studio/#walkthrough)
+
+The walkthrough uses the released app and Blender in isolated headless sessions. It includes on-screen instructions, chapters, and a transcript. [Download the MP4](https://nicolas-found42.github.io/photo-splat-studio/media/walkthrough.mp4) · [Read the transcript](https://nicolas-found42.github.io/photo-splat-studio/#transcript)
 
 ## Install
 
-| Your computer | Download from the app release | Open it |
+| Computer | File on the release page | How to open it |
 | --- | --- | --- |
-| Windows x64 | `photo-splat-studio-windows-x64-setup.exe` | Run the installer, then open **Photo Splat Studio** from Start. |
-| Apple Silicon Mac | `photo-splat-studio-macos-arm64.dmg` | Open the disk image, drag the app into Applications, then launch it from Applications. |
+| Windows x64 | `photo-splat-studio-windows-x64-setup.exe` | Run the installer. Then open **Photo Splat Studio** from Start. |
+| Apple Silicon Mac | `photo-splat-studio-macos-arm64.dmg` | Open the disk image. Drag **Photo Splat Studio** into Applications and launch it. |
 | Ubuntu 24.04 x64 | `photo-splat-studio-linux-x64.deb` | Open the package in your software installer. |
 
-The app includes its depth model and worker. One-photo previews use the CPU. Training from video or several photos requires a compatible local graphics driver for Brush (Metal on Apple Silicon, Vulkan on Windows and Linux). Install Blender **5.3.1 or later** to view the output. If you have several versions installed, choose a compatible Blender in the app. [Download Blender](https://www.blender.org/download/)
+Install Blender **5.3.1 or later** to see the finished splat. Studio includes its local model and worker. One-photo previews use the CPU. Training from photos or video uses Metal on Apple Silicon or a compatible Vulkan driver on Windows and Linux. [Download Blender](https://www.blender.org/download/) · [Installation guide](https://nicolas-found42.github.io/photo-splat-studio/#start-desktop)
 
-This preview uses an ad-hoc signature on Mac and ships without a Windows publisher certificate. The Mac package is not notarized. Either OS may show a publisher warning. Compare the file against the release’s SHA-256 checksums before choosing whether to open it. [Apple’s guide to opening downloaded apps](https://support.apple.com/en-us/102445) · [Microsoft SmartScreen overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/)
+The Windows installer is unsigned and the Mac app uses an ad-hoc signature. If your system displays a publisher message, you can compare the file with the [release checksums](https://github.com/nicolas-found42/photo-splat-studio/releases/latest/download/SHA256SUMS.txt).
 
 ## Try the sample first
 
-1. Download and extract **Sample-Photos-Bowl.zip** from the release. For a video example, extract **Sample-Video-Plant.zip** and select the MP4 inside it.
-2. In Studio, click **Choose files** and select **one** bowl image. Create the preview. Once it finishes, choose **Open in Blender**. Begin at the photographed angle. A small side-to-side move gives a sense of depth. Larger moves reveal gaps.
-3. From the completed preview choose **Add more views**, select the other bowl photos, and choose **Standard**. This makes a new reconstruction and keeps the first preview in History. To try video, select the sample MP4 on its own. The app estimates the camera positions and trains a splat. This takes longer than a preview. Check **History** for progress and capture warnings.
-4. Open the completed reconstruction in Blender. The photographed table is part of the capture. Save the Blender scene as a `.blend` file, or use Studio’s folder action to find the original Gaussian `.ply`.
+1. **Get one photo.** Download the bowl sample ZIP and extract it. In **Studio**, click **Choose files** and select any one JPG from the Photos folder. [Download the bowl photos](https://github.com/nicolas-found42/photo-splat-studio/releases/latest/download/Sample-Photos-Bowl.zip)
+2. **Create a preview.** Keep **Standard** selected and click **Create preview**. Use the × next to a file to remove it from the draft. **Add files** reopens the picker.
+3. **See it in 3D.** When the job finishes, click **Open in Blender**. Start at the recommended camera. A small side-to-side move reveals some depth, and larger moves may expose gaps. If Studio cannot find Blender, click **Choose Blender location**.
+4. **Save your work.** Use **File → Save As** in Blender for a `.blend` project. Use **Show output** in Studio to find the original Gaussian `.ply`.
 
-![The sample source photo and native Blender render from its saved camera](docs/screenshots/sample-in-blender.jpg)
+![Studio ready to create a Standard preview from one photo](docs/site/media/one-photo.webp)
 
-In one Standard run, 40 of the 47 photos formed a connected reconstruction with 13,218 Gaussians. Some garnish and reflections softened in Blender. The app reports how much of your own capture registered. [Sample job history](docs/screenshots/history.png) · [Sample image credits](docs/research/results/README.md#image-credits)
+### Add more viewpoints
+
+In **History**, select the finished preview and click **Add more views**. Pick the other bowl photos. Studio puts the original photo and the new ones in the draft. Click **Create splat** to submit a new job. The first preview stays in History.
+
+Camera coverage matters more than file count. Move around the scene while keeping recognizable details in neighboring images. Try to photograph each side you want to see. [Guide to adding views](https://nicolas-found42.github.io/photo-splat-studio/#guide-add-views)
+
+![A finished preview in History with the Open in Blender, Show output, and Add more views actions](docs/site/media/history.webp)
+
+### Use a video
+
+In History, click **New splat**, then use **Choose files** to select a video. Add still photos in the same draft if they show overlapping parts of that same scene. Click **Create splat**. Studio selects video frames, estimates cameras, and trains a splat. The completed job shows the selected frame count. [Download the plant sample](https://github.com/nicolas-found42/photo-splat-studio/releases/latest/download/Sample-Video-Plant.zip) · [Video guide](https://nicolas-found42.github.io/photo-splat-studio/#guide-video)
+
+### Check progress or fix a job
+
+Open **History** and select a row for its progress, warnings, and actions. **Cancel job** stops a queued or running job. **Retry** reuses the same inputs after a temporary problem. To improve a capture error, add overlapping views. For an unreadable file, export a fresh copy in a supported format and start with that copy. [Troubleshooting guide](https://nicolas-found42.github.io/photo-splat-studio/#guide-recover)
 
 ## Work inside Blender
 
-Open the desktop app once from its installed location. In Blender, open **Edit → Preferences → Get Extensions**, use the menu at the upper right, select **Install from Disk**, and choose the **Blender extension ZIP** from the release. Keep the ZIP intact. Open the 3D Viewport, press **N**, and select **Splat Studio**.
+1. Open the desktop app from its installed location once. Keep the Blender extension ZIP intact. [Download the extension](https://github.com/nicolas-found42/photo-splat-studio/releases/latest/download/photo-splat-studio-blender.zip)
+2. In Blender, open **Edit → Preferences → Get Extensions**. Use the upper-right menu and choose **Install from Disk**, then select the extension ZIP.
+3. In the 3D Viewport, press **N** and choose **Splat Studio**. Use **Add Photos or Videos**, choose a quality setting, and click **Reconstruct**.
+4. Select the finished row under **Studio Jobs** and click **Import Gaussian Splat**. You can use the same list to import a job you created in the desktop app.
 
-Select photos, videos, or both in the sidebar to start a job, or choose a completed Studio job and import it into the current scene. Both interfaces read the same job history. The standalone **Open in Blender** action works without installing the sidebar extension.
+![The Splat Studio sidebar inside Blender](docs/site/media/blender-sidebar.webp)
 
-Two overlapping photos can also produce a limited reconstruction when the camera moved between exposures. The app checks whether it can triangulate points from the pair. For a wider viewing range, take more photos around the subject.
+The desktop **Open in Blender** button also works with a standard Blender installation. [Blender quick start](https://nicolas-found42.github.io/photo-splat-studio/#start-blender)
 
 ## Capture your own scene
 
-- **Walk around a subject.** Keep the scene still and move around it. Keep recognizable details in neighboring shots, take a second ring at a different height, and include the back if you want to see it. The worker also reconstructs visible surroundings.
-- **Walk through a space.** Use the normal 1× lens and keep it fixed. Move the camera through the space, facing overlapping details. Include doorframes, textured furnishings and corners. Turning in place gives little information about depth. Blank walls, reflective surfaces and moving people often leave gaps. Export a perspective view before submitting fisheye or 360° panoramic captures. [See a reconstructed lounge in Blender](docs/research/results/README.md#room-through-the-product-worker)
-- **Video.** Choose a continuous shot of the same scene. Walk steadily, keep it in focus, and let details remain visible between adjacent views. You can mix a clip with nearby photographs or add several overlapping clips. The app accepts MP4, MOV, M4V, WebM, MKV and AVI with a supported video track. Shorter clips with clear camera movement are easier to reconstruct. For this release, use up to eight clips per job, each up to three minutes and 4 GiB. The decoder follows the clip’s orientation and processes frames locally. Standard can try a denser set of video frames when the recovered camera path has a large gap.
-- **Photos.** Start with JPEG, PNG, WebP, TIFF, or BMP. Export HEIC, RAW and unsupported formats as JPEG. Keep the original files in place until the job finishes. Multiple crops of one exposure cannot supply the missing viewpoints.
-- **Quality.** Start with Standard to inspect coverage. High spends more time on the selected capture. Missing geometry usually benefits more from additional viewpoints. The [held-out room and object comparisons](docs/research/results/README.md) show this difference.
+- **Photos.** Move the camera between shots. Keep objects still and preserve overlap. Use light and visible texture where possible.
+- **Video.** Walk steadily. Keep the same lens, avoid zooming, and take a shorter clip that covers the area you want to reconstruct.
+- **Quality.** Start with **Standard**. Try **High** after you have a set of images that registers well. Check the job’s warnings before adjusting quality.
+- **Formats.** Check the list before choosing media. Export HEIC and RAW stills as JPEG. [Format and clip limits](https://nicolas-found42.github.io/photo-splat-studio/#formats)
 
 ## Develop on a Mac
 

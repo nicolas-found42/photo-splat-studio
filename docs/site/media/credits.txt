@@ -1,0 +1,26 @@
+Photo Splat Studio video sample · TUM fr1/plant
+
+Use TUM-fr1-plant-short.mp4 as one video input in Photo Splat Studio.
+Choose Standard and create the splat. The background is part of the source footage.
+This is a trimmed monocular excerpt from an actual continuous handheld walk
+around a plant. It includes the first approximately 20 seconds. It contains
+no depth, audio, camera ground truth, or still-photo montage.
+
+Original RGB recording: TUM RGB-D SLAM Dataset and Benchmark, freiburg1_plant.
+Credit: Jürgen Sturm, Nikolas Engelhard, Felix Endres, Wolfram Burgard, and Daniel
+Cremers, Computer Vision Group at the Technical University of Munich and the
+University of Freiburg collaborators.
+Author's dataset description: https://webshare.cvg.cit.tum.de/g/rgbd/dataset/
+Primary license statement: https://cvg.cit.tum.de/data/datasets/rgbd-dataset
+Official benchmark paper: A Benchmark for the Evaluation of RGB-D SLAM Systems (IROS 2012).
+This source material and its Voxel51 conversion are licensed under Creative
+Commons Attribution 4.0 International:
+https://creativecommons.org/licenses/by/4.0/
+
+This excerpt demuxes the Voxel51 /rgb H.264 access units, rebases capture timestamps
+into MP4, and trims the result. It does not modify or re-encode the RGB stream.
+Voxel51 source conversion and pinned source file:
+https://huggingface.co/datasets/Voxel51/TUM-RGBD/blob/f21e73c5bf0d91fc66f3c5759c9d438e52ab24a6/data/freiburg1/fr1_plant.fo.mcap
+
+Bowl photographs by promc, dedicated to the public domain under CC0.
+https://huggingface.co/datasets/promc/reconstruction-scenes/tree/bb2ec30fd17ffb65e24ab40e713517d0c65de41b/chili-salmon-bowl
