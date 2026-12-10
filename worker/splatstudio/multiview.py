@@ -36,9 +36,9 @@ PRESETS = {
     "high": TrainingPreset(resolution=1600, steps=12_000, max_splats=1_000_000),
 }
 
-# Three independent views and a modest number of tracks form the minimum usable
-# component for this workflow. Coverage of the intended subject remains separate.
+# Retain the established minimum for captures with three or more input photos.
 MIN_VIEWS = 3
+PAIR_VIEWS = 2
 MIN_POINTS = 30
 NO_DEPTH_ERROR = (
     "The matched photos provide too little 3D depth to reconstruct this capture. "
@@ -138,7 +138,9 @@ def _geometric_pairs(database: Path) -> list[tuple[int, int]]:
 
 
 def _choose_component(
-    models: dict[int, pycolmap.Reconstruction], pairs: list[tuple[int, int]]
+    models: dict[int, pycolmap.Reconstruction],
+    pairs: list[tuple[int, int]],
+    minimum_views: int = MIN_VIEWS,
 ) -> tuple[int, pycolmap.Reconstruction, int, float]:
     candidates = sorted(
         models.items(),
@@ -150,7 +152,7 @@ def _choose_component(
     )
     degenerate = False
     for model_id, model in candidates:
-        if model.num_reg_images() < MIN_VIEWS or model.num_points3D() < MIN_POINTS:
+        if model.num_reg_images() < minimum_views or model.num_points3D() < MIN_POINTS:
             continue
         if not math.isfinite(model.compute_mean_reprojection_error()):
             continue
@@ -168,12 +170,29 @@ def _choose_component(
             continue
         return model_id, model, supported_pairs, depth_ratio
 
-    if degenerate:
+    if degenerate or minimum_views == PAIR_VIEWS:
         raise RuntimeError(NO_DEPTH_ERROR)
     raise RuntimeError(
         "The photos could not be registered into one coherent 3D view set. "
         "Use at least three distinct, overlapping views with visible texture and camera movement."
     )
+
+
+def _mapping_options(
+    threads: int, two_view: bool
+) -> pycolmap.IncrementalPipelineOptions:
+    options = pycolmap.IncrementalPipelineOptions(num_threads=threads, random_seed=42)
+    if two_view:
+        # The default triangulator ignores tracks with only two observations.
+        # Keep them here after the initial match and parallax checks.
+        options.min_model_size = PAIR_VIEWS
+        options.multiple_models = False
+        options.structure_less_registration_fallback = False
+        options.init_num_trials = 8
+        options.mapper.init_min_num_inliers = 50
+        options.mapper.init_min_tri_angle = 4.0
+        options.triangulation.ignore_two_view_tracks = False
+    return options
 
 
 def _validate_export(path: Path) -> tuple[int, str]:
@@ -399,11 +418,11 @@ def reconstruct(
         raise ValueError(f"Unknown subject: {subject}")
     if quality not in PRESETS:
         raise ValueError(f"Unknown reconstruction quality: {quality}")
-    if len(photos) < MIN_VIEWS:
-        raise RuntimeError(
-            "Multi-photo reconstruction requires at least three distinct views."
-        )
+    if len(photos) < PAIR_VIEWS:
+        raise RuntimeError("Select at least two distinct views for reconstruction.")
 
+    two_view = len(photos) == PAIR_VIEWS
+    minimum_views = PAIR_VIEWS if two_view else MIN_VIEWS
     preset = PRESETS[quality]
     workdir = workdir.resolve()
     workdir.mkdir(parents=True, exist_ok=True)
@@ -415,12 +434,21 @@ def reconstruct(
         image_dir.mkdir()
         progress("Preparing photos", 0.0)
         staged, duplicates = _stage_photos(photos, image_dir)
-        if len(staged) < MIN_VIEWS:
+        if len(staged) < minimum_views:
+            if two_view:
+                raise RuntimeError(
+                    "These photos show the same view. Take two overlapping photos from different positions."
+                )
             raise RuntimeError(
                 "Multi-photo reconstruction requires at least three distinct views."
             )
         if duplicates:
             warnings.append(f"Skipped {len(duplicates)} duplicate input photo(s).")
+        if two_view:
+            warnings.append(
+                "Two-photo reconstruction covers a limited range of views and has no physical scale. "
+                "Add more overlapping photos from different positions for better coverage."
+            )
         progress("Preparing photos", 0.08)
 
         executable = Path(asset("brush.exe" if os.name == "nt" else "brush")).resolve()
@@ -461,17 +489,19 @@ def reconstruct(
             database,
             image_dir,
             sparse,
-            options=pycolmap.IncrementalPipelineOptions(
-                num_threads=threads, random_seed=42
-            ),
+            options=_mapping_options(threads, two_view),
         )
         if not models:
+            if two_view:
+                raise RuntimeError(NO_DEPTH_ERROR)
             raise RuntimeError(
                 "No coherent camera reconstruction was found. "
                 "Capture overlapping photos while moving the camera around the subject."
             )
 
-        model_id, model, supported_pairs, depth_ratio = _choose_component(models, pairs)
+        model_id, model, supported_pairs, depth_ratio = _choose_component(
+            models, pairs, minimum_views
+        )
         registered = [model.image(image_id) for image_id in model.reg_image_ids()]
         selected_names = {image.name for image in registered}
         missed = [

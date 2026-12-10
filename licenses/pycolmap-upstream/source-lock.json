@@ -1,0 +1,1328 @@
+{
+  "schema": 1,
+  "upstream_wheels": {
+    "macos-arm64": {
+      "filename": "pycolmap-4.2.1-cp313-cp313-macosx_14_0_arm64.whl",
+      "sha256": "a9bcc24a5980f34293f899d5bff2c0abfe4e33d9a73c54b7d2c748c224d20659",
+      "triplet": "arm64-osx-release"
+    },
+    "windows-x64": {
+      "filename": "pycolmap-4.2.1-cp313-cp313-win_amd64.whl",
+      "sha256": "2aa586acd21154ed92c1d674d5da9b1b05e1dd9e2156627caf0ae42278423f02",
+      "triplet": "x64-windows-release"
+    },
+    "linux-x64": {
+      "filename": "pycolmap-4.2.1-cp313-cp313-manylinux_2_28_x86_64.whl",
+      "sha256": "e5cc476b6cf787b49b644b802a1790db3cb074039e903eb91197740e60f296c9",
+      "triplet": "x64-linux-release"
+    }
+  },
+  "ci_run": "https://github.com/colmap/colmap/actions/runs/36578853312/attempts/1",
+  "colmap_commit": "bd1fcf654d2dd8fefa1466999c190a246f83f4b9",
+  "vcpkg_baseline": "127402f1c75bb3d5ff6bce04b285faa4930a5aca",
+  "vcpkg_tool_commit": "51bf87ca6e9bf3e622d84ff323bd202ab1ca0c0b",
+  "manylinux_base_image": "quay.io/pypa/manylinux_2_28_x86_64@sha256:407f771c51a2c3e83ebe5a7970b4289ead3a6db21d9b9c089168775cad11d328",
+  "sources": [
+    {
+      "name": "AcademySoftwareFoundation-Imath-v3.2.2.tar.gz",
+      "origin": "https://github.com/AcademySoftwareFoundation/Imath/archive/v3.2.2.tar.gz",
+      "sha256": "b4275d83fb95521510e389b8d13af10298ed5bed1c8e13efd961d91b1105e462",
+      "vcpkg_sha512": "492a624e4c0b59685d1ea58a3c2c63ddb4ba5ab9177c7d2a1b7e80be95d38ce02c74fafd2fe0982f7d21e5e75c938cc24a33a12d827dec32727cb8dcd5066450",
+      "matched_recipe": [
+        "ports/imath/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/AcademySoftwareFoundation/Imath/tar.gz/v3.2.2",
+      "bytes": 689217
+    },
+    {
+      "name": "AcademySoftwareFoundation-OpenColorIO-v2.5.2.tar.gz",
+      "origin": "https://github.com/AcademySoftwareFoundation/OpenColorIO/archive/v2.5.2.tar.gz",
+      "sha256": "722601e01b78b7a12da4829cb450674935f404b0e508f3f20046fa77570e3272",
+      "vcpkg_sha512": "99f222158a67ff8ba981f01a908915a9e08a76b1eb73c667ff38990b31dd9a4c1f5934e924daaff18eef2fc96dd10928b77be18c97489b1aff631409631122e3",
+      "matched_recipe": [
+        "ports/opencolorio/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/AcademySoftwareFoundation/OpenColorIO/tar.gz/v2.5.2",
+      "bytes": 14182890
+    },
+    {
+      "name": "AcademySoftwareFoundation-OpenImageIO-v3.1.14.0.tar.gz",
+      "origin": "https://github.com/AcademySoftwareFoundation/OpenImageIO/archive/v3.1.14.0.tar.gz",
+      "sha256": "e6140dc6ffca92becbb1cc0ade2addb34a4b66df78f71cb9bc93380c0120e7de",
+      "vcpkg_sha512": "dd5cb30edf8d6c2d61260cc2d91a7a29bbad11b18f83af93527f9308bff0e24b218584635fdad6a154a2c32f0c8c12a458a86261c76c36d9aa41106af8533a39",
+      "matched_recipe": [
+        "ports/openimageio/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/AcademySoftwareFoundation/OpenImageIO/tar.gz/v3.1.14.0",
+      "bytes": 55380851
+    },
+    {
+      "name": "AcademySoftwareFoundation-openexr-v3.4.14.tar.gz",
+      "origin": "https://github.com/AcademySoftwareFoundation/openexr/archive/v3.4.14.tar.gz",
+      "sha256": "13c3327100a7b92e4c6a048db03ef07ee2db8e79baa4c517c6fae71e5b80034b",
+      "vcpkg_sha512": "dd7919417713c5407d41740dd219d6ba49c5defe234d332f83a914ce507d72ff9a656885149d94ee8f76c8bbbd710c7232e3a402bd3c49fd8df9943ef941aed3",
+      "matched_recipe": [
+        "ports/openexr/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/AcademySoftwareFoundation/openexr/tar.gz/v3.4.14",
+      "bytes": 25836919
+    },
+    {
+      "name": "DrTimothyAldenDavis-SuiteSparse-v7.13.0.tar.gz",
+      "origin": "https://github.com/DrTimothyAldenDavis/SuiteSparse/archive/v7.13.0.tar.gz",
+      "sha256": "561c0e2559f9e11d889d9b5fa7340e62aa8a183703292a524d138c36b80d4b50",
+      "vcpkg_sha512": "62319607ddd06bdb160d1308233bccec2bafb8a4909d4f5123df1b1d1088d2df9290b21984f7963ec87c2502ee9c4d5e687b23bf9dcd13e2ff076a416b4e0eef",
+      "matched_recipe": [
+        "ports/suitesparse-amd/portfile.cmake",
+        "ports/suitesparse-btf/portfile.cmake",
+        "ports/suitesparse-camd/portfile.cmake",
+        "ports/suitesparse-ccolamd/portfile.cmake",
+        "ports/suitesparse-cholmod/portfile.cmake",
+        "ports/suitesparse-colamd/portfile.cmake",
+        "ports/suitesparse-config/portfile.cmake",
+        "ports/suitesparse-cxsparse/portfile.cmake",
+        "ports/suitesparse-klu/portfile.cmake",
+        "ports/suitesparse-lagraph/portfile.cmake",
+        "ports/suitesparse-ldl/portfile.cmake",
+        "ports/suitesparse-mongoose/portfile.cmake",
+        "ports/suitesparse-paru/portfile.cmake",
+        "ports/suitesparse-rbio/portfile.cmake",
+        "ports/suitesparse-spex/portfile.cmake",
+        "ports/suitesparse-spqr/portfile.cmake",
+        "ports/suitesparse-umfpack/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/DrTimothyAldenDavis/SuiteSparse/tar.gz/v7.13.0",
+      "bytes": 100306006
+    },
+    {
+      "name": "KarypisLab-GKlib-8bd6bad750b2b0d90800c632cf18e8ee93ad72d7.tar.gz",
+      "origin": "https://github.com/KarypisLab/GKlib/archive/8bd6bad750b2b0d90800c632cf18e8ee93ad72d7.tar.gz",
+      "sha256": "e1d59de12336731e6dde8465f05de7b907fae5d72c921cffcde217a89eaab654",
+      "vcpkg_sha512": "128cd9a48047b18b8013288162556f0b0f1d81845f5445f7cc62590ab28c06ee0a6c602cc999ce268ab27237eca3e8295df6432d377e45071946b98558872997",
+      "matched_recipe": [
+        "cmake/vcpkg/ports/gklib/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/KarypisLab/GKlib/tar.gz/8bd6bad750b2b0d90800c632cf18e8ee93ad72d7",
+      "bytes": 186266
+    },
+    {
+      "name": "KarypisLab-METIS-94c03a6e2d1860128c2d0675cbbb86ad4f261256.tar.gz",
+      "origin": "https://github.com/KarypisLab/METIS/archive/94c03a6e2d1860128c2d0675cbbb86ad4f261256.tar.gz",
+      "sha256": "382a9ce4c86b367301927e4f9f92db9553fcad6c5a9afd8bd633e1ae21552a28",
+      "vcpkg_sha512": "9f24329fa0f0856d0b5d10a489574d857bc4538d9639055fc895363cf70aa37342eaf7bc08819500ff6d5b98a4aa99f4241880622b540d4c484ca19e693d3480",
+      "matched_recipe": [
+        "cmake/vcpkg/ports/metis/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/KarypisLab/METIS/tar.gz/94c03a6e2d1860128c2d0675cbbb86ad4f261256",
+      "bytes": 4838933
+    },
+    {
+      "name": "OpenMathLib-OpenBLAS-v0.3.33.tar.gz",
+      "origin": "https://github.com/OpenMathLib/OpenBLAS/archive/v0.3.33.tar.gz",
+      "sha256": "6761af1d9f5d353ab4f0b7497be2643313b36c8f31caec0144bfef198e71e6ab",
+      "vcpkg_sha512": "68fa2b90a93a2dfd84dfa586af07d90952fd4f2ad8dfe26061be250e80fec8f1a76ad78977f217c7dbdd26291249f1ac38a07f08ef323eee7a248c4cb67cd670",
+      "matched_recipe": [
+        "ports/openblas/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/OpenMathLib/OpenBLAS/tar.gz/v0.3.33",
+      "bytes": 25256012
+    },
+    {
+      "name": "Reference-LAPACK-lapack-v3.12.1.tar.gz",
+      "origin": "https://github.com/Reference-LAPACK/lapack/archive/v3.12.1.tar.gz",
+      "sha256": "2ca6407a001a474d4d4d35f3a61550156050c48016d949f0da0529c0aa052422",
+      "vcpkg_sha512": "9749976d773830eb635498611c7f1247af8dece23fe8c08446243aa39bdcc20dd35fdc670345643cd1ec6828e379d5c2152009817e0b486c10fd89a06602e0fb",
+      "matched_recipe": [
+        "ports/lapack-reference/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/Reference-LAPACK/lapack/tar.gz/v3.12.1",
+      "bytes": 8067087
+    },
+    {
+      "name": "Tessil-robin-map-v1.4.1.tar.gz",
+      "origin": "https://github.com/Tessil/robin-map/archive/v1.4.1.tar.gz",
+      "sha256": "0e3f53a377fdcdc5f9fed7a4c0d4f99e82bbb64175233bd13427fef9a771f4a1",
+      "vcpkg_sha512": "c77dba232537e71f930a9a54f4e7575debcac10bbfa67f002a3b7262889871d146de583b774b5c8a0b5bf5a7471ee17c375bda6bb4f3f3cf52e1d33313231be2",
+      "matched_recipe": [
+        "ports/robin-map/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/Tessil/robin-map/tar.gz/v1.4.1",
+      "bytes": 70330
+    },
+    {
+      "name": "aous72-OpenJPH-0.31.0.tar.gz",
+      "origin": "https://github.com/aous72/OpenJPH/archive/0.31.0.tar.gz",
+      "sha256": "fe169dbbaae71a169a0a6a68dccb346616193252c1ca044217afa0d5d1dc436f",
+      "vcpkg_sha512": "2dfafe3db360ac177014c4b65ea0b62ea14ccf61714d80dbaa0c01ab2dbc2153f6d26df3d7af5e6b74e298eb72670a7670fca626a37d2fe7e4c224a3256af35a",
+      "matched_recipe": [
+        "ports/openjph/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/aous72/OpenJPH/tar.gz/0.31.0",
+      "bytes": 534814
+    },
+    {
+      "name": "boost-1.92.0-LICENSE_1_0.txt",
+      "origin": "https://raw.githubusercontent.com/boostorg/boost/refs/tags/boost-1.92.0/LICENSE_1_0.txt",
+      "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+      "vcpkg_sha512": "d6078467835dba8932314c1c1e945569a64b065474d7aced27c9a7acc391d52e9f234138ed9f1aa9cd576f25f12f557e0b733c14891d42c16ecdc4a7bd4d60b8",
+      "matched_recipe": [
+        "ports/bext-di/portfile.cmake",
+        "ports/boost-build/portfile.cmake",
+        "ports/boost-cmake/portfile.cmake",
+        "scripts/boost/post-source-stubs/build.cmake",
+        "scripts/boost/post-source-stubs/cmake.cmake"
+      ],
+      "url": "https://raw.githubusercontent.com/boostorg/boost/refs/tags/boost-1.92.0/LICENSE_1_0.txt",
+      "bytes": 1338
+    },
+    {
+      "name": "boostorg-algorithm-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/algorithm/archive/boost-1.92.0.tar.gz",
+      "sha256": "6a0d577a7ecc85874cb041eac816fd486f851f12971fa078d6b8446d1b14d5d9",
+      "vcpkg_sha512": "59bdbe34e88c35969c1885d7c8856dbbcc521e206c96ae5b505f73d8c2439894afc630db6a82f0fc601e6abcec1a4fb50b596b3c9037bc4aef660f34943a7027",
+      "matched_recipe": [
+        "ports/boost-algorithm/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/algorithm/tar.gz/boost-1.92.0",
+      "bytes": 1671227
+    },
+    {
+      "name": "boostorg-align-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/align/archive/boost-1.92.0.tar.gz",
+      "sha256": "e9d7a0012be7849d36e366e565e5d05028069a1be3ea67bf31ed129c8344864c",
+      "vcpkg_sha512": "c2b0d19de3750826c700db23cedbe3ab809beee66e5235bb83054fc000b3637a8191628c950f5833d2b156ea24df5ce731e47dd77e8c64a51234e146e176e9ed",
+      "matched_recipe": [
+        "ports/boost-align/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/align/tar.gz/boost-1.92.0",
+      "bytes": 21469
+    },
+    {
+      "name": "boostorg-any-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/any/archive/boost-1.92.0.tar.gz",
+      "sha256": "335090455387b06b356bbc317d4949f6e7455165942bd7f50dbfe9cab96d624a",
+      "vcpkg_sha512": "cdf32f195311d55afff03c8a67ec3a9482c4b59c536899d4c9a7e0da9faffbbfd77b40aa03138a751199e9373d5d798c0cc7eee1c8deed28c974340e039a49a7",
+      "matched_recipe": [
+        "ports/boost-any/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/any/tar.gz/boost-1.92.0",
+      "bytes": 26961
+    },
+    {
+      "name": "boostorg-array-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/array/archive/boost-1.92.0.tar.gz",
+      "sha256": "0e9d38d0b2ae167e2484a8f5211daa92cdf1c82c9992459d6dd5ab5dd6c14672",
+      "vcpkg_sha512": "10308251844e54bd2573c13706ff1167123ddeebdb57476ea4157dd10e9bbaf87fbe65e6db6f1dd1c318d957d7d187d7ae942c6b057dd3e291c445869b275a09",
+      "matched_recipe": [
+        "ports/boost-array/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/array/tar.gz/boost-1.92.0",
+      "bytes": 25029
+    },
+    {
+      "name": "boostorg-assert-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/assert/archive/boost-1.92.0.tar.gz",
+      "sha256": "8d49fc69df12e8fbc0e7fe3c4ede45044747199ccdeaf66c2aebb146becc54aa",
+      "vcpkg_sha512": "9814998329daddb87db3a7b59ec6d6c5c2a8b6bccfcf6626fb621b924c953990084be6fabea344a64f85af13a481546e2cef2270b7b5ff8c3437605d6654dfeb",
+      "matched_recipe": [
+        "ports/boost-assert/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/assert/tar.gz/boost-1.92.0",
+      "bytes": 21697
+    },
+    {
+      "name": "boostorg-atomic-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/atomic/archive/boost-1.92.0.tar.gz",
+      "sha256": "bbd9b7d8498407409da9c50f719399134c70ef0ac2a4c9acec31010faf55b026",
+      "vcpkg_sha512": "6fd6ab907f6e1195bae0343d73cf192d353be85e89137b98c6cee38e1f73db91453290fb05d63e3194440c5f4cf50b1f5c29e332edceda26e2689005b2a14296",
+      "matched_recipe": [
+        "ports/boost-atomic/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/atomic/tar.gz/boost-1.92.0",
+      "bytes": 212495
+    },
+    {
+      "name": "boostorg-bimap-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/bimap/archive/boost-1.92.0.tar.gz",
+      "sha256": "b7ef51a7d5d58317ffb9a96444b3f1ae30b4d22ee9b628bd7478bfaf828f45db",
+      "vcpkg_sha512": "ed50dc1b5394e9b23579d09b1734b10a9b837eab1d6550f40b2279712cd6118f2f1c767882bc61edbd38c85ccb0b91d76456448e2ff722a4aa69d5bf4748be8b",
+      "matched_recipe": [
+        "ports/boost-bimap/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/bimap/tar.gz/boost-1.92.0",
+      "bytes": 1129884
+    },
+    {
+      "name": "boostorg-bind-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/bind/archive/boost-1.92.0.tar.gz",
+      "sha256": "63b4d0f508cea880638f332f2f2c5f9581c8f3e751dd4a385635386ceb5bd72d",
+      "vcpkg_sha512": "4f45018ed44d6df23e8d1bad3dd4d43ca59ec1da1252743330be5a146f5b51ef77d30e811f130d2726f1881af357d9859b727a805e5db91b70f7a3440b87957a",
+      "matched_recipe": [
+        "ports/boost-bind/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/bind/tar.gz/boost-1.92.0",
+      "bytes": 85796
+    },
+    {
+      "name": "boostorg-chrono-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/chrono/archive/boost-1.92.0.tar.gz",
+      "sha256": "d0a77a26df5edb589bd77fee7296555c34206fb6a07497896d7590fdf850fd92",
+      "vcpkg_sha512": "2966b074aac73df086ab1f71a8fac83ba93b8929ddd4cb572664e14f63a9f762f5c47bb38849f0308332f59d72de206e1e29fa8642711ee552eb201709282f7f",
+      "matched_recipe": [
+        "ports/boost-chrono/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/chrono/tar.gz/boost-1.92.0",
+      "bytes": 205197
+    },
+    {
+      "name": "boostorg-cmake-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/cmake/archive/boost-1.92.0.tar.gz",
+      "sha256": "f1d03ead8cd09d47673b8940c5b90a212d48f369bf810c1f03bb988b5a0a85e2",
+      "vcpkg_sha512": "7b15f7f428666b60daccd37c860f139cf1bd3f9ad19dd391134127fa245daaac895248b3415067839f1f8ab029b39a9f8260d93497d9d943f281da15fa21c4e4",
+      "matched_recipe": [
+        "ports/boost-cmake/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/cmake/tar.gz/boost-1.92.0",
+      "bytes": 41139
+    },
+    {
+      "name": "boostorg-compat-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/compat/archive/boost-1.92.0.tar.gz",
+      "sha256": "5c75932af3b259abce882b203e6bd2ce5de7e7630e1fea24494fcb4e7da43c41",
+      "vcpkg_sha512": "5baa26d4119a9b00ef12f0ca1bf49300a4d7f37dc16d96f4c2b89d5f341425a08337ccebced59dbb7a2f0da63e0b295f9e0462836e1dd0a2a28f8b87e02472f5",
+      "matched_recipe": [
+        "ports/boost-compat/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/compat/tar.gz/boost-1.92.0",
+      "bytes": 49514
+    },
+    {
+      "name": "boostorg-concept_check-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/concept_check/archive/boost-1.92.0.tar.gz",
+      "sha256": "8dbd2385b0045eddb4c0f071f3c9740c1e61fa3c4cb50d29e139b4b05f55b7e8",
+      "vcpkg_sha512": "5db6791a932b7533ab11089c022bea54b29426d4d4d08f1e3f5ea2611a3603ecc1566e83c1ab17f15adf4526ac708cb46fa8e8cc04747245bca17ec7fdd6c1c5",
+      "matched_recipe": [
+        "ports/boost-concept-check/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/concept_check/tar.gz/boost-1.92.0",
+      "bytes": 53866
+    },
+    {
+      "name": "boostorg-config-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/config/archive/boost-1.92.0.tar.gz",
+      "sha256": "b4171037f13373203ba79cbc141d612982052283e696a315185ab5bea46102a0",
+      "vcpkg_sha512": "fe36403a2292dfb3496027101e6d101d6553bc31e59393a2339248130553ed10d9153ed37591c6f1601b55059a23dc4a52babf6744e718cb314986049c2fab7c",
+      "matched_recipe": [
+        "ports/boost-config/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/config/tar.gz/boost-1.92.0",
+      "bytes": 399029
+    },
+    {
+      "name": "boostorg-container-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/container/archive/boost-1.92.0.tar.gz",
+      "sha256": "aa5823d6b5eaac5a56af6b4ea90e9560f9659d3237e62db7e54f434a5611ae7f",
+      "vcpkg_sha512": "f28ed9808b0ff143b979704fb2e432b9e22e86ebc1ceb3f6e7f9ed6be0d686b77e664193ace6bdeaffd6dfa20187bf0a4ae15d6c246040c92732268c0adabe56",
+      "matched_recipe": [
+        "ports/boost-container/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/container/tar.gz/boost-1.92.0",
+      "bytes": 1679911
+    },
+    {
+      "name": "boostorg-container_hash-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/container_hash/archive/boost-1.92.0.tar.gz",
+      "sha256": "f88aabbbc2f163db5eea65662b26e5af2bde0a0bff065c645b7347ed6a71a566",
+      "vcpkg_sha512": "1616cb831e621a344b61dd78af9e894c1fe942da943936676ed1425ba0337a2842f2c57dfcf26de7dad4b77c5434585b1868b415ae157ddc4404288d19e95de5",
+      "matched_recipe": [
+        "ports/boost-container-hash/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/container_hash/tar.gz/boost-1.92.0",
+      "bytes": 67465
+    },
+    {
+      "name": "boostorg-conversion-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/conversion/archive/boost-1.92.0.tar.gz",
+      "sha256": "73b84054f89acd439739e403b8a8acac409805e7889d7f3b127f65b08e4ff68e",
+      "vcpkg_sha512": "18dcb7f2b677ff84709ee034ad047fda15073d8c159e165888908866c9a2d04d973a52c66673babbfc395256d83abef9c8e2bee8f2c6929db204402247c616e7",
+      "matched_recipe": [
+        "ports/boost-conversion/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/conversion/tar.gz/boost-1.92.0",
+      "bytes": 16391
+    },
+    {
+      "name": "boostorg-core-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/core/archive/boost-1.92.0.tar.gz",
+      "sha256": "aa4eb2ccbe5577ded70f25b8f0d852a5246591f90cc34916160739e3d0dbfea6",
+      "vcpkg_sha512": "b57c6559d374f6f2d26800a274bac61a7d7d4aa8f04c0a563c678d10130e2507f789ba6ebccf3f29311e66057dd1b1bf2d1e73dbf6d0b6cc2997fcc4f1d6f217",
+      "matched_recipe": [
+        "ports/boost-core/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/core/tar.gz/boost-1.92.0",
+      "bytes": 177219
+    },
+    {
+      "name": "boostorg-date_time-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/date_time/archive/boost-1.92.0.tar.gz",
+      "sha256": "15be4f5bc8e0c7d601214168d03fc865a843ef624bf33bdc49802cd5679c6e04",
+      "vcpkg_sha512": "d3572e9a7ea27e0e21bddea4ab517ba9ff2f3dd2214a51950e3f0d6e1c6a777c7a783c66b6ccac2f9041413ff72f6407ed8d16332d454bfbe7bb6d164b3f6660",
+      "matched_recipe": [
+        "ports/boost-date-time/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/date_time/tar.gz/boost-1.92.0",
+      "bytes": 341798
+    },
+    {
+      "name": "boostorg-describe-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/describe/archive/boost-1.92.0.tar.gz",
+      "sha256": "4ef61ea2ca967b803e171f4756e03e201680d5dd19d014324f9a848e0d06863b",
+      "vcpkg_sha512": "a8a93b488a119561be38594afb6de9c804164efcec3c35300d96cc699369dfc21c69b9533ec51a26a4335e7924fd52524e12beb49ad7a44eca9dc835e3378d2d",
+      "matched_recipe": [
+        "ports/boost-describe/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/describe/tar.gz/boost-1.92.0",
+      "bytes": 43905
+    },
+    {
+      "name": "boostorg-detail-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/detail/archive/boost-1.92.0.tar.gz",
+      "sha256": "ef9f6184eaad274c1f7e616c3e2b7d9e9b4c12c4b10b67d6d4434fd431c994bc",
+      "vcpkg_sha512": "f924b3394ffc5542113286fa2dbda350864dff483db62d0639693cae83f2d55fb74d032f57092db23a7815cbce03107b26cb497a20a3464d6bfe51b119a77fe4",
+      "matched_recipe": [
+        "ports/boost-detail/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/detail/tar.gz/boost-1.92.0",
+      "bytes": 75973
+    },
+    {
+      "name": "boostorg-dynamic_bitset-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/dynamic_bitset/archive/boost-1.92.0.tar.gz",
+      "sha256": "33565219647035b9e58d76662f0b8919e0eedb8dad5e180d4f35f2244fd4d104",
+      "vcpkg_sha512": "dbaa6b88ebef8406addca2200c6b30aa543f7a9a14952922dcc12b1131f0da610fb43739076274e10feeb5eda0ec89f050f1125ba39cb0ea5360aa574f4cca41",
+      "matched_recipe": [
+        "ports/boost-dynamic-bitset/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/dynamic_bitset/tar.gz/boost-1.92.0",
+      "bytes": 83234
+    },
+    {
+      "name": "boostorg-endian-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/endian/archive/boost-1.92.0.tar.gz",
+      "sha256": "5acc3f986b997db9927039e5a034ede1e923dc3576037e2c24b7363961931c03",
+      "vcpkg_sha512": "1a451b9e918af3b29f30079a518b5ab3f82e8a2b1c1ec6a5874e9d22fe625e48c7cc4b5af87cceaa3a8416edec93aa38d96849041c293213a0e9deea4f4731ca",
+      "matched_recipe": [
+        "ports/boost-endian/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/endian/tar.gz/boost-1.92.0",
+      "bytes": 81925
+    },
+    {
+      "name": "boostorg-exception-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/exception/archive/boost-1.92.0.tar.gz",
+      "sha256": "de05c78a802510faa1ce54c47a3421d6350cb88d2d09686e6c05bbc7db3c861d",
+      "vcpkg_sha512": "088e0f8d12c1399d450e02c76cded6903fef9b78833321f80a9593f3bf859d4f8126255eb566e64a5bf5b594dffd3d3b408f08af518dccae21c587bd6e35fc3f",
+      "matched_recipe": [
+        "ports/boost-exception/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/exception/tar.gz/boost-1.92.0",
+      "bytes": 124277
+    },
+    {
+      "name": "boostorg-foreach-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/foreach/archive/boost-1.92.0.tar.gz",
+      "sha256": "18ce251ecd5832aeb4223b28a0ec55a7cf4b072b943b07673bcf4f50a54100de",
+      "vcpkg_sha512": "147ae88b31637498dc46ef8359994dac15a8f112c2d94415ddc3f058c9cff62f25f1bae405d1a747131c27b142783ddc315cca619478f0db15a3f0b2194e97dc",
+      "matched_recipe": [
+        "ports/boost-foreach/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/foreach/tar.gz/boost-1.92.0",
+      "bytes": 21007
+    },
+    {
+      "name": "boostorg-function-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/function/archive/boost-1.92.0.tar.gz",
+      "sha256": "e2e6e1f8ce96440e80ac089f527eaf23752483e825d58278aadabb39dfff9326",
+      "vcpkg_sha512": "0ed3264a6d689025ef93f38f9ba32ceb83e8fbb7cb17c1fc86e5de0140212beff64e89430b1ba8813d467b1c8474a989ad6a89a85d7238160bd2aa0b7f43b9da",
+      "matched_recipe": [
+        "ports/boost-function/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/function/tar.gz/boost-1.92.0",
+      "bytes": 46642
+    },
+    {
+      "name": "boostorg-function_types-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/function_types/archive/boost-1.92.0.tar.gz",
+      "sha256": "d22c02921bd7308ccb7ed1a970a11cca5c04283503e4a64b9c46f86e4aea303b",
+      "vcpkg_sha512": "ad16bb74c44c2a3104f5513e6a989073d5fe43b649fcfcfd82da6beaf760fe49a3b9d666106ad12a631048cf1081f31aa82dd2c48ff314043d0933b4500fa104",
+      "matched_recipe": [
+        "ports/boost-function-types/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/function_types/tar.gz/boost-1.92.0",
+      "bytes": 79095
+    },
+    {
+      "name": "boostorg-fusion-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/fusion/archive/boost-1.92.0.tar.gz",
+      "sha256": "0cb6e5650af91a5193a535b3b5be698430a57afa1ed7f39ab913253988dd6600",
+      "vcpkg_sha512": "05c9c3461a4ffdb37373a7bc542c9cf0433e5cba3870ab36a53fbea65d85488a20a6a55ba1a91a0c96dddb010614aed82593e692867734e2412e5e353ae0f9de",
+      "matched_recipe": [
+        "ports/boost-fusion/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/fusion/tar.gz/boost-1.92.0",
+      "bytes": 718784
+    },
+    {
+      "name": "boostorg-graph-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/graph/archive/boost-1.92.0.tar.gz",
+      "sha256": "60372a4eb59dba735bf008d949443dc245b647b4335c6db9586523755c9b4e03",
+      "vcpkg_sha512": "8516a5e33a7c2017c4a2e71e6d54cfb74a69090de826bdd9db2348adb39a00ecd5d936d05abdd6bbb6db72aaf1b5cc68a831891017dd9edb7ab32ac96293950a",
+      "matched_recipe": [
+        "ports/boost-graph/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/graph/tar.gz/boost-1.92.0",
+      "bytes": 11281945
+    },
+    {
+      "name": "boostorg-headers-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/headers/archive/boost-1.92.0.tar.gz",
+      "sha256": "ac4c6e16def8dc167fba6e9ac83a9c79b068a42e21382feec9c502122ed1b74a",
+      "vcpkg_sha512": "13ca5b7a6fa51da40859635a316763b6efaa3097898b5122c2e8280648753768cb91b8a7a4a83e4aed7f2f06420ad6e1711779b3e96a77a2326ba5e04a4b5f87",
+      "matched_recipe": [
+        "ports/boost-headers/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/headers/tar.gz/boost-1.92.0",
+      "bytes": 2023
+    },
+    {
+      "name": "boostorg-heap-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/heap/archive/boost-1.92.0.tar.gz",
+      "sha256": "9c4f96be43d8723ae12abb73a22e951026a283b82b363f94f784d04ee92173bf",
+      "vcpkg_sha512": "4d4287b02fab180fccff74b4d00a91f3849781913f4428236de8a4194db2c128f9403d8444efbfeddf0de90bc4318661d81ca11737f9d808dd1e35fd2967b7e5",
+      "matched_recipe": [
+        "ports/boost-heap/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/heap/tar.gz/boost-1.92.0",
+      "bytes": 61345
+    },
+    {
+      "name": "boostorg-integer-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/integer/archive/boost-1.92.0.tar.gz",
+      "sha256": "7fe0276ba5177ed64b323aca453df42e9576a673c661a4fe27e3c3b821f9b8b7",
+      "vcpkg_sha512": "8647bc08d172e193777a4c512c061f7358b884a58e70f7cbe88970d6329c4a762eb6de33ffef4345a8705f931c6bbe49da30f2ead2c1f313861ba0cb56b4943c",
+      "matched_recipe": [
+        "ports/boost-integer/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/integer/tar.gz/boost-1.92.0",
+      "bytes": 47940
+    },
+    {
+      "name": "boostorg-intrusive-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/intrusive/archive/boost-1.92.0.tar.gz",
+      "sha256": "1df09194b4e223cbc86616d6747f6df35d3bb2b24456a58e4fb5b8483ca37f26",
+      "vcpkg_sha512": "0354336128e7547e8bec8d1ec9f91e03bd36531af416e58cbea8778d363eebf4040a8a78d46166676fd40637818b517758fba436847a0a4655a7a2e0d4204203",
+      "matched_recipe": [
+        "ports/boost-intrusive/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/intrusive/tar.gz/boost-1.92.0",
+      "bytes": 346634
+    },
+    {
+      "name": "boostorg-io-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/io/archive/boost-1.92.0.tar.gz",
+      "sha256": "a42279650f8a79f93a24fbda0b968e519224efdff91e4177407a4ee8b9d9ee57",
+      "vcpkg_sha512": "fd5fc5ba728f0b2c68d865e738ebaf1c2298b04279d06689d49567706ed44d1bb3abfa2d753a5dae4a38faf4cb236953d98fb1c31feaaeadd0c780de9fa625bb",
+      "matched_recipe": [
+        "ports/boost-io/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/io/tar.gz/boost-1.92.0",
+      "bytes": 17483
+    },
+    {
+      "name": "boostorg-iterator-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/iterator/archive/boost-1.92.0.tar.gz",
+      "sha256": "5f07301876b74af4387b4e7d8f3d01172978c9c321ca403791307de24a5b775d",
+      "vcpkg_sha512": "ed5b074e5623ec20aea2bf5e4169564cc53c813a7e6379f774d21315853cb0b6e3105826c31acb388b0c354d4580b1a35c1b1f3cb743d6fbfcdd572c69d31ade",
+      "matched_recipe": [
+        "ports/boost-iterator/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/iterator/tar.gz/boost-1.92.0",
+      "bytes": 1522363
+    },
+    {
+      "name": "boostorg-lambda-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/lambda/archive/boost-1.92.0.tar.gz",
+      "sha256": "6d07bc0b427947d1ba37011eb31aa1e78be808945e3dd6329700b48fad822503",
+      "vcpkg_sha512": "be67f4db96707c984a64ed155be75b1472b9daa36ba3a84dd8c813f3cd2712c94b8e9ae0251c2a1c610f534145f239044fa3a680af487663ffb217bff20322d5",
+      "matched_recipe": [
+        "ports/boost-lambda/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/lambda/tar.gz/boost-1.92.0",
+      "bytes": 138858
+    },
+    {
+      "name": "boostorg-lexical_cast-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/lexical_cast/archive/boost-1.92.0.tar.gz",
+      "sha256": "c5c2a1b5641a41b48d3896528984b0cb33a8b1b4643feab39d983ab2b23f142b",
+      "vcpkg_sha512": "0fe59bb233158219920c19aa1d4321ff69a5bfcd9ca6d491531e099d65106c5b135b1c81d0ebf38cf64959009f3c62c9197cc3af52330f154bd89fbe3af4418b",
+      "matched_recipe": [
+        "ports/boost-lexical-cast/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/lexical_cast/tar.gz/boost-1.92.0",
+      "bytes": 67421
+    },
+    {
+      "name": "boostorg-math-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/math/archive/boost-1.92.0.tar.gz",
+      "sha256": "aa84eec67402a51cb98172ece53b82f0500e95a80656de109074a71920cd2c48",
+      "vcpkg_sha512": "4cf430682081fd978a630d5140bebeb1d7a2c01285bb88df030022cc5abe60cca6e0b9c6b633d6c3d4b109a511815897e370fec4362f30111e9c6d5529e34068",
+      "matched_recipe": [
+        "ports/boost-math/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/math/tar.gz/boost-1.92.0",
+      "bytes": 30648706
+    },
+    {
+      "name": "boostorg-move-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/move/archive/boost-1.92.0.tar.gz",
+      "sha256": "7e50df59f1e5ba7614a762255a58142a7c2eccb8fa23c59a8a27789f25cad762",
+      "vcpkg_sha512": "0b84b7b583ac7dc89aa8340003351c613610b271e88d33ab2ce097274e349dcd54437c323622592d75944169fd6463ca930a04c52c81dd0807ffa6fc99313e45",
+      "matched_recipe": [
+        "ports/boost-move/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/move/tar.gz/boost-1.92.0",
+      "bytes": 135992
+    },
+    {
+      "name": "boostorg-mp11-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/mp11/archive/boost-1.92.0.tar.gz",
+      "sha256": "a5754dc5ff9e7ff34119983889530e3ab8d8fb43ce2b4fea9c18673044df45d9",
+      "vcpkg_sha512": "dc5a89370e2807534de85938c426252b9eeaa3c7f739871e4e57e3acb7e6507090036c96bc8d77f3ab698e1071f3e17935de36707463702fefe853a59378ff2b",
+      "matched_recipe": [
+        "ports/boost-mp11/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/mp11/tar.gz/boost-1.92.0",
+      "bytes": 132804
+    },
+    {
+      "name": "boostorg-mpl-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/mpl/archive/boost-1.92.0.tar.gz",
+      "sha256": "4b59f9b860064c74431dcdb7c64b3425f570dea65ea9742a2c1ec1ebbe9fb1fd",
+      "vcpkg_sha512": "872ad59455044c96f86b35b23b2f496705ddf0421bc76cbf9025f55dc02bab510d9ead2e2b8726d5cebaa9d75aedc178512768fea827f828bbb7f5e0573693ed",
+      "matched_recipe": [
+        "ports/boost-mpl/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/mpl/tar.gz/boost-1.92.0",
+      "bytes": 1511126
+    },
+    {
+      "name": "boostorg-multi_index-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/multi_index/archive/boost-1.92.0.tar.gz",
+      "sha256": "a27909a28d2ef1b2f2bbefabdd58eaa555065d3ef1fc9cfc1634226b5af2f0aa",
+      "vcpkg_sha512": "eaeef6c35f07cb07a1e1db8805f5df8456c9faf45bafbf2bde177a0b8f9452c94f6d29900848e437e3a64a69844998f7b50468285e5b12e3da7e3965f0bc3de0",
+      "matched_recipe": [
+        "ports/boost-multi-index/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/multi_index/tar.gz/boost-1.92.0",
+      "bytes": 445686
+    },
+    {
+      "name": "boostorg-multiprecision-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/multiprecision/archive/boost-1.92.0.tar.gz",
+      "sha256": "9da997843edd802f9d5e25d53872a7676330f31a52a5e47a418d1c94ba3b01d0",
+      "vcpkg_sha512": "f4358086999fb80e77196c85108f2f5948800bbbf2bdde1329ddc5237bb498eabf996e6be735b9e59335379236b6e7e71e9ee213f31dcb1117277e22f8fa5749",
+      "matched_recipe": [
+        "ports/boost-multiprecision/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/multiprecision/tar.gz/boost-1.92.0",
+      "bytes": 4270951
+    },
+    {
+      "name": "boostorg-numeric_conversion-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/numeric_conversion/archive/boost-1.92.0.tar.gz",
+      "sha256": "f46c2d4f300c32382233f65008335bd9cfef51b49d537a696ba0e1b69a747a1b",
+      "vcpkg_sha512": "2bcc9c6b34b7e3ca47cb27ab859ab76e55be7226dc6cd46a4489fd64790578699fb81d0f7c33cca82274babb62acc88251966d9e3045976e9e1543be3e25191a",
+      "matched_recipe": [
+        "ports/boost-numeric-conversion/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/numeric_conversion/tar.gz/boost-1.92.0",
+      "bytes": 95321
+    },
+    {
+      "name": "boostorg-optional-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/optional/archive/boost-1.92.0.tar.gz",
+      "sha256": "6d914b02c45cea2294768c151589f5855e33d11d3491c613cee3382e27963a96",
+      "vcpkg_sha512": "94ff913504297e534e16dd20ed7608378e008646a729f9773b10c7b63890ea48d314a93c88c57da12bc34ba08cee508007327c06a49a7cd2f07ac78c61de6120",
+      "matched_recipe": [
+        "ports/boost-optional/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/optional/tar.gz/boost-1.92.0",
+      "bytes": 98434
+    },
+    {
+      "name": "boostorg-parameter-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/parameter/archive/boost-1.92.0.tar.gz",
+      "sha256": "b7ac7619abbf0a5f2e531c317e694248196b5062f4cd4c52634d4a781374f1a6",
+      "vcpkg_sha512": "1f89793c3af09a059bbcaad9773f10a576e7db04fd4205be5fadc985b4c901d4679f78f5cb3a0c810d347766f3749bcf048e805ae4631090999cd7d442ab63e6",
+      "matched_recipe": [
+        "ports/boost-parameter/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/parameter/tar.gz/boost-1.92.0",
+      "bytes": 216605
+    },
+    {
+      "name": "boostorg-phoenix-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/phoenix/archive/boost-1.92.0.tar.gz",
+      "sha256": "044539f1427414139ea8949976d4e45f6c339e3a4c2a8e5c92489bb811644156",
+      "vcpkg_sha512": "96b0c077836a4d2e8394799f5bfbb208d68bc811e994ffcc2d2c202f21ba50ad7fb78bfe12359d36e02834563af2403e23ba039864121f5036fb63a66c9640a7",
+      "matched_recipe": [
+        "ports/boost-phoenix/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/phoenix/tar.gz/boost-1.92.0",
+      "bytes": 731010
+    },
+    {
+      "name": "boostorg-pool-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/pool/archive/boost-1.92.0.tar.gz",
+      "sha256": "b82782bbb6a1936fda1706126b1a7d05a80fb0b6497b2502db6c75e008541f93",
+      "vcpkg_sha512": "93dddbf90bc86b4ba9fd9aec318eb472b4f3c7e7421c8132bc7e523ebfd023abed0cf55ab33c80875016223a254431a9dda2359deb9653f3e565c46c1a051c1a",
+      "matched_recipe": [
+        "ports/boost-pool/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/pool/tar.gz/boost-1.92.0",
+      "bytes": 996249
+    },
+    {
+      "name": "boostorg-predef-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/predef/archive/boost-1.92.0.tar.gz",
+      "sha256": "4c870bcf7f547f3e3d1db26700b078a33f87c4c8232cd1c8d89ec82be6b54130",
+      "vcpkg_sha512": "e64a7e6608e8c73e1ee4d73a54cbee178e90cba94fe88682badfea810dbbc4de5c312d6566e99dd3ec7e5c311c38a1abf945090c7acffd2f6518269f8ebc2709",
+      "matched_recipe": [
+        "ports/boost-predef/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/predef/tar.gz/boost-1.92.0",
+      "bytes": 109557
+    },
+    {
+      "name": "boostorg-preprocessor-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/preprocessor/archive/boost-1.92.0.tar.gz",
+      "sha256": "7c8f444bb5cf5f37d594ca421938ef0271f7d9866275347f25ceabffb931de7d",
+      "vcpkg_sha512": "c153ada75f4b2fe43d001e5a1e44dec082b51dde94c6ee02c998a30622fc40b691e0f71f9502df900de92fc9eec30640a12b28438c03710a6e17df996b047ed0",
+      "matched_recipe": [
+        "ports/boost-preprocessor/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/preprocessor/tar.gz/boost-1.92.0",
+      "bytes": 866460
+    },
+    {
+      "name": "boostorg-program_options-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/program_options/archive/boost-1.92.0.tar.gz",
+      "sha256": "dd07c28e75ceec90a514494a5318c9d6c84308d036b6e24a91503fa344a57cd4",
+      "vcpkg_sha512": "82a860f2ea597c3a4914666f608514e4de00bea1b6a8b1ac9b19284b6e317b1912a4266e051f3dddce5395b48907597b1001bedc8087f3fb1eeb31d0c365059c",
+      "matched_recipe": [
+        "ports/boost-program-options/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/program_options/tar.gz/boost-1.92.0",
+      "bytes": 135243
+    },
+    {
+      "name": "boostorg-property_map-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/property_map/archive/boost-1.92.0.tar.gz",
+      "sha256": "d70ae1e8d2cd1e10e76a056f2b9cfcd27d6634fe5dcf6032fc4cd267e2b856ab",
+      "vcpkg_sha512": "c44cd8403c1c0b5f81b49c685a8e37ac1d8dccd5e7f207d642c339dc56cfdbb9946f455e2a6683598b0aaf03ca4d821896af891813f6278df44c8057807afe8e",
+      "matched_recipe": [
+        "ports/boost-property-map/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/property_map/tar.gz/boost-1.92.0",
+      "bytes": 40524
+    },
+    {
+      "name": "boostorg-property_tree-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/property_tree/archive/boost-1.92.0.tar.gz",
+      "sha256": "54b52227bc6e18be982bb997de6732d85ebe3c9ceb7017fdc443c907abcadd17",
+      "vcpkg_sha512": "494bff050a1fea18f43d6db260b47fd4419cd61ec7a9c7275ca1517a20be096cb648f463a9bc3cbeb5d7af1753f125b2ea2b2ac37617931d99b27e2f87ab076f",
+      "matched_recipe": [
+        "ports/boost-property-tree/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/property_tree/tar.gz/boost-1.92.0",
+      "bytes": 161270
+    },
+    {
+      "name": "boostorg-proto-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/proto/archive/boost-1.92.0.tar.gz",
+      "sha256": "1a39fc4d5f03e67d4b3b6b82cd4dbd062cfb42b2bc693b9ce7a0442ced3613d4",
+      "vcpkg_sha512": "e50abc145858793dd9b23381b1c9e8c79763eae6d45a70f166b1c29f008a114911861f12ec3101da0e77f714e8805ec3ef97184c166a9e547e9eb3332e1c7296",
+      "matched_recipe": [
+        "ports/boost-proto/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/proto/tar.gz/boost-1.92.0",
+      "bytes": 326696
+    },
+    {
+      "name": "boostorg-random-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/random/archive/boost-1.92.0.tar.gz",
+      "sha256": "ab23a7f7088d68622d143c4aed5cc5ce76744f83fdba4a85db7caded084bd0ff",
+      "vcpkg_sha512": "1e30136fe0e2ff3350732b5e8a2626722d48c556af2da316395b0a23cfe84e03353cfdb5c8d5138f68934f9c874d0c5975160d2894286933fe1679dc708d0365",
+      "matched_recipe": [
+        "ports/boost-random/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/random/tar.gz/boost-1.92.0",
+      "bytes": 381836
+    },
+    {
+      "name": "boostorg-range-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/range/archive/boost-1.92.0.tar.gz",
+      "sha256": "b8f11b8d35a18c5ea0d822102e5ae977d1a84e3842a8fe11c397425488415ec2",
+      "vcpkg_sha512": "9915698008d40a1e007158953beca9e25fdb041e722676a8a04aa533e6f1bb88fe95f43e37fac4372ac56d22fe24325486ef9a207ea29b3c1c8d63bf80ce5c7a",
+      "matched_recipe": [
+        "ports/boost-range/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/range/tar.gz/boost-1.92.0",
+      "bytes": 211018
+    },
+    {
+      "name": "boostorg-ratio-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/ratio/archive/boost-1.92.0.tar.gz",
+      "sha256": "648454873dc5230c469324d5bb5f8b0b082ed96eb2fd2bba95dfc06ef89fbbea",
+      "vcpkg_sha512": "f4968f0b4b414f18845ca0954180a78625508e480abfd5513c0098274a17d94c6e941b22c07b596192f9e2ff26addc441c9aa6b435792b5e909fe7a9605482f4",
+      "matched_recipe": [
+        "ports/boost-ratio/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/ratio/tar.gz/boost-1.92.0",
+      "bytes": 35900
+    },
+    {
+      "name": "boostorg-regex-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/regex/archive/boost-1.92.0.tar.gz",
+      "sha256": "dbf86a09bc840aea69333f6b1f0bef870de6ac7b78a5e3a4c8eb4dbc6310bbae",
+      "vcpkg_sha512": "acbf193d462a12cd079e47d9876ec07774c6673d1886908868584c31f6011f7000b5012aed88778df42d60fb930b45135cc5b6e65f89a8a77f5eb53b7cb9da94",
+      "matched_recipe": [
+        "ports/boost-regex/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/regex/tar.gz/boost-1.92.0",
+      "bytes": 513831
+    },
+    {
+      "name": "boostorg-serialization-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/serialization/archive/boost-1.92.0.tar.gz",
+      "sha256": "23c0696f9081dc54a888843dc9cda96b851dff532ec9d5a510595da65afa0fbc",
+      "vcpkg_sha512": "cfb22cff0e17b64d9e8f7f1c7ca904c8b523783a236a8304b5580dcb898a37d4c73d2a930c49aedd2195356110214d62dc806852b1bbed0c385e67ad744000ba",
+      "matched_recipe": [
+        "ports/boost-serialization/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/serialization/tar.gz/boost-1.92.0",
+      "bytes": 381464
+    },
+    {
+      "name": "boostorg-smart_ptr-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/smart_ptr/archive/boost-1.92.0.tar.gz",
+      "sha256": "49994bb3d97b81fc877df3ae04595d922857939f65fd568019e7a2053dee648f",
+      "vcpkg_sha512": "e72b5001bdfb1ec49c468094e89e122f19d53b4df389577905db9e4be7f7f8314ed3cc544acc187ebfcaccd2d713a5942fb70020dff59b3f21ab69b855684451",
+      "matched_recipe": [
+        "ports/boost-smart-ptr/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/smart_ptr/tar.gz/boost-1.92.0",
+      "bytes": 159930
+    },
+    {
+      "name": "boostorg-spirit-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/spirit/archive/boost-1.92.0.tar.gz",
+      "sha256": "b1d6d4f779d8f8dd65801d630ef58e6bbfbe5aed50ccce1f090d1f6c3550aa86",
+      "vcpkg_sha512": "dec37fd022f83dd8011638410134f9a9478828d9dc45c751048d058d900860c5903b083e45adf2fe4c2105d13b0aa38bc7d34bc628847fce52b73cf2ea314335",
+      "matched_recipe": [
+        "ports/boost-spirit/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/spirit/tar.gz/boost-1.92.0",
+      "bytes": 3399704
+    },
+    {
+      "name": "boostorg-static_assert-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/static_assert/archive/boost-1.92.0.tar.gz",
+      "sha256": "c528438060c45a4b17ca84ebdce0f3cbcc1cd275f3ad2752b1b0d0ff0b220805",
+      "vcpkg_sha512": "6953ca096e06d23c15b600f30d9e0efb2e402194a0e3dcb7824e58df0f2cb8e7eee90bddfaf4174e641cabb1cfae78cfe10411f43fd7341f27429a89363fc3d7",
+      "matched_recipe": [
+        "ports/boost-static-assert/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/static_assert/tar.gz/boost-1.92.0",
+      "bytes": 9466
+    },
+    {
+      "name": "boostorg-system-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/system/archive/boost-1.92.0.tar.gz",
+      "sha256": "7eead7ca317453ae546fb6444212c0429e909f102654b69847f8d8904d18735a",
+      "vcpkg_sha512": "006359738833fdbca19a51c038e5d909527dea8c3262b40ec90841b0fc6117c615ebb351247203329f1580830bf6940c0bf89c640bffbfbc727773fd52089d7a",
+      "matched_recipe": [
+        "ports/boost-system/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/system/tar.gz/boost-1.92.0",
+      "bytes": 104959
+    },
+    {
+      "name": "boostorg-thread-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/thread/archive/boost-1.92.0.tar.gz",
+      "sha256": "b7c6aa98627af2e0e1e5dde53f2e028c91dce802349222756c0f63b5d1684e73",
+      "vcpkg_sha512": "a96501a02869b41c6aaa9e79a960990094e8a4b226e11b824a47de5a25a1cab23da772ad18f72e9afef06a5efaca972034cf809429da00c5347f09d0f4ad19df",
+      "matched_recipe": [
+        "ports/boost-thread/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/thread/tar.gz/boost-1.92.0",
+      "bytes": 455653
+    },
+    {
+      "name": "boostorg-throw_exception-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/throw_exception/archive/boost-1.92.0.tar.gz",
+      "sha256": "1ddbb967a43504e28bbe2a35a010df9f7ff5d1a49d3678c9fdfc035fd32ce005",
+      "vcpkg_sha512": "db8b60a1ed193056db2397eea2201784116c90023f7a7ba7a0e0a2968df38b247809f3f174c09969f8f891654e8ce1b2e125c21a4aba2e009a7dbcca65e65da5",
+      "matched_recipe": [
+        "ports/boost-throw-exception/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/throw_exception/tar.gz/boost-1.92.0",
+      "bytes": 20273
+    },
+    {
+      "name": "boostorg-tokenizer-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/tokenizer/archive/boost-1.92.0.tar.gz",
+      "sha256": "8af32d9ded353a1354aede74308b5e4842ef734b07aa86b103d027306ed7590d",
+      "vcpkg_sha512": "0af3c38bf9c72a7c624d37fbb32ea0b081f2d5cff55ee595803d0515a6a6564ce8e42bb83fccbc59a7e755ba60fe1f01b573c71bd09e8ec11a1d930fb2812687",
+      "matched_recipe": [
+        "ports/boost-tokenizer/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/tokenizer/tar.gz/boost-1.92.0",
+      "bytes": 23922
+    },
+    {
+      "name": "boostorg-tti-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/tti/archive/boost-1.92.0.tar.gz",
+      "sha256": "95284873b0f4931d3924207fa34f24faed1b76fc8af5a74b4d82ba76241012c4",
+      "vcpkg_sha512": "4c8d3fb4118873dd1b3b5edfad399c8196b979dbea28bc46af6907377a70c381b40eec5b176f79a752936c72675f46ef0175bd01bc0562c59ee79678f9cb4e85",
+      "matched_recipe": [
+        "ports/boost-tti/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/tti/tar.gz/boost-1.92.0",
+      "bytes": 70860
+    },
+    {
+      "name": "boostorg-tuple-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/tuple/archive/boost-1.92.0.tar.gz",
+      "sha256": "65e12b544e09142407ee1653d49643951a40895a3c07c93cd6d907599623fcd4",
+      "vcpkg_sha512": "043ca23c43021056997f955c8b1d34adbf5c73851d54bc6dd77e57498311d0efc99f6de981ea6546f91b3d8237a8717693e115197fd21686f76eeeffee4d73a7",
+      "matched_recipe": [
+        "ports/boost-tuple/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/tuple/tar.gz/boost-1.92.0",
+      "bytes": 31490
+    },
+    {
+      "name": "boostorg-type_index-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/type_index/archive/boost-1.92.0.tar.gz",
+      "sha256": "5012b75aace9288c9c9d0d58e830fbbaac0331ac64638edced1f8c673e87f256",
+      "vcpkg_sha512": "d169c542bb1d3d2a126015a429b219af9d8cecc77aaa48973191dd43e6fe46abf705c376538505cd0508d74702e0d85cbd8d8a0c8aff91ccb8810b75ed03d174",
+      "matched_recipe": [
+        "ports/boost-type-index/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/type_index/tar.gz/boost-1.92.0",
+      "bytes": 46693
+    },
+    {
+      "name": "boostorg-type_traits-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/type_traits/archive/boost-1.92.0.tar.gz",
+      "sha256": "ee6c4d3d993f9138d9a77c57c3d91111aafed79add4f09f4e0a7effcfcdc0cae",
+      "vcpkg_sha512": "3d0163fc99691e181c97f830a96b28e03e89209120bbba818795c18bc426cf90e91994925df15bcf48e75c26c253973a49af299f028a4ee71b824fcb212edc31",
+      "matched_recipe": [
+        "ports/boost-type-traits/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/type_traits/tar.gz/boost-1.92.0",
+      "bytes": 399895
+    },
+    {
+      "name": "boostorg-typeof-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/typeof/archive/boost-1.92.0.tar.gz",
+      "sha256": "32fbd297e0a7f67a274c05ba54099472afca699829f4d4d80155acbd1d2cf3f8",
+      "vcpkg_sha512": "0b39db925e35de9f51f58c5e3afdf20beadf31760633c65348b7b79c6ef095475c0661d5390825be04971cec8b84697336f3402ec8acab40131b5ee7dbd9ca30",
+      "matched_recipe": [
+        "ports/boost-typeof/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/typeof/tar.gz/boost-1.92.0",
+      "bytes": 22632
+    },
+    {
+      "name": "boostorg-unordered-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/unordered/archive/boost-1.92.0.tar.gz",
+      "sha256": "cc2eac1c597c221f20d166273825bba3581e64b75c295e97eb67bd5444d4bef0",
+      "vcpkg_sha512": "9b388a718a680bcfc2e5efe51f33727712fceebb40e5be38522a7cf03f8e82685260d6784a8babec64e1d2345247366bf166f90152e3f74f28373cdd0e12406f",
+      "matched_recipe": [
+        "ports/boost-unordered/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/unordered/tar.gz/boost-1.92.0",
+      "bytes": 4038961
+    },
+    {
+      "name": "boostorg-utility-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/utility/archive/boost-1.92.0.tar.gz",
+      "sha256": "41ef0d92840b0db9249f20ac17bbe1eca0ec1f35dd5261920a255475820b7c19",
+      "vcpkg_sha512": "887f5c18b939308facf307792a240e470c2224b16741f0b13df052f2760ad4692acb5992608168dd86d7542f219d4627c6fef8b28fe2da442b4bb2c17971f84d",
+      "matched_recipe": [
+        "ports/boost-utility/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/utility/tar.gz/boost-1.92.0",
+      "bytes": 161224
+    },
+    {
+      "name": "boostorg-variant-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/variant/archive/boost-1.92.0.tar.gz",
+      "sha256": "09fb1f91da2214eac22ce4840c7fdef6404af2e481a9aa184d891d704c7318ae",
+      "vcpkg_sha512": "8471c7064ab0be13876bafb5dc5a770f5341e0187ffb31b6e794cd3065db440716128370b008cf3a5c9f5049b8c5040142373e4101cbc1005f4849fba63ca40f",
+      "matched_recipe": [
+        "ports/boost-variant/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/variant/tar.gz/boost-1.92.0",
+      "bytes": 91614
+    },
+    {
+      "name": "boostorg-variant2-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/variant2/archive/boost-1.92.0.tar.gz",
+      "sha256": "3137ec23fdfa5c7d67e31b5227b8ffd0dd918dec8f2fb9b6cebcb998f65c7180",
+      "vcpkg_sha512": "30f1802a9cd43d7f9f42fcb60d638498c6550ebb1edc7c531be7fe3a0fdcb808abea7581f22935be4839ff9cd9384110d0369fee2b41d69c34c3a47b9c7b8a66",
+      "matched_recipe": [
+        "ports/boost-variant2/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/variant2/tar.gz/boost-1.92.0",
+      "bytes": 57778
+    },
+    {
+      "name": "boostorg-winapi-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/winapi/archive/boost-1.92.0.tar.gz",
+      "sha256": "09993abc4ba7b8238e9068983cda9db12b0e3ee39c8aed8e21162e98d0a3ad4e",
+      "vcpkg_sha512": "e25986ffa330706068ba38f69f42e25d4ddf4ea3b8240f934f6dbef3bd4d63d380fb63cf6a843e92793378588706d0f0564d7a2474f6d1e36c87e5579b8c4f9b",
+      "matched_recipe": [
+        "ports/boost-winapi/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/winapi/tar.gz/boost-1.92.0",
+      "bytes": 133960
+    },
+    {
+      "name": "boostorg-xpressive-boost-1.92.0.tar.gz",
+      "origin": "https://github.com/boostorg/xpressive/archive/boost-1.92.0.tar.gz",
+      "sha256": "61bcacc92f24faee0bf40c0321c253dd01a6cc0f1acca4377ef866303ddc1cff",
+      "vcpkg_sha512": "f71251c77a4f9fea8e28ae74140369f51c2bf820385094e2111d2341d34fbff62c34031885196bf8f26db0618119a00a70c9664502cfb1c38f3d9ea018ebdcd9",
+      "matched_recipe": [
+        "ports/boost-xpressive/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/boostorg/xpressive/tar.gz/boost-1.92.0",
+      "bytes": 228259
+    },
+    {
+      "name": "bzip2-1.0.8.tar.gz",
+      "origin": "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz",
+      "sha256": "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269",
+      "vcpkg_sha512": "083f5e675d73f3233c7930ebe20425a533feedeaaa9d8cc86831312a6581cefbe6ed0d08d2fa89be81082f2a5abdabca8b3c080bf97218a1bd59dc118a30b9f3",
+      "matched_recipe": [
+        "ports/bzip2/portfile.cmake"
+      ],
+      "url": "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz",
+      "bytes": 810029
+    },
+    {
+      "name": "ceres-solver-ceres-solver-85331393dc0dff09f6fb9903ab0c4bfa3e134b01.tar.gz",
+      "origin": "https://github.com/ceres-solver/ceres-solver/archive/85331393dc0dff09f6fb9903ab0c4bfa3e134b01.tar.gz",
+      "sha256": "4cdd9f11f5afb34f8c9a043396a574b4a0a888f866710e7d65acb5b88ce64bcb",
+      "vcpkg_sha512": "16d3f4f3524b7532f666c0a626f1c678170698119eff3d914ade2e7cc65f25e644c2eabb618cd5805cba0fd4e08d3f64658a9f480934d8aace4089ec42b3d691",
+      "matched_recipe": [
+        "ports/ceres/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/ceres-solver/ceres-solver/tar.gz/85331393dc0dff09f6fb9903ab0c4bfa3e134b01",
+      "bytes": 3828218
+    },
+    {
+      "name": "colmap-bd1fcf654d2dd8fefa1466999c190a246f83f4b9.tar.gz",
+      "origin": "https://codeload.github.com/colmap/colmap/tar.gz/bd1fcf654d2dd8fefa1466999c190a246f83f4b9",
+      "sha256": "650b14ee60a365d63d4585ecf64ddeac085afe8b38e31fb860edb66017932e36",
+      "url": "https://codeload.github.com/colmap/colmap/tar.gz/bd1fcf654d2dd8fefa1466999c190a246f83f4b9",
+      "bytes": 4200255
+    },
+    {
+      "name": "curl-curl-curl-8_21_0.tar.gz",
+      "origin": "https://github.com/curl/curl/archive/curl-8_21_0.tar.gz",
+      "sha256": "ec753aa6f408a3ca9f0d6d5f7a77417aecd1544db13c03ae5d443612bf367364",
+      "vcpkg_sha512": "0ab6c99c3d5b86fb65c526db517c3159b11db2f8d82552d635c4887059c0602288603c93b754ce0ec543ea2f275122ccec2c8dcd866c2611b5b949c728ee72df",
+      "matched_recipe": [
+        "ports/curl/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/curl/curl/tar.gz/curl-8_21_0",
+      "bytes": 3592963
+    },
+    {
+      "name": "ebiggers-libdeflate-v1.25.tar.gz",
+      "origin": "https://github.com/ebiggers/libdeflate/archive/v1.25.tar.gz",
+      "sha256": "d11473c1ad4c57d874695e8026865e38b47116bbcb872bfc622ec8f37a86017d",
+      "vcpkg_sha512": "fa02fa0a6d241d3f71cf4238a3ac58968cbea0b66613c1647d6eea575379d60e93f4647f8b3921e8c31322e20521aa9953213d5465f7d10a27c57bdd7186d318",
+      "matched_recipe": [
+        "ports/libdeflate/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/ebiggers/libdeflate/tar.gz/v1.25",
+      "bytes": 197494
+    },
+    {
+      "name": "facebook-zstd-v1.5.7.tar.gz",
+      "origin": "https://github.com/facebook/zstd/archive/v1.5.7.tar.gz",
+      "sha256": "37d7284556b20954e56e1ca85b80226768902e2edabd3b649e9e72c0c9012ee3",
+      "vcpkg_sha512": "26e441267305f6e58080460f96ab98645219a90d290a533410b1b0b1d2f870721c95f8384e342ee647c5e968385a5b7e30c2d04340c37f59b3e6d86762c3260c",
+      "matched_recipe": [
+        "ports/zstd/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/facebook/zstd/tar.gz/v1.5.7",
+      "bytes": 2451884
+    },
+    {
+      "name": "fmt-backport-4813.patch",
+      "origin": "https://github.com/fmtlib/fmt/commit/588b3a0f8f6a8bcf2a959cae882d5b2703e86737.patch?full_index=1",
+      "sha256": "699f3188774bc40f040715a5ae33e21e052c7b104fb997dff3ccf6f758ede02c",
+      "vcpkg_sha512": "afda8fdfcdcb4b0dd5df4d4dae96a57a85fb9c4b65d0b49d51258f0913d4aed93ed146ebf96ed7b277490b1dde6c7117f43332013071441a96c3147520de8368",
+      "matched_recipe": [
+        "ports/fmt/portfile.cmake"
+      ],
+      "url": "https://github.com/fmtlib/fmt/commit/588b3a0f8f6a8bcf2a959cae882d5b2703e86737.patch?full_index=1",
+      "bytes": 1390
+    },
+    {
+      "name": "fmtlib-fmt-12.2.0.tar.gz",
+      "origin": "https://github.com/fmtlib/fmt/archive/12.2.0.tar.gz",
+      "sha256": "8b852bb5aa6e7d8564f9e81394055395dd1d1936d38dfd3a17792a02bebd7af0",
+      "vcpkg_sha512": "5ac2ba0f54a484999ed5407d82b77aad170cea49a267decd2c0eedadf3b14413e2a83fcc8e9ca9c16640595e019b8636e160f72314d8be50653324e82ac745eb",
+      "matched_recipe": [
+        "ports/fmt/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/fmtlib/fmt/tar.gz/12.2.0",
+      "bytes": 738355
+    },
+    {
+      "name": "gcc-8.5.0-28.el8_10.alma.1.src.rpm",
+      "origin": "https://vault.almalinux.org/8.10/BaseOS/Source/Packages/gcc-8.5.0-28.el8_10.alma.1.src.rpm",
+      "sha256": "c94dbbd2cd6d5d01a5a6822ea18f8ce34942c25a80e17b4682d547d5e652dbd0",
+      "notes": "AlmaLinux runtime RPM source package returned by rpm -qf in exact base image.",
+      "url": "https://vault.almalinux.org/8.10/BaseOS/Source/Packages/gcc-8.5.0-28.el8_10.alma.1.src.rpm",
+      "bytes": 65715094
+    },
+    {
+      "name": "gcc-toolset-12-gcc-12.2.1-7.8.el8_10.src.rpm",
+      "origin": "https://vault.almalinux.org/8.10/AppStream/Source/Packages/gcc-toolset-12-gcc-12.2.1-7.8.el8_10.src.rpm",
+      "sha256": "0998437c0b6f38e0fa2cf545ae6701f175c32d220018567f06307fe442c6b3a0",
+      "url": "https://vault.almalinux.org/8.10/AppStream/Source/Packages/gcc-toolset-12-gcc-12.2.1-7.8.el8_10.src.rpm?source_archive=1",
+      "bytes": 94857259
+    },
+    {
+      "name": "gflags-gflags-v2.3.0.tar.gz",
+      "origin": "https://github.com/gflags/gflags/archive/v2.3.0.tar.gz",
+      "sha256": "f619a51371f41c0ad6837b2a98af9d4643b3371015d873887f7e8d3237320b2f",
+      "vcpkg_sha512": "d1e3971c2db6e0cba16fc6438213866c3e031bed73b3332ae3ca3a6e6f14fd17c8881ad8fa9716a4c468171c8d7cbd26d4049fc4af8ed4888c3a0ad913ea24da",
+      "matched_recipe": [
+        "ports/gflags/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/gflags/gflags/tar.gz/v2.3.0",
+      "bytes": 120715
+    },
+    {
+      "name": "google-glog-v0.7.1.tar.gz",
+      "origin": "https://github.com/google/glog/archive/v0.7.1.tar.gz",
+      "sha256": "00e4a87e87b7e7612f519a41e491f16623b12423620006f59f5688bfd8d13b08",
+      "vcpkg_sha512": "2dabac87d44e4fe58beceb31b22be732b47df84c22f1af8c0e7d0f262de939889de1f16025c1256539f2833ef3393bc92034e983aa2886752bb8705801a68630",
+      "matched_recipe": [
+        "ports/glog/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/google/glog/tar.gz/v0.7.1",
+      "bytes": 182681
+    },
+    {
+      "name": "imageworks-pystring-v1.2.0.tar.gz",
+      "origin": "https://github.com/imageworks/pystring/archive/v1.2.0.tar.gz",
+      "sha256": "020a603a757ba1e429f4b1ea6feb3afbe0fb34bcafa355032e1f1b8a0019d198",
+      "vcpkg_sha512": "0696553f63a2622280449b513dd9ccf92a8d7c05fad41dfa927f2bc1c3815e381348375278f7b58d932b49ea297e8b99f002c903adae49258a71120278304e84",
+      "matched_recipe": [
+        "ports/pystring/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/imageworks/pystring/tar.gz/v1.2.0",
+      "bytes": 24794
+    },
+    {
+      "name": "jasper-software-jasper-version-4.2.9.tar.gz",
+      "origin": "https://github.com/jasper-software/jasper/archive/version-4.2.9.tar.gz",
+      "sha256": "b0e5af6b54c274b9670c7e32ddbf6c802d88c896062d760267695dd0aa7014ff",
+      "vcpkg_sha512": "5c74521150f49a1055b909e01629ced3b97f222d0d81b0f5b42dcca4915fff11a11e247cc1ec37bcb669b819812892c950ec980275cbebe9897a2aec8b52ab3d",
+      "matched_recipe": [
+        "ports/jasper/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/jasper-software/jasper/tar.gz/version-4.2.9",
+      "bytes": 2004456
+    },
+    {
+      "name": "jbeder-yaml-cpp-yaml-cpp-0.9.0.tar.gz",
+      "origin": "https://github.com/jbeder/yaml-cpp/archive/yaml-cpp-0.9.0.tar.gz",
+      "sha256": "25cb043240f828a8c51beb830569634bc7ac603978e0f69d6b63558dadefd49a",
+      "vcpkg_sha512": "59f730e8c5744f1ccd542c1144db8d4d949012f72aab0b84ba4a818db25a0f847569b61238ab72ed5b0b2e9482b8d5007651b7185f4ca9e99045d5160259b565",
+      "matched_recipe": [
+        "ports/yaml-cpp/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/jbeder/yaml-cpp/tar.gz/yaml-cpp-0.9.0",
+      "bytes": 1056093
+    },
+    {
+      "name": "libeigen-eigen-5.0.1.tar.gz",
+      "origin": "https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz",
+      "sha256": "e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec",
+      "vcpkg_sha512": "b337d3bc38440db190a8f1fbc4eabc0098e69fcc95bfba195fe039ffb942cae2a7f0153f3094f35fa26325750d1c62e20cccaf916a41f5c7f248ec5e5d30a942",
+      "matched_recipe": [
+        "ports/eigen3/portfile.cmake"
+      ],
+      "url": "https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz",
+      "bytes": 2967272
+    },
+    {
+      "name": "libexpat-libexpat-R_2_8_3.tar.gz",
+      "origin": "https://github.com/libexpat/libexpat/archive/R_2_8_3.tar.gz",
+      "sha256": "533659a16e0184035a99fd8e783f1ad61a887a7bf8586a8681740b9d7ed42389",
+      "vcpkg_sha512": "547fe1a3183f75edd23e925ab4151ef7a3afa5f65329784456374d733d54f04e744257239868d4a6c1a21e17edcc3c1eced7b1ed9885cec42006444323fd47e5",
+      "matched_recipe": [
+        "ports/expat/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/libexpat/libexpat/tar.gz/R_2_8_3",
+      "bytes": 8464226
+    },
+    {
+      "name": "libjpeg-turbo-libjpeg-turbo-3.2.0.tar.gz",
+      "origin": "https://github.com/libjpeg-turbo/libjpeg-turbo/archive/3.2.0.tar.gz",
+      "sha256": "980dd81f425082aa6d7c9e47fef27554ce7a9ffc8e2f6e863b97d263c5c50858",
+      "vcpkg_sha512": "1ce063e9e126d55019385da3a6ff4521a9a3958edeab15e2465ae3435026dac6e598277eea066173ada47da37159d0f7812b2227869c10dd141dcfe2ddeab720",
+      "matched_recipe": [
+        "ports/libjpeg-turbo/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/libjpeg-turbo/libjpeg-turbo/tar.gz/3.2.0",
+      "bytes": 2537858
+    },
+    {
+      "name": "libtiff-libtiff-v4.7.2.tar.gz",
+      "origin": "https://gitlab.com/libtiff/libtiff/-/archive/v4.7.2/libtiff-v4.7.2.tar.gz",
+      "sha256": "62b15f44c10106065211efa22a2dc77937bd97ee1f6e3afd2c9659010de112eb",
+      "vcpkg_sha512": "c4dcde3c79e5d69c7231f8862e2e5a83d90d9cce694fb2a4804800b2f8f1bc9db504b9252d81dce872eec8358b33a3a1dbdddcbb6181f6fb8d1d7fc0e9a9fc6a",
+      "matched_recipe": [
+        "ports/tiff/portfile.cmake"
+      ],
+      "url": "https://gitlab.com/libtiff/libtiff/-/archive/v4.7.2/libtiff-v4.7.2.tar.gz",
+      "bytes": 2616788
+    },
+    {
+      "name": "llvm-project-23.1.0.src.tar.xz",
+      "origin": "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.0/llvm-project-23.1.0.src.tar.xz",
+      "sha256": "ab1f0e3ec52448c33e8782eaf0422504b87c7b016b22514653ee0d8fcee479ff",
+      "notes": "Exact SHA-256 in Homebrew libomp 23.1.0 arm64_sonoma bottle formula.",
+      "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.0/llvm-project-23.1.0.src.tar.xz",
+      "bytes": 179140728
+    },
+    {
+      "name": "madler-zlib-v1.3.2.tar.gz",
+      "origin": "https://github.com/madler/zlib/archive/v1.3.2.tar.gz",
+      "sha256": "b99a0b86c0ba9360ec7e78c4f1e43b1cbdf1e6936c8fa0f6835c0cd694a495a1",
+      "vcpkg_sha512": "16fea4df307a68cf0035858abe2fd550250618a97590e202037acd18a666f57afc10f8836cbbd472d54a0e76539d0e558cb26f059d53de52ff90634bbf4f47d4",
+      "matched_recipe": [
+        "ports/minizip/portfile.cmake",
+        "ports/zlib/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/madler/zlib/tar.gz/v1.3.2",
+      "bytes": 1566911
+    },
+    {
+      "name": "mingw-w64-crt-13.0.0.r391.g848cce552-1.src.tar.zst",
+      "origin": "https://repo.msys2.org/mingw/sources/mingw-w64-crt-13.0.0.r391.g848cce552-1.src.tar.zst",
+      "sha256": "80488641135d8423b256a4850df49c8e4aabaaf3cf37038efd235fe2c5e3ad5d",
+      "notes": "MSYS2 source package at the Windows wheel build version, including the Winpthreads inputs.",
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-crt-13.0.0.r391.g848cce552-1.src.tar.zst",
+      "bytes": 52180280
+    },
+    {
+      "name": "mingw-w64-gcc-15.2.0-8.src.tar.zst",
+      "origin": "https://repo.msys2.org/mingw/sources/mingw-w64-gcc-15.2.0-8.src.tar.zst",
+      "sha256": "5c723ca641e699ad06da0a9954b5df50963565529691ee1e7844fe0e4730f369",
+      "url": "https://repo.msys2.org/mingw/sources/mingw-w64-gcc-15.2.0-8.src.tar.zst?source_archive=1",
+      "bytes": 101090946
+    },
+    {
+      "name": "openssl-openssl-openssl-3.6.3.tar.gz",
+      "origin": "https://github.com/openssl/openssl/archive/openssl-3.6.3.tar.gz",
+      "sha256": "c5524dd6bfaa8e8ff0f1be885c390d14f3ff0bd2de62a7311b65fcbb75cb7546",
+      "vcpkg_sha512": "a89c08101fa1d7e3c09b14f4a90d450bcf336a4f6a3e6e4ea990e4deddcd9ce250472f9114438fd134ff4b47fe93dd47232308567088b2b1c0b2eb50e3b56bdf",
+      "matched_recipe": [
+        "ports/openssl/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/openssl/openssl/tar.gz/openssl-3.6.3",
+      "bytes": 55132237
+    },
+    {
+      "name": "pnggroup-libpng-v1.6.58.tar.gz",
+      "origin": "https://github.com/pnggroup/libpng/archive/v1.6.58.tar.gz",
+      "sha256": "a9d4df463d36a6e5f9c29bd6f4967312d17e996c1854f3511f833924eb1993cf",
+      "vcpkg_sha512": "65f54d805e1f7c46a5fc335b984e4cbd4f934e0f02fbf6673c13800b49a4c11fbeb4098eebfb33079527a56c3d933e97631f91ab68dbb31442982784f9241ace",
+      "matched_recipe": [
+        "ports/libpng/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/pnggroup/libpng/tar.gz/v1.6.58",
+      "bytes": 1592190
+    },
+    {
+      "name": "sqlite-autoconf-3530400.tar.gz",
+      "origin": "https://sqlite.org/2026/sqlite-autoconf-3530400.tar.gz",
+      "sha256": "0e9483900e92cd5de8fd48d16bf9200145a61f7fd5be542a5ac81d8a9516eb9c",
+      "vcpkg_sha512": "c24374e9393a943157f533f96e89e6c5743e5f5aad169d8393cff3088ca5ccbe5cc0561681ace49c349d0fe402298ee2624d319f422967247ce0792e3b3aa01e",
+      "matched_recipe": [
+        "ports/sqlite3/portfile.cmake"
+      ],
+      "url": "https://sqlite.org/2026/sqlite-autoconf-3530400.tar.gz",
+      "bytes": 3283177
+    },
+    {
+      "name": "sse2neon-v1.9.1.tar.gz",
+      "origin": "https://codeload.github.com/DLTcollab/sse2neon/tar.gz/refs/tags/v1.9.1",
+      "sha256": "6b70e7cb8c5ce4641002b85deaafe97efdf9ade9b49884edeaf678b35f0e132f",
+      "vcpkg_sha512": "ea154fd525cac66e7a26b818b67f370f0386e43fb2fce31f8d2673f99f01c45d746ddc0aa9174da6f233128ec87b669a74892847f529aceb9392a6328bbe5559",
+      "matched_recipe": [
+        "ports/sse2neon/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/DLTcollab/sse2neon/tar.gz/refs/tags/v1.9.1?source_archive=1",
+      "bytes": 270312
+    },
+    {
+      "name": "tukaani-project-xz-v5.8.3.tar.gz",
+      "origin": "https://github.com/tukaani-project/xz/archive/v5.8.3.tar.gz",
+      "sha256": "8ec1767fa517642ecb4cf08b891ce667ba6f143551e382b07c7ef437bda335e2",
+      "vcpkg_sha512": "8fb5e6a13397d259d8ff7484f9b63f8a6752ff1c63e1a4601170ad8175aadefb5126a1cae7f73370bfc6c2a0b4e1c0bad57a58fc5b781d3f7d45e5a483c091cc",
+      "matched_recipe": [
+        "ports/liblzma/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/tukaani-project/xz/tar.gz/v5.8.3",
+      "bytes": 1664359
+    },
+    {
+      "name": "vcpkg-registry-127402f1c75bb3d5ff6bce04b285faa4930a5aca.tar.gz",
+      "origin": "https://codeload.github.com/microsoft/vcpkg/tar.gz/127402f1c75bb3d5ff6bce04b285faa4930a5aca",
+      "sha256": "b3c20ce321065f5e166926df81cf73c3441b8d4aa7ed70b895d87f50f49af329",
+      "url": "https://codeload.github.com/microsoft/vcpkg/tar.gz/127402f1c75bb3d5ff6bce04b285faa4930a5aca",
+      "bytes": 5381998
+    },
+    {
+      "name": "vcpkg-tool-2026-09-26.tar.gz",
+      "origin": "https://codeload.github.com/microsoft/vcpkg-tool/tar.gz/refs/tags/2026-09-26",
+      "sha256": "05d11adc0bfc5e4d0a9d559e8f98a70222e1ff06f2ce866b0a4c690c41b6a5f5",
+      "url": "https://codeload.github.com/microsoft/vcpkg-tool/tar.gz/refs/tags/2026-09-26",
+      "bytes": 3015892
+    },
+    {
+      "name": "zlib-ng-minizip-ng-4.1.0.tar.gz",
+      "origin": "https://github.com/zlib-ng/minizip-ng/archive/4.1.0.tar.gz",
+      "sha256": "85417229bb0cd56403e811c316150eea1a3643346d9cec7512ddb7ea291b06f2",
+      "vcpkg_sha512": "9ea5dde14acd2f7d1efd0e38b11017b679d3aaabac61552f9c5f4c7f45f2563543e0fbb2d74429c6b1b9c37d8728ebc4f1cf0efad5f71807c11bb8a2a681a556",
+      "matched_recipe": [
+        "ports/minizip-ng/portfile.cmake"
+      ],
+      "url": "https://codeload.github.com/zlib-ng/minizip-ng/tar.gz/4.1.0",
+      "bytes": 601158
+    }
+  ]
+}

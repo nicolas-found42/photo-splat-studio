@@ -29,6 +29,11 @@ PyInstaller bootloader: https://pyinstaller.org/
 Refer to the distributed CPython LICENSE and PyInstaller COPYING, which includes the
 bootloader exception. The build also copies notices from the pinned installed wheels,
 including NumPy, Pillow, ONNX Runtime, pyCOLMAP, protobuf, and packaging. The FlatBuffers
-wheel does not include a separate license file. Its Apache-2.0 text appears in the
-accompanying Apache-2.0 license, and its upstream source is at
+wheel does not include a separate license file. See FlatBuffers-LICENSE.txt and
 https://github.com/google/flatbuffers.
+
+PyCOLMAP native dependencies
+The official PyCOLMAP 4.2.1 wheels use SuiteSparse CHOLMOD and SPQR, which carry
+separate licenses. See pycolmap-upstream/README.md and its accompanying notices,
+source manifest and build plans. Use the corresponding source archive attached to
+the matching binary release at https://github.com/nicolas-found42/photo-splat-studio/releases.

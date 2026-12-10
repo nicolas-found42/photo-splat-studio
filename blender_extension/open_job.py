@@ -11,7 +11,13 @@ def main():
     script = Path(__file__).resolve().with_name("job_bridge.py")
     spec = importlib.util.spec_from_file_location("_photo_splat_studio_desktop_bridge", script)
     bridge = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(bridge)
+    # The trusted bridge lives inside the signed desktop application bundle.
+    write_disabled = sys.dont_write_bytecode
+    try:
+        sys.dont_write_bytecode = True
+        spec.loader.exec_module(bridge)
+    finally:
+        sys.dont_write_bytecode = write_disabled
     if bpy.app.version < (5, 3, 0):
         raise bridge.BridgeError("Open this splat in Blender 5.3 or newer.")
     if "--" not in sys.argv or len(sys.argv[sys.argv.index("--") + 1:]) != 2:

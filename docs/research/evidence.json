@@ -1360,5 +1360,61 @@
         }
       ]
     }
+  },
+  "product_validation": {
+    "bowl_standard_sample": {
+      "inputs": 47,
+      "registered": 40,
+      "gaussians": 13218,
+      "steps": 4000,
+      "saved_camera_comparison": "../screenshots/sample-in-blender.jpg"
+    },
+    "two_photo_cc0_bowl": {
+      "inputs": 2,
+      "registered": 2,
+      "points3D": 338,
+      "mean_residual_px": 0.4599,
+      "steps": 4000,
+      "gaussians": 1480,
+      "ply_sha256": "e9a5d4726f4bbebc76756abcfc10373a4ddfdf757fc916fec037a8744f044958"
+    },
+    "lounge_standard": {
+      "inputs": 62,
+      "registered": 61,
+      "gaussians": 11686,
+      "seconds": 85.68,
+      "steps": 4000,
+      "heldout_views": 10,
+      "mean_blender_psnr_db": 19.80053,
+      "scores": "results/lounge-product-scores.json",
+      "input_preprocessing": "publisher-undistorted views, 960px long edge"
+    },
+    "quality_same_bowl_map": {
+      "heldout": 4,
+      "registered": 40,
+      "standard_steps": 4000,
+      "high_steps": 12000,
+      "standard_gaussians": 13352,
+      "high_gaussians": 75820,
+      "standard_mean_blender_psnr_db": 20.1523,
+      "high_mean_blender_psnr_db": 20.6394,
+      "high_minus_standard_per_view_db": [
+        0.56,
+        1.81,
+        -0.12,
+        -0.31
+      ],
+      "visible_result": "results/quality-comparison.jpg"
+    },
+    "windows_cpu_vulkan": {
+      "os": "Windows Server 2025 x64",
+      "renderer": "Mesa 26.3.1 Lavapipe",
+      "registered": 8,
+      "images": 8,
+      "steps": 20,
+      "gaussians": 570,
+      "ply_sha256": "3d20db116762ba60598e1e43ef738ec903e7fc8a18dde872d59daa16e7c12500",
+      "workflow": "https://github.com/nicolas-found42/photo-splat-studio/actions/runs/48487543095"
+    }
   }
 }

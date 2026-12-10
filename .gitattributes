@@ -1,0 +1,2 @@
+# Preserve the original upstream license files byte-for-byte.
+licenses/pycolmap-upstream/*.txt -text whitespace=-blank-at-eof

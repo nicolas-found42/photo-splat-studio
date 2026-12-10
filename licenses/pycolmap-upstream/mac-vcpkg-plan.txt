@@ -1,0 +1,120 @@
+  * blas:arm64-osx-release@2023-04-14#6 -- git+https://github.com/Microsoft/vcpkg@9f5048e276a68b737d6988dd16b9520f2f913de6
+    boost-algorithm:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@da9901db6fc2ee4802ec671d1644a18bed678a74
+  * boost-align:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@81dd9c94dbc055b1a11e70c73e586ad33975043f
+  * boost-any:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@e786a2989143798e0d01764b9a802f8d184fdc86
+  * boost-array:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@9f3d2c0645cc98bdbe73bb3a6b662db87206bc8e
+  * boost-assert:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@c8af6ede3aa90db5633f0e5b6e818b429e80396e
+  * boost-atomic:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@217e8e9ca1193dfadb50ae4ba28e9f5bfc1d4932
+  * boost-bimap:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@41797d676449e88725a7ee883442a729176eb69c
+  * boost-bind:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@45de363ccd4bdda011ddf90d586399529a5edc87
+  * boost-chrono:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@6ebe944aa7049640fdf0b8122c453d247a405e1e
+  * boost-cmake:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@eedad562cc6fc2825e8cfd74e79cfe1959293106
+  * boost-compat:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@0c56cb066652eda3ac7bb470c12594813fa3cfe8
+  * boost-concept-check:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@dd2e99a1b5471cef1d910851847cc941c4a0deb8
+  * boost-config:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@530b279c3a2d90667b18d02df844fd394186ed9b
+  * boost-container:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@a7422b1185d81efe036ab5ed5a3b9204139f7f2a
+  * boost-container-hash:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@e28d0104b256371bd6d75211ed7970c2794b3f28
+  * boost-conversion:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@c8cc019a213b2d7aa8e56fab42a399ff16a357fa
+  * boost-core:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@8d2bad21713684acf8176f3e2cb3f2af164d057c
+  * boost-date-time:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@d9181268e0e7466a85b012e7d0f73be2d4da5f89
+  * boost-describe:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@7f6bd18761ccbed1dd19885cecfcaa76570ef5d5
+  * boost-detail:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@b2458d630a5b677dd7ffe7c7e692d542bc1bf5e2
+  * boost-dynamic-bitset:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@6b467c1cd95a75df233744b81458cf40a5a363f6
+  * boost-endian:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@b8d02a294f3333bfe4bce97086156eb0c40d4aa0
+  * boost-exception:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@2581c683984c55f834b9e56e309f20f3ee24b3bb
+  * boost-foreach:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@d0c10e2138195ee62b79cb3337a366c80827c52f
+  * boost-function:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@55e7205de105503b06875292554e15fa2a9392ea
+  * boost-function-types:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@6c2ce5fe15fb5474c4306c1bfe4e1087acc9314d
+  * boost-fusion:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@893f3c34894eb4e34e501a852ccc0f5db4d78801
+    boost-graph:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@03e1cfe27061f6fa28eca02a79a619694b954fe2
+  * boost-headers:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@c1eba88f77878eb92f09f87e3221a83733698e7b
+    boost-heap:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@c4b28617036703edda56cd58b4ade3cb1b871e9f
+  * boost-integer:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@fe31e645cdb32e44e3a963d3b1f512a4c0d950c8
+  * boost-intrusive:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@c608f42e1f641b8e7e995821a2f4f0ba1c7402a4
+  * boost-io:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@348048bbeced7b86a65495cf3acd740f4a2fffce
+  * boost-iterator:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@6ec0d86243fb3200899976d225cce56186d93b16
+  * boost-lambda:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@152cf902374ecd5582ab303c88799cc08211de0c
+  * boost-lexical-cast:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@9f1da0b5f7f596626be46a33f71fdc51e173b34a
+  * boost-math:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@afccc5c2194668c5ab18e2ad1cb04d7684299a40
+  * boost-move:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@75511cb085202c9284622d0f7c0c92ef5c7994d4
+  * boost-mp11:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@c9ee7792d20bd83076f38b384a0fcd2643b21f2a
+  * boost-mpl:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@71c6cc79e16ed2165ea2b0c1b267b01055b83ac6
+  * boost-multi-index:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@39c953e75344e94ec9faa7e804f483409042c27e
+  * boost-multiprecision:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@5c3b7779f77b2e9c7997e4b36f6cc19505e4720d
+  * boost-numeric-conversion:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@ef29d4e38c34bef07db2197d996097e4fa786eb9
+  * boost-optional:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@7d525e31fddc3c3dfb58c67ada9d5b0c8f5209a8
+  * boost-parameter:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@98e4a451b2d25226849d23241ae0f53aa989232d
+  * boost-phoenix:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@807556919ed63886f3026ce0cd8e58b1b82dad08
+  * boost-pool:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@969a29230d2dc313bead00df54b278f8e57c5520
+  * boost-predef:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@ec3f214cc906a0d919c0bb5867c97f7d03c48dac
+  * boost-preprocessor:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@22e2928561c1a28b4bb094cbad8c5cd4b179e652
+    boost-program-options:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@4f85ea87b9159571d772aecb1ddebb4c931761bf
+    boost-property-map:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@a1004d2086735e32a4e55509b2f74bf2b9870ef2
+    boost-property-tree:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@a2131da2a0597309aab2e8e5b58675f1cea640df
+  * boost-proto:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@3ffb94ec7e409d9cc5b6e5e06c4d59de21dd9fb3
+  * boost-random:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@c7f988815c337412efda571653dfa9016f68cb62
+  * boost-range:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@14c511fee41def8a455fc60c111af7b0bf5153ba
+  * boost-ratio:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@fe8980ab5509d4c7493a22f17a8b8ddd2989ed85
+  * boost-regex:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@5c5e95af4984f45085ca22754418b183acf5f1d1
+  * boost-serialization:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@e90c0dde25032813d8cd3082526839d2f60f9d8c
+  * boost-smart-ptr:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@cfb960cbd1b2200d55e495f4cef8e31e1b33e43b
+  * boost-spirit:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@ed0e3632b13b17f6b95796ce059e28952196015c
+  * boost-static-assert:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@6f2731d9eb756899b94cd9d77ca87974b5069d45
+  * boost-system:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@1e99f2a71c95bc678f37c65e80793cb571285b3d
+  * boost-thread:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@e9650a1e02f47fd70d7014a804a62f74d577f177
+  * boost-throw-exception:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@ad7118e9630d19a531afdd836f78930a11950361
+  * boost-tokenizer:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@332dce78a4e5cd4071d5e79367e0fdad50708659
+  * boost-tti:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@484fc2a839715d5b0a7c9c10276bff6666ad067d
+  * boost-tuple:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@2316dc1eccc8f821a815040d2ccb1918ddc5213b
+  * boost-type-index:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@9e455e1b53ca325712a6ce1d93f522ba683998fe
+  * boost-type-traits:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@54217d58dbbcae19628ecb410604cdbedb741316
+  * boost-typeof:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@e76d6ecd9e736b20463dce8cdabe5f533a948e58
+  * boost-uninstall:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@b72fa2abd65cf97ce27cb3d36f564b7df96af3b5
+    boost-unordered:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@03da90c84686338cc11f645702c6c437d27b0567
+  * boost-utility:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@73c800cdf22f6a3df7a98c3a404dbcb5f942fd70
+  * boost-variant:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@da89a817ebc2701d6444cf631ee012a6bbe93716
+  * boost-variant2:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@6eef05a76bc8aaebf46fb4b6d3d40876edb0d8ee
+  * boost-winapi:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@cef28fcee259f239c05b1e2dfe50516221089782
+  * boost-xpressive:arm64-osx-release@1.92.0 -- git+https://github.com/Microsoft/vcpkg@9f940558a81dbfcf8406505c1ea24d785454b403
+  * bzip2[core,tool]:arm64-osx-release@1.0.8#6 -- git+https://github.com/Microsoft/vcpkg@2d029da682847c5ebdc54e4dbea001331a02207e
+    ceres[core,lapack,schur,suitesparse]:arm64-osx-release@2.2.0#6 -- git+https://github.com/Microsoft/vcpkg@96cf5bb8c4f52057b347db0a6c88f83f32d80938
+    curl[core,non-http,openssl,ssl]:arm64-osx-release@8.21.0#1 -- git+https://github.com/Microsoft/vcpkg@c98fcb353dd325c97c5a0b70dfaf2378a372f86e
+    eigen3:arm64-osx-release@5.0.1 -- git+https://github.com/Microsoft/vcpkg@d76be65aad61fe24ae3d70c10fca0bd2c592308e
+  * expat:arm64-osx-release@2.8.3 -- git+https://github.com/Microsoft/vcpkg@aaa1614b66f176bd426d1fab95ae31b3b5fa25bf
+  * fmt:arm64-osx-release@12.2.0#1 -- git+https://github.com/Microsoft/vcpkg@7ca0b8c0026883daf28a0db75f6b4964bae2979a
+    gflags:arm64-osx-release@2.3.0 -- git+https://github.com/Microsoft/vcpkg@eec33f2d7ee46b38cf2c5f46ed7f97c106c2b7ab
+  * gklib:arm64-osx-release@2023-03-27 -- /Users/runner/work/colmap/colmap/cmake/vcpkg/ports/gklib
+    glog:arm64-osx-release@0.7.1#2 -- git+https://github.com/Microsoft/vcpkg@96e7f5eb08b6e94e85f0bb734eac654dcf0ad06d
+  * imath:arm64-osx-release@3.2.2 -- git+https://github.com/Microsoft/vcpkg@b167f9479ce8752a2839c39ee8f52c11af4c0266
+    jasper:arm64-osx-release@4.2.9 -- git+https://github.com/Microsoft/vcpkg@de48578d1bc3a3080e3ae12c75fcbd785bcecce3
+  * lapack:arm64-osx-release@2023-06-10#4 -- git+https://github.com/Microsoft/vcpkg@be339b1d1e93fff43b1c2517794dc185819a27fc
+  * libdeflate[compression,core,decompression,gzip,zlib]:arm64-osx-release@1.25 -- git+https://github.com/Microsoft/vcpkg@ceffc2e1864a1a1da49e655da03c323723a9816d
+  * libjpeg-turbo:arm64-osx-release@3.2.0 -- git+https://github.com/Microsoft/vcpkg@c7d2d8cbb868863a698862a0da02b4af225f3c72
+  * liblzma:arm64-osx-release@5.8.3 -- git+https://github.com/Microsoft/vcpkg@ae94eaf58eb64ce5b0dfba7769095c43c6c65d71
+  * libpng:arm64-osx-release@1.6.58 -- git+https://github.com/Microsoft/vcpkg@909d98e06046a0901fd11300b3d725d6a80d27bf
+    metis:arm64-osx-release@2022-07-27#1 -- /Users/runner/work/colmap/colmap/cmake/vcpkg/ports/metis
+  * minizip-ng[bzip2,core,lzma,pkcrypt,wzaes,zlib,zstd]:arm64-osx-release@4.1.0 -- git+https://github.com/Microsoft/vcpkg@b6677369c4d8c677604963a4f97f075db0d18948
+  * opencolorio:arm64-osx-release@2.5.2 -- git+https://github.com/Microsoft/vcpkg@f021e5e0eceb9c8147ca9c63faba6c8bd0265194
+  * openexr:arm64-osx-release@3.4.14 -- git+https://github.com/Microsoft/vcpkg@3c1b9216b23b3ffec556cdb4b52c7967ca1ed44d
+    openimageio:arm64-osx-release@3.1.14.0#1 -- git+https://github.com/Microsoft/vcpkg@648091caae50e7dddcf995b073c560e2fa187cb3
+  * openjph:arm64-osx-release@0.31.0 -- git+https://github.com/Microsoft/vcpkg@ad25bd553f9d4644ed6a978f8a6fc5d6387a923b
+    openssl:arm64-osx-release@3.6.3 -- git+https://github.com/Microsoft/vcpkg@b4a2360e8425d8d5e2a24436804b592bef26980b
+  * pystring:arm64-osx-release@1.2.0 -- git+https://github.com/Microsoft/vcpkg@bf0ee7487e9f057ecd1ba72284e11bc35867469e
+  * robin-map:arm64-osx-release@1.4.1 -- git+https://github.com/Microsoft/vcpkg@b06a1961983b1f4c33cf0e8a285fc9f0636ac4bd
+    sqlite3[core,json1]:arm64-osx-release@3.53.4 -- git+https://github.com/Microsoft/vcpkg@0cc3b4ec0f841b02a3bf3c82387b1d3c2f9adb6a
+  * sse2neon:arm64-osx-release@1.9.1 -- git+https://github.com/Microsoft/vcpkg@7b65653aa7503ae79b7bbfd11f7d665f356067fa
+  * suitesparse-amd:arm64-osx-release@3.3.4#2 -- git+https://github.com/Microsoft/vcpkg@addaec24a529ae57b89bf4768867cc1f29450459
+  * suitesparse-camd:arm64-osx-release@3.3.5#2 -- git+https://github.com/Microsoft/vcpkg@0339fd78390cfdce5137f32f6ad20aaf5791e0af
+  * suitesparse-ccolamd:arm64-osx-release@3.3.5#2 -- git+https://github.com/Microsoft/vcpkg@9c04ff246ecbfbc96fa6838662cc58b8f066a7c0
+  * suitesparse-cholmod[core,matrixops,partition,supernodal]:arm64-osx-release@5.3.5#1 -- git+https://github.com/Microsoft/vcpkg@15d802ff584e1e43f47bbb9c1afc4b2c29929b27
+  * suitesparse-colamd:arm64-osx-release@3.3.5#2 -- git+https://github.com/Microsoft/vcpkg@6445f5612571a68567a4535db7610d47908b64eb
+  * suitesparse-config:arm64-osx-release@7.13.0 -- git+https://github.com/Microsoft/vcpkg@f8a528cb21b011bf9f6dd4b5b79f54734fd375f7
+  * suitesparse-spqr:arm64-osx-release@4.3.6#2 -- git+https://github.com/Microsoft/vcpkg@513ffa6c47c6a02f7ea0e1b2bafca10a8447bb51
+  * tiff[core,jpeg,lzma,zip]:arm64-osx-release@4.7.2 -- git+https://github.com/Microsoft/vcpkg@a9a8ba148c5c2295dbcf22fe4f6ee5de135b0e33
+  * vcpkg-boost:arm64-osx@2026-08-21 -- git+https://github.com/Microsoft/vcpkg@0c28499690cddc06ae86fe48b00cf8e59cbdd0fd
+    vcpkg-cmake:arm64-osx@2025-08-07 -- git+https://github.com/Microsoft/vcpkg@16b9390dfeaca6df7288ba3f827e40e48e5fc942
+    vcpkg-cmake-config:arm64-osx@2026-07-21 -- git+https://github.com/Microsoft/vcpkg@51befcb03097f8d19c1c59f9ec3625e69d85322a
+  * vcpkg-cmake-get-vars:arm64-osx@2025-05-29 -- git+https://github.com/Microsoft/vcpkg@d6510f888dd526c7828f6b973349e7f30be51254
+  * yaml-cpp:arm64-osx-release@0.9.0#1 -- git+https://github.com/Microsoft/vcpkg@6c75a47ce13be350ab8f3812efc7bd58dea0755f
+  * zlib:arm64-osx-release@1.3.2#2 -- git+https://github.com/Microsoft/vcpkg@f4f43a5a505cda1a0d1ff056be1fdba9e566242e
+  * zstd:arm64-osx-release@1.5.7 -- git+https://github.com/Microsoft/vcpkg@31b7320fab13790c6861cb3c2d50dc8f60ca3602

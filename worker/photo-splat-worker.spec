@@ -31,6 +31,7 @@ analysis = Analysis(
         *colmap_data,
     ],
     hiddenimports=["numpy", "onnxruntime", "PIL.Image", "pycolmap"],
+    excludes=["readline"],
     noarchive=False,
 )
 pyz = PYZ(analysis.pure)

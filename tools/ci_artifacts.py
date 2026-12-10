@@ -20,6 +20,9 @@ def only(paths, description):
 
 def macos(bundle, output, test_root):
     app = only((bundle / "macos").glob("*.app"), "Tauri .app")
+    if not os.environ.get("APPLE_SIGNING_IDENTITY"):
+        checked(["codesign", "--force", "--sign", "-", "--timestamp=none", str(app)])
+    checked(["codesign", "--verify", "--deep", "--strict", str(app)])
     archive = output / "photo-splat-studio-macos-arm64.zip"
     image = output / "photo-splat-studio-macos-arm64.dmg"
     checked(["ditto", "-c", "-k", "--keepParent", str(app), str(archive)])
@@ -33,6 +36,7 @@ def macos(bundle, output, test_root):
         ])
     checked(["hdiutil", "verify", str(image)])
     checked(["ditto", "-x", "-k", str(archive), str(test_root)])
+    checked(["codesign", "--verify", "--deep", "--strict", str(test_root / app.name)])
     return (
         only(test_root.rglob("photo-splat-worker"), "worker in the extracted .app"),
         test_root / app.name / "Contents" / "MacOS" / "photo-splat-studio",

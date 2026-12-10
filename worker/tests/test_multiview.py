@@ -1,4 +1,5 @@
 import dataclasses
+import json
 import sqlite3
 import struct
 import tempfile
@@ -7,6 +8,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
+import numpy as np
 import pycolmap
 from PIL import Image
 from splatstudio import multiview
@@ -54,6 +56,68 @@ class MultiViewTests(unittest.TestCase):
             extract.assert_not_called()
         self.assertFalse((output / "scene.ply").exists())
         self.assertFalse((output / "thumbnail.jpg").exists())
+
+    def test_two_distinct_photos_reach_registration(self):
+        inputs = [self.root / "first.png", self.root / "second.png"]
+        for path, color in zip(inputs, [(40, 60, 200), (80, 70, 90)], strict=True):
+            Image.new("RGB", (16, 20), color).save(path)
+        brush = self.root / "brush"
+        brush.touch()
+        with (
+            patch.object(multiview, "asset", return_value=brush),
+            patch.object(
+                pycolmap,
+                "extract_features",
+                side_effect=RuntimeError("registration reached"),
+            ),
+            self.assertRaisesRegex(RuntimeError, "registration reached"),
+        ):
+            multiview.reconstruct(
+                inputs, "object", "standard", self.root, lambda *_: None
+            )
+
+    def test_duplicate_pair_fails_before_registration(self):
+        original = self.root / "original.png"
+        duplicate = self.root / "duplicate.png"
+        Image.new("RGB", (16, 20), (40, 60, 200)).save(original)
+        duplicate.write_bytes(original.read_bytes())
+        with (
+            patch.object(pycolmap, "extract_features") as extract,
+            self.assertRaisesRegex(RuntimeError, "different positions"),
+        ):
+            multiview.reconstruct(
+                [original, duplicate], "object", "standard", self.root, lambda *_: None
+            )
+        extract.assert_not_called()
+        self.assertFalse((self.root / "scene.ply").exists())
+
+    def test_two_view_mapping_retains_two_view_tracks_without_structureless_fallback(
+        self,
+    ):
+        ordinary = multiview._mapping_options(threads=2, two_view=False)
+        defaults = pycolmap.IncrementalPipelineOptions(num_threads=2, random_seed=42)
+        self.assertEqual(ordinary.todict(), defaults.todict())
+
+        pair = multiview._mapping_options(threads=2, two_view=True)
+        self.assertEqual(pair.min_model_size, 2)
+        self.assertFalse(pair.triangulation.ignore_two_view_tracks)
+        self.assertFalse(pair.structure_less_registration_fallback)
+        self.assertGreater(pair.mapper.init_min_tri_angle, 0)
+
+    def test_two_view_component_rejects_degenerate_geometry(self):
+        model = SparseModel((1, 2), 120)
+        with patch.object(multiview, "_seed_depth_ratio", return_value=0.15):
+            self.assertEqual(
+                multiview._choose_component({0: model}, [(1, 2)], 2),
+                (0, model, 1, 0.15),
+            )
+            with self.assertRaisesRegex(RuntimeError, "too little 3D depth"):
+                multiview._choose_component({0: model}, [], 2)
+        with (
+            patch.object(multiview, "_seed_depth_ratio", return_value=0.003),
+            self.assertRaisesRegex(RuntimeError, "too little 3D depth"),
+        ):
+            multiview._choose_component({0: model}, [(1, 2)], 2)
 
     def _write_pair_database(self, rows):
         database = self.root / "pairs.db"
@@ -113,6 +177,38 @@ class MultiViewTests(unittest.TestCase):
         self.assertEqual(callbacks[0][0], "Training Gaussian splat")
         self.assertGreater(callbacks[0][1], 0.42)
         self.assertLess(callbacks[0][1], 0.93)
+
+    def test_camera_metadata_uses_the_same_normalized_world_as_the_splat(self):
+        model = pycolmap.Reconstruction()
+        model.add_camera_with_trivial_rig(
+            pycolmap.Camera(
+                camera_id=1,
+                model="PINHOLE",
+                width=640,
+                height=480,
+                params=[510, 505, 321, 238],
+            )
+        )
+        original = pycolmap.Rigid3d(pycolmap.Rotation3d(), [0.5, -1.0, 2.0])
+        model.add_image_with_trivial_frame(
+            pycolmap.Image(name="view.jpg", image_id=1, camera_id=1), original
+        )
+        normalized = pycolmap.Sim3d(2.0, pycolmap.Rotation3d(), [1, 2, 3])
+        model.transform(normalized)
+
+        result = multiview._camera_metadata(
+            model, "view.jpg", "capture.jpg", normalized
+        )
+        json.dumps(result, allow_nan=False)
+        source_point = np.array([0.25, 0.2, 3.0, 1.0])
+        normalized_point = np.append(
+            np.asarray(result["world_from_colmap"]) @ source_point, 1.0
+        )
+        expected = original.matrix() @ source_point
+        actual = np.asarray(result["world_to_camera"]) @ normalized_point
+        np.testing.assert_allclose(actual[:2] / actual[2], expected[:2] / expected[2])
+        self.assertEqual((result["width"], result["height"]), (640, 480))
+        self.assertEqual((result["fx"], result["fy"]), (510, 505))
 
     def _write_ply(self, *, vertex_count=1, nan=False):
         ply = self.root / "scene.ply"

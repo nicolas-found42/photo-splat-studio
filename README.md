@@ -16,6 +16,8 @@ Turn photos of a still object or room into a Gaussian splat you can open in Blen
 
 The app includes its depth model and worker. One-photo previews use the CPU. Multi-photo training requires a compatible local graphics driver for Brush (Metal on Apple Silicon, Vulkan on Windows and Linux). Install Blender **5.3.1 or later** to view the output. If you have several versions installed, choose a compatible Blender in the app. [Download Blender](https://www.blender.org/download/)
 
+This preview uses an ad-hoc signature on Mac and ships without a Windows publisher certificate. The Mac package is not notarized. Either OS may show a publisher warning. Compare the file against the release’s SHA-256 checksums before choosing whether to open it. [Apple’s guide to opening downloaded apps](https://support.apple.com/en-us/102445) · [Microsoft SmartScreen overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/)
+
 ## Try the sample first
 
 1. Download and extract **Sample-Photos-Bowl.zip** from the app release.
@@ -23,7 +25,9 @@ The app includes its depth model and worker. One-photo previews use the CPU. Mul
 3. Start a new job, select **all 47 photos** in the folder, and use **Object** and **Standard**. The app estimates the camera positions and trains a splat. This takes longer than a preview. Check **History** for progress and capture warnings.
 4. Open the completed reconstruction in Blender. The photographed table is part of the capture. Save the Blender scene as a `.blend` file, or use Studio’s folder action to find the original Gaussian `.ply`.
 
-![Completed single-photo and multi-photo sample jobs with coverage warnings](docs/screenshots/history.png)
+![The sample source photo and native Blender render from its saved camera](docs/screenshots/sample-in-blender.jpg)
+
+In one Standard run, 40 of the 47 photos formed a connected reconstruction with 13,218 Gaussians. Some garnish and reflections softened in Blender. The app reports how much of your own capture registered. [Sample job history](docs/screenshots/history.png) · [Sample image credits](docs/research/results/README.md#image-credits)
 
 ## Work inside Blender
 
@@ -31,10 +35,12 @@ Open the desktop app once from its installed location. In Blender, open **Edit �
 
 Select photos in the sidebar to start a job, or choose a completed Studio job and import it into the current scene. Both interfaces read the same job history. The standalone **Open in Blender** action works without installing the sidebar extension.
 
+Two overlapping photos can also produce a limited reconstruction when the camera moved between exposures. The app checks whether it can triangulate points from the pair. For a wider viewing range, take more photos around the subject.
+
 ## Capture your own subject
 
 - **Object.** Keep the subject still and move around it. Keep recognizable details in neighboring shots, take a second ring at a different height, and include the back if you want to see it. The worker also reconstructs visible surroundings.
-- **Room.** Walk through the room with the camera facing overlapping details. Include doorframes, textured furnishings and corners. Turning in place gives little information about depth. Blank walls, reflective surfaces and moving people often leave gaps.
+- **Room.** Use the normal 1× lens, keep it fixed, and walk through the room with the camera facing overlapping details. Include doorframes, textured furnishings and corners. Turning in place gives little information about depth. Blank walls, reflective surfaces and moving people often leave gaps. Export rectilinear views before submitting fisheye captures. [See a reconstructed lounge in Blender](docs/research/results/README.md#room-through-the-product-worker)
 - **Photos.** Start with JPEG, PNG, WebP, TIFF, or BMP. Export HEIC, RAW and unsupported formats as JPEG. Keep the original files in place until the job finishes. Multiple crops of one exposure cannot supply the missing viewpoints.
 - **Quality.** Start with Standard to inspect coverage. High spends more time on the selected capture. Missing geometry usually benefits more from additional viewpoints. The [held-out room and object comparisons](docs/research/results/README.md) show this difference.
 
@@ -52,3 +58,7 @@ npm run --prefix desktop tauri -- build --bundles app
 ```
 
 On a source checkout, run the worker regression tests with `PYTHONPATH=worker python -m unittest discover -s worker/tests -v`. Packaged previews and real Blender imports have separate integration checks. See the [native workflow](.github/workflows/native-packages.yml), [engine and platform research](docs/research/photo-to-gaussian-splats.md), [measurements](docs/research/evidence.json), and [dependency notices](licenses/THIRD-PARTY-NOTICES.txt).
+
+## License
+
+Photo Splat Studio's original code is licensed under the GNU General Public License, version 3 or any later version. The installer release includes the project source and the corresponding source for its bundled PyCOLMAP libraries. Third-party software, model weights and sample images retain their own terms. [GPL license](LICENSE) · [Third-party notices](licenses/THIRD-PARTY-NOTICES.txt) · [Source bundle](licenses/pycolmap-upstream/README.md)

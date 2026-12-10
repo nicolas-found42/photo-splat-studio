@@ -98,13 +98,15 @@ function renderForm() {
   get("submit-label").textContent = submitting ? "Starting…" : photos.length === 1 ? "Create preview" : "Create splat";
 
   const capture = get("capture-note");
-  capture.classList.toggle("limited", photos.length === 1);
+  capture.classList.toggle("limited", photos.length === 1 || photos.length === 2);
   const room = composer.elements.subject.value === "room";
   capture.textContent = photos.length === 1
     ? "One photo creates a limited-view preview. Add overlapping angles to reconstruct more of the subject."
-    : photos.length > 1
-      ? (room ? "Include the corners and keep adjacent views overlapping." : "Include overlapping angles around the subject, ideally from more than one height.")
-      : "Use overlapping views for 3D reconstruction. One photo creates a limited-view preview.";
+    : photos.length === 2
+      ? "Move the camera to a different position between shots. Two overlapping photos can build a limited 3D view."
+      : photos.length > 2
+        ? (room ? "Include the corners and keep adjacent views overlapping." : "Include overlapping angles around the subject, ideally from more than one height.")
+        : "Use overlapping views for 3D reconstruction. One photo creates a limited-view preview.";
 
   const list = get("photo-list");
   list.hidden = !photos.length;

@@ -108,6 +108,7 @@ jobs:
         run: |
           npm ci
           npm run tauri -- build --ci --target "$RUST_TARGET" --bundles "$BUNDLE"
+          cargo test --locked --release --target "$RUST_TARGET" --manifest-path src-tauri/Cargo.toml
       - name: Stage release files and install package for smoke test
         env:
           PLATFORM: ${{ matrix.platform }}
