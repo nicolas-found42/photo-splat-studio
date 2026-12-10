@@ -1,0 +1,5 @@
+bowl-photo.webp and bowl-splat.webp
+Source capture: promc/reconstruction-scenes, chili-salmon-bowl, image IMG_20260201_161607.jpg.
+Source license: CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+Pinned source: https://huggingface.co/datasets/promc/reconstruction-scenes/tree/bb2ec30fd17ffb65e24ab40e713517d0c65de41b/chili-salmon-bowl
+The original photo was resized, undistorted and encoded to WebP. The matched splat render came from a native Brush reconstruction that withheld this photo from training. Both are included as example media.

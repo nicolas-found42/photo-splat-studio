@@ -10,3 +10,5 @@ dist/
 build/
 artifacts/
 src-tauri/gen/
+/desktop/runtime/
+/desktop/.worker-build-*/

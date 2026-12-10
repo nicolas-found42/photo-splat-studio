@@ -1,0 +1,76 @@
+"""Stage Tauri release artifacts and locate the worker from an installed copy."""
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+
+def checked(command):
+    subprocess.run(command, check=True, timeout=300)
+
+
+def only(paths, description):
+    matches = sorted(paths)
+    if len(matches) != 1:
+        raise RuntimeError(f"Expected exactly one {description}, found {matches!r}")
+    return matches[0]
+
+
+def macos(bundle, output, test_root):
+    app = only((bundle / "macos").glob("*.app"), "Tauri .app")
+    archive = output / "photo-splat-studio-macos-arm64.zip"
+    image = output / "photo-splat-studio-macos-arm64.dmg"
+    checked(["ditto", "-c", "-k", "--keepParent", str(app), str(archive)])
+    with tempfile.TemporaryDirectory(prefix="photo-splat-dmg-") as directory:
+        staged = Path(directory)
+        checked(["ditto", str(app), str(staged / app.name)])
+        (staged / "Applications").symlink_to("/Applications", target_is_directory=True)
+        checked([
+            "hdiutil", "create", "-ov", "-volname", "Photo Splat Studio",
+            "-srcfolder", str(staged), "-format", "UDZO", str(image),
+        ])
+    checked(["hdiutil", "verify", str(image)])
+    checked(["ditto", "-x", "-k", str(archive), str(test_root)])
+    return only(test_root.rglob("photo-splat-worker"), "worker in the extracted .app")
+
+
+def windows(bundle, output, test_root):
+    installer = only((bundle / "nsis").glob("*.exe"), "Tauri NSIS installer")
+    archive = output / "photo-splat-studio-windows-x64-setup.exe"
+    shutil.copy2(installer, archive)
+    # NSIS requires /D to be last, and treats the unquoted remainder as its path.
+    checked(f'"{archive}" /S /D={test_root}')
+    return only(test_root.rglob("photo-splat-worker.exe"), "worker installed by NSIS")
+
+
+def linux(bundle, output, test_root):
+    package = only((bundle / "deb").glob("*.deb"), "Tauri Debian package")
+    shutil.copy2(package, output / "photo-splat-studio-linux-x64.deb")
+    checked(["dpkg-deb", "--extract", str(package), str(test_root)])
+    return only(test_root.rglob("photo-splat-worker"), "worker in the extracted .deb")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", choices=("macos-arm64", "windows-x64", "linux-x64"))
+    parser.add_argument("--bundle", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--test-root", type=Path, required=True)
+    args = parser.parse_args()
+    bundle = args.bundle.resolve()
+    output = args.output.resolve()
+    test_root = args.test_root.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    test_root.mkdir(parents=True, exist_ok=False)
+    stage = {"macos-arm64": macos, "windows-x64": windows, "linux-x64": linux}[args.target]
+    worker = stage(bundle, output, test_root)
+    print(f"Packaged worker: {worker}")
+    if environment := os.environ.get("GITHUB_ENV"):
+        with open(environment, "a", encoding="utf-8") as stream:
+            stream.write(f"PACKAGED_WORKER={worker}\n")
+
+
+if __name__ == "__main__":
+    main()
