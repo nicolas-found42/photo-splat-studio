@@ -59,10 +59,45 @@ class PreviewTest(unittest.TestCase):
         self.assertAlmostEqual(float(records[:, 2].min()), -6.0)
         self.assertAlmostEqual(float(records[:, 2].max()), -1.5)
         self.assertTrue(np.all(records[:, 10] > records[:, 12]))
-        self.assertTrue(np.all(records[:, 13] == 1))
+        np.testing.assert_allclose(np.linalg.norm(records[:, 13:17], axis=1), 1, atol=1e-6)
+        self.assertTrue(np.any(np.abs(records[:, 14:17]) > 0.05))
         self.assertEqual(self.progress[-1][1], 1.0)
         fractions = [fraction for _, fraction in self.progress]
         self.assertEqual(fractions, sorted(fractions))
+
+    def test_slanted_surface_projects_to_original_sampling_footprint(self):
+        x = np.array([0.24], dtype=np.float32)
+        y = np.array([-0.16], dtype=np.float32)
+        size = np.array([[0.1]], dtype=np.float32)
+        slope_x = np.array([[0.85]], dtype=np.float32)
+        slope_y = np.array([[-0.32]], dtype=np.float32)
+        records = np.zeros((1, 1, 17), dtype=np.float32)
+        preview._write_surface_covariance(records, x, y, size, slope_x, slope_y)
+
+        scales = np.exp(records[0, 0, 10:13])
+        w, a, b, c = records[0, 0, 13:17]
+        skew = np.array([[0, -c, b], [c, 0, -a], [-b, a, 0]])
+        rotation = np.eye(3) + 2 * w * skew + 2 * skew @ skew
+        basis = rotation * scales
+        normal = np.array([0.85, -0.32, 1 + 0.24 * 0.85 + 0.16 * 0.32])
+        np.testing.assert_allclose(basis[:, :2].T @ normal, [0, 0], atol=1e-7)
+        project = np.array([[1, 0, 0.24], [0, 1, -0.16]]) / size.item()
+        tangents = project @ basis[:, :2]
+        np.testing.assert_allclose(tangents @ tangents.T, np.eye(2) * preview._SURFACE_RADIUS**2, atol=1e-6)
+
+    def test_gradient_does_not_join_two_depth_layers(self):
+        distance = np.array([[2, 2, 2, 6, 6, 6]], dtype=np.float32)
+        np.testing.assert_array_equal(preview._surface_gradient(distance, axis=1, focal=100), 0)
+        np.testing.assert_array_equal(preview._surface_gradient(distance, axis=0, focal=100), 0)
+
+    def test_extreme_portrait_still_serializes_finite_covariances(self):
+        output = self.root / "narrow.ply"
+        color = Image.new("RGB", (1, 896), (14, 76, 226))
+        distance = np.resize(np.array([1.5, 3.5, 6.0], dtype=np.float32), (896, 1))
+        preview._write_gaussian_ply(output, color, distance, 0.85)
+        records = np.frombuffer(output.read_bytes().split(b"end_header\n")[1], dtype="<f4").reshape(-1, 17)
+        self.assertTrue(np.isfinite(records).all())
+        self.assertEqual(len(records), 896)
 
     def test_bad_file_does_not_start_the_model_or_write_outputs(self):
         self.photo.write_bytes(b"not an image")

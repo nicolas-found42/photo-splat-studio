@@ -1,4 +1,4 @@
-"""Turn one photo into camera-facing 3D Gaussians using local relative depth."""
+"""Turn one photo into surface-oriented 3D Gaussians using local relative depth."""
 
 from collections.abc import Callable
 import json
@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from PIL import Image, ImageOps
 
+from .intrinsics import exif_focal_length_35mm, focal_pixels_from_35mm
 from .paths import asset
 
 
@@ -18,6 +19,10 @@ _NEAR_DEPTH = 1.5
 _FAR_DEPTH = 6.0
 _RASTER_LONG_EDGE = {"standard": 448, "high": 896}
 _PATCH_SIZE = 14
+# Pair compact tangent support with high opacity for dense, photo-sampled surfaces.
+_SURFACE_RADIUS = 0.60
+_SURFACE_THICKNESS = 0.14
+_SPLAT_OPACITY = 0.98
 _SH_DC = 0.28209479177387814
 _RGB_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 _RGB_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
@@ -34,7 +39,7 @@ def reconstruct(
     workdir: Path,
     progress: Callable[[str, float], None],
 ) -> dict:
-    """Write a Gaussian PLY, source thumbnail, and assumed camera to a job directory."""
+    """Write a Gaussian PLY, source thumbnail, and estimated camera to a job directory."""
     if len(photos) != 1:
         raise ValueError("Choose one photo for a single-photo preview.")
     if subject not in {"auto", "room", "object"}:
@@ -46,6 +51,7 @@ def reconstruct(
     photo_path = photos[0]
     try:
         with Image.open(photo_path) as opened:
+            focal_35mm = exif_focal_length_35mm(opened)
             photo = ImageOps.exif_transpose(opened).convert("RGB")
     except (OSError, Image.DecompressionBombError) as error:
         raise ValueError(f"Could not read {photo_path.name}. Choose a supported photo file.") from error
@@ -66,7 +72,16 @@ def reconstruct(
         raise ValueError("The photo did not provide usable depth. Try a clear, well-lit photo with more visible detail.")
     nearer = np.clip((depth - quantiles[0]) / (quantiles[1] - quantiles[0]), 0, 1)
     distance = 1 / (1 / _FAR_DEPTH + nearer * (1 / _NEAR_DEPTH - 1 / _FAR_DEPTH))
-    focal = width / (2 * math.tan(math.radians(_HFOV_DEGREES / 2)))
+    if focal_35mm is None:
+        focal = width / (2 * math.tan(math.radians(_HFOV_DEGREES / 2)))
+        hfov = _HFOV_DEGREES
+        calibration = "assumed horizontal field of view with centered principal point"
+        calibration_source = "assumed_horizontal_fov"
+    else:
+        focal = focal_pixels_from_35mm(focal_35mm, width, height)
+        hfov = math.degrees(2 * math.atan(width / (2 * focal)))
+        calibration = "EXIF 35 mm equivalent focal length with centered principal point"
+        calibration_source = "exif_focal_length_35mm"
 
     progress("Writing Gaussian splats", 0.72)
     workdir.mkdir(parents=True, exist_ok=True)
@@ -90,13 +105,16 @@ def reconstruct(
             "raster_size": [width, height],
             "source_size": list(photo.size),
             "inference_size": list(inference_size),
-            "horizontal_fov_degrees": _HFOV_DEGREES,
-            "camera_calibration": "assumed horizontal field of view with centered principal point",
+            "horizontal_fov_degrees": hfov,
+            "camera_calibration": calibration,
+            "camera_calibration_source": calibration_source,
             "distance_range": [_NEAR_DEPTH, _FAR_DEPTH],
             "distance_units": "arbitrary preview units",
             "suggested_lateral_movement": 0.06,
             "subject": subject,
         }
+        if focal_35mm is not None:
+            camera["focal_length_35mm"] = focal_35mm
         (staged / "camera.json").write_text(json.dumps(camera, indent=2) + "\n", encoding="utf-8")
         for name in ("scene.ply", "thumbnail.jpg", "camera.json"):
             (staged / name).replace(workdir / name)
@@ -152,29 +170,90 @@ def _resize_depth_axis(depth: np.ndarray, size: int, axis: int) -> np.ndarray:
     return np.moveaxis((samples * weights).sum(axis=-1), -1, axis)
 
 
+def _surface_gradient(distance: np.ndarray, axis: int, focal: float) -> np.ndarray:
+    """Estimate the local log-depth slope without following a foreground/background jump."""
+    steps = np.diff(np.log(distance), axis=axis)
+    before = np.pad(steps, [(1, 0) if i == axis else (0, 0) for i in range(2)])
+    after = np.pad(steps, [(0, 1) if i == axis else (0, 0) for i in range(2)])
+    one_sided = np.where(np.abs(before) < np.abs(after), before, after)
+    consistent = np.abs(before - after) * focal < 0.6
+    slope = np.where(consistent, (before + after) / 2, one_sided) * focal
+    # Depth predictors smooth silhouettes into depth ramps. Keep tangent extension bounded
+    # as a surface approaches grazing incidence, including inside these ramps.
+    return np.clip(slope, -2.5, 2.5)
+
+
+def _write_surface_covariance(
+    records: np.ndarray,
+    ray_x: np.ndarray,
+    ray_y: np.ndarray,
+    unit_per_pixel: np.ndarray,
+    slope_x: np.ndarray,
+    slope_y: np.ndarray,
+) -> None:
+    # J maps unit increments in image coordinates to increments on the unprojected surface.
+    # The world covariance is J J^T plus a small thickness along its normal. Projection
+    # at the source camera maps the two tangent axes back to the original pixel footprint.
+    ray = np.empty((*slope_x.shape, 3), dtype=np.float32)
+    ray[..., 0], ray[..., 1], ray[..., 2] = ray_x, ray_y[:, None], -1
+    du = ray * slope_x[..., None]
+    dv = ray * slope_y[..., None]
+    du[..., 0] += 1
+    dv[..., 1] += 1
+    normal = np.stack((slope_x, slope_y, 1 + ray_x * slope_x + ray_y[:, None] * slope_y), axis=-1)
+    area = np.linalg.norm(normal, axis=-1)
+    normal /= area[..., None]
+
+    # Diagonalize the 2×2 tangent Gram matrix. Its largest eigenvalue and the
+    # tangent area give both physical scales without subtracting near-equal
+    # eigenvalues on steep surfaces.
+    uu = np.sum(du * du, axis=-1)
+    vv = np.sum(dv * dv, axis=-1)
+    uv = np.sum(du * dv, axis=-1)
+    major = np.sqrt(0.5 * (uu + vv + np.hypot(uu - vv, 2 * uv)))
+    angle = 0.5 * np.arctan2(2 * uv, uu - vv)
+    tangent = (np.cos(angle)[..., None] * du + np.sin(angle)[..., None] * dv) / major[..., None]
+    axes = np.stack((tangent, np.cross(normal, tangent), normal), axis=-1)
+    records[..., 10] = np.log(_SURFACE_RADIUS * unit_per_pixel * major)
+    records[..., 11] = np.log(_SURFACE_RADIUS * unit_per_pixel * area / major)
+    records[..., 12] = np.log(_SURFACE_THICKNESS * unit_per_pixel)
+
+    # Covariance axes have no sign. Use equivalent axis sign flips to select
+    # the best-conditioned wxyz conversion (trace + 1 is at least 1).
+    diagonal = np.diagonal(axes, axis1=-2, axis2=-1)
+    signs = np.array([[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]], dtype=np.float32)
+    axes *= signs[np.argmax(diagonal @ signs.T, axis=-1)][..., None, :]
+    scalar = 0.5 * np.sqrt(1 + np.trace(axes, axis1=-2, axis2=-1))
+    divisor = 4 * scalar
+    records[..., 13] = scalar
+    records[..., 14] = (axes[..., 2, 1] - axes[..., 1, 2]) / divisor
+    records[..., 15] = (axes[..., 0, 2] - axes[..., 2, 0]) / divisor
+    records[..., 16] = (axes[..., 1, 0] - axes[..., 0, 1]) / divisor
+
+
 def _write_gaussian_ply(path: Path, color: Image.Image, distance: np.ndarray, focal: float) -> None:
+    distance = np.asarray(distance, dtype=np.float32)
     height, width = distance.shape
-    pixel_x = np.arange(width, dtype=np.float32) + 0.5 - width / 2
-    pixel_y = height / 2 - (np.arange(height, dtype=np.float32) + 0.5)
-    unit_per_pixel = distance / focal
-    dc = (np.asarray(color, dtype=np.float32) / 255 - 0.5) / _SH_DC
-
-    # Standard 3DGS PLY stores log scales, logit opacity, and a wxyz quaternion.
-    # Camera-aligned anisotropic splats are wide across the image and thin in depth.
-    records = np.zeros((height, width, len(_PLY_FIELDS)), dtype="<f4")
-    records[:, :, 0] = pixel_x * unit_per_pixel
-    records[:, :, 1] = pixel_y[:, None] * unit_per_pixel
-    records[:, :, 2] = -distance
-    records[:, :, 6:9] = dc
-    records[:, :, 9] = math.log(0.85 / 0.15)
-    records[:, :, 10:12] = np.log(0.62 * unit_per_pixel)[:, :, None]
-    records[:, :, 12] = np.log(0.14 * unit_per_pixel)
-    records[:, :, 13] = 1
-
+    ray_x = (np.arange(width, dtype=np.float32) + 0.5 - width / 2) / focal
+    ray_y = (height / 2 - (np.arange(height, dtype=np.float32) + 0.5)) / focal
+    slope_x = _surface_gradient(distance, axis=1, focal=focal)
+    slope_y = -_surface_gradient(distance, axis=0, focal=focal)
+    rgb = np.asarray(color)
     header = [
         "ply", "format binary_little_endian 1.0", f"element vertex {width * height}",
         *(f"property float {name}" for name in _PLY_FIELDS), "end_header", "",
     ]
     with path.open("wb") as stream:
         stream.write("\n".join(header).encode("ascii"))
-        records.tofile(stream)
+        # Bound covariance and PLY buffers even at the highest supported resolution.
+        for start in range(0, height, 32):
+            rows = slice(start, start + 32)
+            distances = distance[rows]
+            records = np.zeros((*distances.shape, len(_PLY_FIELDS)), dtype="<f4")
+            records[..., 0] = ray_x * distances
+            records[..., 1] = ray_y[rows, None] * distances
+            records[..., 2] = -distances
+            records[..., 6:9] = (rgb[rows].astype(np.float32) / 255 - 0.5) / _SH_DC
+            records[..., 9] = math.log(_SPLAT_OPACITY / (1 - _SPLAT_OPACITY))
+            _write_surface_covariance(records, ray_x, ray_y[rows], distances / focal, slope_x[rows], slope_y[rows])
+            records.tofile(stream)
