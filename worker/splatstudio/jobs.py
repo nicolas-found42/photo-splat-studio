@@ -240,6 +240,9 @@ class Jobs:
                 raise ValueError("This request ID belongs to a different media selection or settings.")
         return self.get(job_id)
 
+    def sources(self, raw_id: str) -> list[str]:
+        return read_payload(self.row(identifier(raw_id))["payload"])["media"]
+
     def get(self, raw_id: str) -> dict:
         job_id = identifier(raw_id)
         row = self.row(job_id)

@@ -108,6 +108,7 @@ class JobsTest(unittest.TestCase):
         self.assertNotIn("frame_count", finished)
         saved = json.loads(Jobs(self.root).row(job["id"])["payload"])
         self.assertEqual(saved["photos"], args["photos"])
+        self.assertEqual(self.call("sources", {"id": job["id"]})["media"], args["photos"])
         new_api = {key: value for key, value in args.items() if key != "photos"}
         self.assertEqual(self.call("submit", {**new_api, "media": args["photos"]})["job"], finished)
         for name in ("output_path", "thumbnail_path"):
@@ -138,6 +139,7 @@ class JobsTest(unittest.TestCase):
                 job = self.call("submit", args)["job"]
                 completed = self.until(job, lambda item: item["status"] in ("succeeded", "failed"))
                 self.assertEqual(completed["status"], "succeeded", completed)
+                self.assertEqual(self.call("sources", {"id": job["id"]})["media"], paths)
                 self.assertEqual(completed["input_mode"], mode)
                 self.assertEqual((completed["photo_count"], completed["video_count"]), counts)
                 self.assertEqual(completed["input_count"], len(paths))

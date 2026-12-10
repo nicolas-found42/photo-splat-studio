@@ -8,7 +8,9 @@ use std::{
 
 use serde_json::{json, Value};
 
-const ACTIONS: &[&str] = &["info", "health", "list", "submit", "get", "cancel", "retry"];
+const ACTIONS: &[&str] = &[
+    "info", "health", "list", "submit", "get", "cancel", "retry", "sources",
+];
 const WORKER_PROTOCOL: u64 = 1;
 const MAX_REQUEST_BYTES: usize = 1024 * 1024;
 const MAX_RESPONSE_BYTES: usize = 32 * 1024 * 1024;

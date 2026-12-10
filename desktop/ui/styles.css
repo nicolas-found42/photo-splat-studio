@@ -217,3 +217,8 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 20px; }
 @media (forced-colors: active) {
   .option input:checked + .option-body, .nav-button[aria-current="page"], .view-button[aria-pressed="true"], .job-row[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
+
+#replace-selection { max-width: min(27rem, calc(100% - 2rem)); padding: 1.4rem; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); }
+#replace-selection::backdrop { background: rgb(14 21 41 / 38%); }
+#replace-selection h2 { margin: 0; font-size: 1.15rem; }
+#replace-selection p { margin: .65rem 0 1.1rem; }

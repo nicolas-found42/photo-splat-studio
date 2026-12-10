@@ -111,7 +111,7 @@ function renderForm() {
   const photoCount = media.length - videoCount;
   const singlePhoto = photoCount === 1 && !videoCount;
   picker.disabled = loadingPicker || submitting;
-  submitButton.disabled = !media.length || submitting;
+  submitButton.disabled = !media.length || submitting || loadingPicker;
   get("media-count").textContent = mediaSummary(photoCount, videoCount);
   get("media-count").hidden = !media.length;
   get("picker-label").textContent = loadingPicker ? "Opening file picker…" : media.length ? "Add files" : "Choose files";
@@ -141,23 +141,37 @@ function renderForm() {
   }));
 }
 
-picker.addEventListener("click", async () => {
+async function addViews(job = null) {
+  if (loadingPicker || submitting) return;
   loadingPicker = true;
   renderForm();
   showNotice("");
   try {
     const picked = await desktop("pick_media");
     if (Array.isArray(picked) && picked.length) {
-      media = [...new Set([...media, ...picked.filter((path) => typeof path === "string" && path.length)])];
+      const original = job ? (await worker("sources", { id: job.id })).media : [];
+      const combined = new Set([...(job ? original : media), ...picked.filter((path) => typeof path === "string" && path.length)]);
+      if (job && media.some((path) => !combined.has(path))) {
+        const dialog = get("replace-selection");
+        dialog.returnValue = "keep";
+        const confirmed = new Promise((resolve) => dialog.addEventListener("close", () => resolve(dialog.returnValue === "replace"), { once: true }));
+        dialog.showModal();
+        if (!await confirmed) return;
+      }
+      if (job) composer.elements.quality.value = job.quality;
+      media = [...combined];
+      if (job) selectPage("studio");
     }
   } catch (error) {
     showNotice(errorText(error), true);
   } finally {
     loadingPicker = false;
     renderForm();
-    picker.focus();
+    if (page === "studio") picker.focus();
   }
-});
+}
+
+picker.addEventListener("click", () => addViews());
 
 composer.addEventListener("change", () => renderForm());
 composer.addEventListener("submit", async (event) => {
@@ -412,7 +426,7 @@ function renderJob(job) {
       }
     }
     description.append(element("p", "", isSinglePhotoJob(job)
-      ? "Limited-view preview. Start a new job with overlapping photos or a video that shows more sides."
+      ? "Limited-view preview. Add overlapping views to reconstruct more of the scene."
       : "Your splat is ready to inspect in Blender."));
     if (isVideoJob(job) && Number.isInteger(job.frame_count) && job.frame_count > 0) {
       description.append(element("p", "", "Selected " + countLabel(job.frame_count, "video frame") + " for camera matching."));
@@ -435,6 +449,10 @@ function renderJob(job) {
     const retry = actionButton(pendingJobs.has(job.id) ? "Retrying…" : "Retry", "retry", () => changeJob("retry", job), "primary");
     retry.disabled = pendingJobs.has(job.id);
     actions.append(retry);
+  }
+
+  if (["succeeded", "failed", "cancelled"].includes(job.status)) {
+    actions.append(actionButton("Add more views", "plus", () => addViews(job)));
   }
 
   if (Array.isArray(job.warnings) && job.warnings.length) {
