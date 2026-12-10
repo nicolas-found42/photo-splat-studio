@@ -48,10 +48,11 @@ class Guide(HTMLParser):
         self.entries = Counter()
         self.entry_anchors = {}
         self.entry = None
-        self.entry_concepts = set()
+        self.entry_concepts = {}
         self.headings = {}
         self.heading = None
         self.controls = []
+        self.moves = {}
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
@@ -65,13 +66,17 @@ class Guide(HTMLParser):
             self.entry_anchors[self.entry] = identifier
             self.heading = self.entry
             self.headings[self.entry] = ""
+        if "data-moved" in attrs:
+            if tag != "a" or not identifier or not attrs.get("href"):
+                raise SystemExit("Each old anchor needs a link to its new page")
+            self.moves[identifier] = attrs["href"]
         if "data-control" in attrs:
             self.controls.append((attrs["data-control"], attrs.get("href")))
         for key in ("href", "src", "poster"):
             if attrs.get(key):
                 self.links.append(attrs[key])
-        if self.entry and attrs.get("href", "").startswith("#learn-"):
-            self.entry_concepts.add(self.entry)
+        if self.entry and attrs.get("href"):
+            self.entry_concepts.setdefault(self.entry, []).append(attrs["href"])
 
     def handle_data(self, data):
         if self.heading:
@@ -84,39 +89,59 @@ class Guide(HTMLParser):
             self.entry = None
 
 
+def local_target(page, value, pages):
+    link = urlsplit(value)
+    if link.scheme or link.netloc:
+        return None
+    target = (page.parent / unquote(link.path)).resolve() if link.path else page
+    if target.is_dir():
+        target = target / "index.html"
+    fragment = unquote(link.fragment)
+    if not target.is_relative_to(SITE) or not target.is_file():
+        raise SystemExit(f"{page.relative_to(ROOT)}: missing local target {value}")
+    if fragment and target.suffix == ".html":
+        if target not in pages or fragment not in pages[target].ids:
+            raise SystemExit(f"{page.relative_to(ROOT)}: missing anchor {value}")
+    return target, fragment
+
+
 def check_links(pages):
     for page, guide in pages.items():
         for value in guide.links:
-            link = urlsplit(value)
-            if link.scheme or link.netloc:
-                continue
-            target = (page.parent / unquote(link.path)).resolve() if link.path else page
-            if target.is_dir():
-                target = target / "index.html"
-            if not target.is_relative_to(SITE) or not target.is_file():
-                raise SystemExit(f"{page.name}: missing local target {value}")
-            if link.fragment and target.suffix == ".html":
-                if target not in pages or unquote(link.fragment) not in pages[target].ids:
-                    raise SystemExit(f"{page.name}: missing anchor {value}")
+            local_target(page, value, pages)
+        for value in guide.moves.values():
+            dest = local_target(page, value, pages)
+            if dest is None or dest[0] not in pages or dest[1] in pages[dest[0]].moves:
+                raise SystemExit(f"{page.relative_to(ROOT)}: old links must go directly to a guide page: {value}")
+            if dest[0] == page:
+                raise SystemExit(f"{page.relative_to(ROOT)}: old links must lead to another page: {value}")
+
+    stylesheet = SITE / "styles.css"
+    for value in re.findall(r'url\("([^"]+)"\)', stylesheet.read_text(encoding="utf-8")):
+        local_target(stylesheet, value, pages)
 
 
-def verify_readme(guide):
-    readme = ROOT / "README.md"
-    pages_host = "nicolas-found42.github.io"
+def verify_markdown(name, pages):
+    source = ROOT / name
+    site_host = "nicolas-found42.github.io"
     site_prefix = "/photo-splat-studio/"
-    for value in re.findall(r"\]\(([^)]+)\)", readme.read_text(encoding="utf-8")):
+    for value in re.findall(r"\]\(([^)]+)\)", source.read_text(encoding="utf-8")):
         split = urlsplit(value)
-        if split.netloc == pages_host and split.path.startswith(site_prefix):
-            relative = unquote(split.path.removeprefix(site_prefix))
-            target = SITE / (relative or "index.html")
-            if not target.is_file() or (split.fragment and unquote(split.fragment) not in guide.ids):
-                raise SystemExit(f"README: missing guide target {value}")
+        if split.netloc == site_host and split.path.startswith(site_prefix):
+            relative = split.path.removeprefix(site_prefix) or "index.html"
+            site_url = relative + (f"#{split.fragment}" if split.fragment else "")
+            local_target(SITE / "index.html", site_url, pages)
         elif not split.scheme and not split.netloc and split.path:
             if not (ROOT / unquote(split.path)).is_file():
-                raise SystemExit(f"README: missing local file {value}")
+                raise SystemExit(f"{name}: missing file {value}")
 
 
-def verify_interface(guide):
+def verify_interface(pages):
+    reference = SITE / "reference/index.html"
+    learn = SITE / "learn/index.html"
+    guide = pages[reference]
+    if any(page != reference and parsed.entries for page, parsed in pages.items()):
+        raise SystemExit("Control entries must be on the Reference page")
     desktop_sources = ["desktop/ui/index.html", "desktop/ui/app.js"]
     sources = [
         (DESKTOP, "\n".join((ROOT / path).read_text() for path in desktop_sources)),
@@ -146,14 +171,18 @@ def verify_interface(guide):
             raise SystemExit(f"{entry}: Reference heading should use {expected_labels}, found {found}")
     if guide.entries != Counter(expected.keys()):
         raise SystemExit(f"Reference entries must match the shipped control inventory: {guide.entries}")
-    if set(expected) != guide.entry_concepts:
-        raise SystemExit("Every Reference entry must link to a Learn concept")
+    for entry in expected:
+        links = guide.entry_concepts.get(entry, [])
+        targets = [local_target(reference, url, pages) for url in links]
+        if not any(target and target[0] == learn and target[1].startswith("learn-") for target in targets):
+            raise SystemExit(f"{entry}: link this entry to a Learn concept")
     for entry, anchor in guide.entry_anchors.items():
         if entry != anchor:
             raise SystemExit(f"{entry}: the Reference anchor must use its stable ID")
-    for entry, target in guide.controls:
-        if entry not in expected or target != f"#{entry}":
-            raise SystemExit(f"Invalid Reference link: {entry} -> {target}")
+    for page, parsed in pages.items():
+        for entry, target in parsed.controls:
+            if entry not in expected or not target or local_target(page, target, pages) != (reference, entry):
+                raise SystemExit(f"{page.relative_to(ROOT)}: invalid Reference link: {entry} -> {target}")
 
 
 def main():
@@ -164,23 +193,24 @@ def main():
 
     pages = {}
     urls = []
-    for page in sorted(SITE.glob("*.html")):
+    for page in sorted(SITE.rglob("*.html")):
         guide = Guide()
         guide.feed(page.read_text(encoding="utf-8"))
         duplicates = [anchor for anchor, count in guide.ids.items() if count > 1]
         if duplicates:
             raise SystemExit(f"{page.name}: duplicate IDs {duplicates}")
         pages[page] = guide
-        url = "/" if page.name == "index.html" else f"/{page.name}"
+        url = "/" + page.relative_to(SITE).as_posix()
+        if page.name == "index.html":
+            url = url.removesuffix("index.html")
         urls.extend([url, *(f"{url}#{anchor}" for anchor in sorted(guide.ids))])
 
     check_links(pages)
-    verify_interface(pages[SITE / "index.html"])
-    verify_readme(pages[SITE / "index.html"])
+    verify_interface(pages)
+    verify_markdown("README.md", pages)
+    verify_markdown("GLOSSARY.md", pages)
     inventory = "\n".join(urls) + "\n"
-    if args.record_urls:
-        URLS.write_text(inventory, encoding="utf-8")
-    elif URLS.read_text(encoding="utf-8") != inventory:
+    if not args.record_urls and URLS.read_text(encoding="utf-8") != inventory:
         raise SystemExit("Update docs/site/urls.txt after preserving previous URLs and anchor aliases")
 
     if args.previous and args.previous != "0" * 40:
@@ -196,7 +226,9 @@ def main():
             removed = set(previous.splitlines()) - set(urls)
             if removed:
                 raise SystemExit(f"Previous URLs need redirects or anchor aliases: {sorted(removed)}")
-    print(f"Checked {len(urls)} URLs and anchors, {len(pages)} page, and {len(DESKTOP | BLENDER)} control entries")
+    if args.record_urls:
+        URLS.write_text(inventory, encoding="utf-8")
+    print(f"Checked {len(urls)} URLs and anchors, {len(pages)} pages, and {len(DESKTOP | BLENDER)} control entries")
 
 
 if __name__ == "__main__":

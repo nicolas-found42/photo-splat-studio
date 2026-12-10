@@ -2,11 +2,11 @@
 
 Turn photos or a video into a **Gaussian splat** you can open in Blender. Think of a splat as a 3D photograph built from many small, soft shapes. Start with one photo for a preview. Add overlapping angles to cover more of the scene. Studio processes your files on your computer.
 
-**[Download Photo Splat Studio](https://github.com/nicolas-found42/photo-splat-studio/releases/latest)** · **[Read the illustrated guide](https://nicolas-found42.github.io/photo-splat-studio/)** · **[Watch the annotated walkthrough](https://nicolas-found42.github.io/photo-splat-studio/#walkthrough)**
+**[Download Photo Splat Studio](https://github.com/nicolas-found42/photo-splat-studio/releases/latest)** · **[Read the illustrated guide](https://nicolas-found42.github.io/photo-splat-studio/)** · **[Watch the annotated walkthrough](https://nicolas-found42.github.io/photo-splat-studio/watch/)**
 
-[![Play the annotated walkthrough covering Studio, video import, History, and the Blender sidebar](docs/site/media/walkthrough-poster.webp)](https://nicolas-found42.github.io/photo-splat-studio/#walkthrough)
+[![Play the annotated walkthrough covering Studio, video import, History, and the Blender sidebar](docs/site/media/walkthrough-poster.webp)](https://nicolas-found42.github.io/photo-splat-studio/watch/)
 
-The walkthrough uses the released app and Blender in isolated headless sessions. It includes on-screen instructions, chapters, and a transcript. [Download the MP4](https://nicolas-found42.github.io/photo-splat-studio/media/walkthrough.mp4) · [Read the transcript](https://nicolas-found42.github.io/photo-splat-studio/#transcript)
+The video shows Studio and Blender. Use the chapters to find a step. [Download the MP4](https://nicolas-found42.github.io/photo-splat-studio/media/walkthrough.mp4)
 
 ## Install
 
@@ -16,7 +16,7 @@ The walkthrough uses the released app and Blender in isolated headless sessions.
 | Apple Silicon Mac | `photo-splat-studio-macos-arm64.dmg` | Open the disk image. Drag **Photo Splat Studio** into Applications and launch it. |
 | Ubuntu 24.04 x64 | `photo-splat-studio-linux-x64.deb` | Open the package in your software installer. |
 
-Install Blender **5.3.1 or later** to see the finished splat. Studio includes its local model and worker. One-photo previews use the CPU. Training from photos or video uses Metal on Apple Silicon or a compatible Vulkan driver on Windows and Linux. [Download Blender](https://www.blender.org/download/) · [Installation guide](https://nicolas-found42.github.io/photo-splat-studio/#start-desktop)
+Install Blender **5.3.1 or later** to see the finished splat. Studio includes its local model and worker. One-photo previews use the CPU. Training from photos or video uses Metal on Apple Silicon or a compatible Vulkan driver on Windows and Linux. [Download Blender](https://www.blender.org/download/) · [Installation guide](https://nicolas-found42.github.io/photo-splat-studio/start/)
 
 The Windows installer is unsigned and the Mac app uses an ad-hoc signature. If your system displays a publisher message, you can compare the file with the [release checksums](https://github.com/nicolas-found42/photo-splat-studio/releases/latest/download/SHA256SUMS.txt).
 
@@ -33,17 +33,17 @@ The Windows installer is unsigned and the Mac app uses an ad-hoc signature. If y
 
 In **History**, select the finished preview and click **Add more views**. Pick the other bowl photos. Studio puts the original photo and the new ones in the draft. Click **Create splat** to submit a new job. The first preview stays in History.
 
-Camera coverage matters more than file count. Move around the scene while keeping recognizable details in neighboring images. Try to photograph each side you want to see. [Guide to adding views](https://nicolas-found42.github.io/photo-splat-studio/#guide-add-views)
+Camera coverage matters more than file count. Move around the scene while keeping recognizable details in neighboring images. Try to photograph each side you want to see. [Guide to adding views](https://nicolas-found42.github.io/photo-splat-studio/guides/#guide-add-views)
 
 ![A finished preview in History with the Open in Blender, Show output, and Add more views actions](docs/site/media/history.webp)
 
 ### Use a video
 
-In History, click **New splat**, then use **Choose files** to select a video. Add still photos in the same draft if they show overlapping parts of that same scene. Click **Create splat**. Studio selects video frames, estimates cameras, and trains a splat. The completed job shows the selected frame count. [Download the plant sample](https://github.com/nicolas-found42/photo-splat-studio/releases/latest/download/Sample-Video-Plant.zip) · [Video guide](https://nicolas-found42.github.io/photo-splat-studio/#guide-video)
+In History, click **New splat**, then use **Choose files** to select a video. Add still photos in the same draft if they show overlapping parts of that same scene. Click **Create splat**. Studio selects video frames, estimates cameras, and trains a splat. The completed job shows the selected frame count. [Download the plant sample](https://github.com/nicolas-found42/photo-splat-studio/releases/latest/download/Sample-Video-Plant.zip) · [Video guide](https://nicolas-found42.github.io/photo-splat-studio/guides/#guide-video)
 
 ### Check progress or fix a job
 
-Open **History** and select a row for its progress, warnings, and actions. **Cancel job** stops a queued or running job. **Retry** reuses the same inputs after a temporary problem. To improve a capture error, add overlapping views. For an unreadable file, export a fresh copy in a supported format and start with that copy. [Troubleshooting guide](https://nicolas-found42.github.io/photo-splat-studio/#guide-recover)
+Open **History** and select a row for its progress, warnings, and actions. **Cancel job** stops a queued or running job. **Retry** reuses the same inputs after a temporary problem. To improve a capture error, add overlapping views. For an unreadable file, export a fresh copy in a supported format and start with that copy. [Troubleshooting guide](https://nicolas-found42.github.io/photo-splat-studio/guides/#guide-recover)
 
 ## Work inside Blender
 
@@ -54,14 +54,14 @@ Open **History** and select a row for its progress, warnings, and actions. **Can
 
 ![The Splat Studio sidebar inside Blender](docs/site/media/blender-sidebar.webp)
 
-The desktop **Open in Blender** button also works with a standard Blender installation. [Blender quick start](https://nicolas-found42.github.io/photo-splat-studio/#start-blender)
+The desktop **Open in Blender** button also works with a standard Blender installation. [Blender quick start](https://nicolas-found42.github.io/photo-splat-studio/blender/)
 
 ## Capture your own scene
 
 - **Photos.** Move the camera between shots. Keep objects still and preserve overlap. Use light and visible texture where possible.
 - **Video.** Walk steadily. Keep the same lens, avoid zooming, and take a shorter clip that covers the area you want to reconstruct.
 - **Quality.** Start with **Standard**. Try **High** after you have a set of images that registers well. Check the job’s warnings before adjusting quality.
-- **Formats.** Check the list before choosing media. Export HEIC and RAW stills as JPEG. [Format and clip limits](https://nicolas-found42.github.io/photo-splat-studio/#formats)
+- **Formats.** Check the list before choosing media. Export HEIC and RAW stills as JPEG. [Format and clip limits](https://nicolas-found42.github.io/photo-splat-studio/reference/#formats)
 
 ## Develop on a Mac
 

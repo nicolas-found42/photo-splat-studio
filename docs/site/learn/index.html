@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn what a splat contains and how to get coverage.">
+  <title>Learn · Photo Splat Studio</title>
+  <link rel="icon" href="../media/icon.png" type="image/png">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="../"><img src="../media/icon.png" alt="" width="36" height="36"> Photo Splat Studio</a>
+      <nav aria-label="Guide">
+        <a href="../start/">Quick start</a>
+        <a href="../learn/" aria-current="page">Learn</a>
+        <a href="../guides/">Guides</a>
+        <a href="../reference/">Reference</a>
+        <a href="../watch/">Video</a>
+      </nav>
+      <a class="download" aria-label="Download Studio" href="https://github.com/nicolas-found42/photo-splat-studio/releases/latest">Download</a>
+    </div>
+  </header>
+  <main id="content" tabindex="-1">
+<div class="wrap page-head" id="learn">
+      <p class="eyebrow">Learn</p>
+      <h1>What can you make?</h1>
+      <p class="lede">A single photo gives you a place to start. More views can show more of the scene.</p>
+    </div>
+    <div class="wrap reading">
+      <section class="block" id="learn-preview">
+        <h2>Why does the preview have gaps?</h2>
+        <p>A Gaussian splat uses small 3D shapes to show a scene. Each shape has color. Together, the shapes form the image you see.</p>
+        <p>One photo shows one side of a scene. Studio estimates depth from that photo and makes a preview. Start at the original view. A large change in view can show gaps where the photo gives Studio no information.</p>
+        <p>Try <a data-control="create-preview" href="../reference/#create-preview">Create preview</a> with the <a href="../start/">desktop quick start</a>.</p>
+      </section>
+      <section class="block" id="learn-capture">
+        <h2>How can you see more of the scene?</h2>
+        <p>A capture is the set of photos and videos you give Studio for one scene. A view shows that scene from one camera position and direction. Take photos from different positions. Keep some of the same details in photos from nearby positions. Studio matches these details to find the camera positions. A video can also give Studio views from different positions.</p>
+        <p>For example, move around a bowl and keep its edge in view. A turn in place or a change in zoom gives Studio too little depth information. Keep the scene still as you move.</p>
+        <p>Use <a data-control="create-splat" href="../reference/#create-splat">Create splat</a> after you <a href="../guides/#guide-add-views">add photos</a> or <a href="../guides/#guide-video">choose a video</a>.</p>
+      </section>
+      <section class="block" id="learn-jobs">
+        <h2>Where are your files and results?</h2>
+        <p>A draft is the selection of files and quality before you start. When you start work on the draft, Studio creates a job. <a data-control="history" href="../reference/#history">History</a> lists these jobs. Blender reads the same job library.</p>
+        <p><a data-control="quality" href="../reference/#quality">Quality</a> sets how much work Studio does. More views can show parts of a scene that your current files do not show.</p>
+        <p>A complete job has a Gaussian <code>.ply</code> file. A Blender project uses a <code>.blend</code> file and can include the splat, cameras, and edits. <a href="../guides/#guide-open-export">Find and save the result</a>.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap footer">
+    <a href="../">Photo Splat Studio</a>
+    <a href="https://github.com/nicolas-found42/photo-splat-studio">GitHub</a>
+    <a href="https://github.com/nicolas-found42/photo-splat-studio/blob/main/docs/research/quality-from-one-or-more-views.md">Quality tests</a>
+    <a href="../media/credits.txt">Credits</a>
+  </footer>
+</body>
+</html>
