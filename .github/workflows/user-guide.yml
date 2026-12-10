@@ -1,0 +1,55 @@
+name: GitHub Pages guide
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:
+  group: user-guide-${{ github.ref }}
+  queue: max
+
+jobs:
+  check:
+    name: Validate the user guide
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check links, anchors, and reference entries
+        env:
+          PREVIOUS_COMMIT: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 tools/check_user_guide.py --previous "$PREVIOUS_COMMIT"
+      - name: Verify the encoded walkthrough
+        run: |
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,duration -of json docs/site/media/walkthrough.mp4 | python3 -c 'import json,sys; s=json.load(sys.stdin)["streams"][0]; assert s["codec_name"]=="h264" and s["width"] >= 1200 and s["height"] >= 720 and float(s["duration"]) >= 60'
+      - name: Set up GitHub Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Upload the guide
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: docs/site
+
+  deploy:
+    name: Deploy the user guide from main
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: publish
