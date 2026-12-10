@@ -40,7 +40,7 @@ Two overlapping photos can also produce a limited reconstruction when the camera
 ## Capture your own subject
 
 - **Object.** Keep the subject still and move around it. Keep recognizable details in neighboring shots, take a second ring at a different height, and include the back if you want to see it. The worker also reconstructs visible surroundings.
-- **Room.** Use the normal 1× lens, keep it fixed, and walk through the room with the camera facing overlapping details. Include doorframes, textured furnishings and corners. Turning in place gives little information about depth. Blank walls, reflective surfaces and moving people often leave gaps. Export rectilinear views before submitting fisheye captures. [See a reconstructed lounge in Blender](docs/research/results/README.md#room-through-the-product-worker)
+- **Room.** Use the normal 1× lens, keep it fixed, and walk through the room with the camera facing overlapping details. Include doorframes, textured furnishings and corners. Turning in place gives little information about depth. Blank walls, reflective surfaces and moving people often leave gaps. Export a perspective view before submitting fisheye or 360° panoramic captures. [See a reconstructed lounge in Blender](docs/research/results/README.md#room-through-the-product-worker)
 - **Photos.** Start with JPEG, PNG, WebP, TIFF, or BMP. Export HEIC, RAW and unsupported formats as JPEG. Keep the original files in place until the job finishes. Multiple crops of one exposure cannot supply the missing viewpoints.
 - **Quality.** Start with Standard to inspect coverage. High spends more time on the selected capture. Missing geometry usually benefits more from additional viewpoints. The [held-out room and object comparisons](docs/research/results/README.md) show this difference.
 
@@ -58,6 +58,8 @@ npm run --prefix desktop tauri -- build --bundles app
 ```
 
 On a source checkout, run the worker regression tests with `PYTHONPATH=worker python -m unittest discover -s worker/tests -v`. Packaged previews and real Blender imports have separate integration checks. See the [native workflow](.github/workflows/native-packages.yml), [engine and platform research](docs/research/photo-to-gaussian-splats.md), [measurements](docs/research/evidence.json), and [dependency notices](licenses/THIRD-PARTY-NOTICES.txt).
+
+The [Hugging Face developer study](docs/research/hugging-face-for-photo-splat-studio.md) includes an orbitable public example, depth calibration fixtures, and an offline test on refractive objects.
 
 ## License
 
