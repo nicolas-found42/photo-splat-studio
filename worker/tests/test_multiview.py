@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from contextlib import closing
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
@@ -28,6 +29,9 @@ class SparseModel:
     def reg_image_ids(self):
         return self.images
 
+    def image(self, image_id):
+        return SimpleNamespace(name=f"view_{image_id}.jpg")
+
     def compute_mean_reprojection_error(self):
         return 0.24
 
@@ -49,7 +53,7 @@ class MultiViewTests(unittest.TestCase):
             jpeg_free_pixels.save(path)
         output = self.root / "output"
         with patch.object(pycolmap, "extract_features") as extract:
-            with self.assertRaisesRegex(RuntimeError, "at least three distinct views"):
+            with self.assertRaisesRegex(RuntimeError, "at least two distinct views"):
                 multiview.reconstruct(
                     inputs, "object", "standard", output, lambda *_: None
                 )
@@ -90,6 +94,61 @@ class MultiViewTests(unittest.TestCase):
             )
         extract.assert_not_called()
         self.assertFalse((self.root / "scene.ply").exists())
+
+    def test_duplicate_among_three_photos_preserves_two_distinct_views(self):
+        first, second, duplicate = (self.root / f"{index}.png" for index in range(3))
+        Image.new("RGB", (16, 20), "red").save(first)
+        Image.new("RGB", (16, 20), "blue").save(second)
+        duplicate.write_bytes(first.read_bytes())
+        brush = self.root / "brush"
+        brush.touch()
+        with (
+            patch.object(multiview, "asset", return_value=brush),
+            patch.object(
+                multiview, "_register", side_effect=RuntimeError("reached")
+            ) as register,
+            self.assertRaisesRegex(RuntimeError, "reached"),
+        ):
+            multiview.reconstruct(
+                [first, second, duplicate],
+                "auto",
+                "standard",
+                self.root,
+                lambda *_: None,
+            )
+        self.assertTrue(register.call_args.args[5])
+        self.assertEqual(len(register.call_args.args[1]), 2)
+
+    def test_unregistered_still_falls_back_to_verified_pair(self):
+        images = self.root / "images"
+        images.mkdir()
+        pair = SparseModel((1, 2), 120)
+        stages = []
+        with (
+            patch.object(pycolmap, "extract_features"),
+            patch.object(pycolmap, "match_exhaustive") as match,
+            patch.object(
+                pycolmap, "incremental_mapping", side_effect=[{}, {0: pair}]
+            ) as map_model,
+            patch.object(multiview, "_geometric_pairs", return_value=[(1, 2)]),
+            patch.object(multiview, "_seed_depth_ratio", return_value=0.2),
+        ):
+            result = multiview._register(
+                images,
+                {},
+                False,
+                multiview.PRESETS["standard"],
+                2,
+                False,
+                lambda stage, _: stages.append(stage),
+            )
+        match.assert_called_once()
+        self.assertEqual(result.names, {"view_1.jpg", "view_2.jpg"})
+        self.assertEqual(result.model_path, self.root / "sparse-pair" / "0")
+        self.assertIn("Checking smaller connected view sets", stages)
+        self.assertFalse(
+            map_model.call_args.kwargs["options"].triangulation.ignore_two_view_tracks
+        )
 
     def test_two_view_mapping_retains_two_view_tracks_without_structureless_fallback(
         self,
@@ -360,6 +419,28 @@ class MultiViewTests(unittest.TestCase):
         self.assertEqual(callbacks[0][0], "Training Gaussian splat")
         self.assertGreater(callbacks[0][1], 0.42)
         self.assertLess(callbacks[0][1], 0.93)
+        self.assertNotIn("--growth-select-fraction", start.call_args.args[0])
+
+    def test_dense_photo_training_passes_measured_refinement_parameters(self):
+        preset = dataclasses.replace(
+            multiview.PRESETS["standard"], dense_refinement=True
+        )
+        with patch.object(multiview.subprocess, "Popen") as start:
+            brush = start.return_value.__enter__.return_value
+            brush.stdout = []
+            brush.wait.return_value = 0
+            multiview._train(
+                self.root / "brush",
+                self.root / "posed",
+                self.root,
+                preset,
+                self.root / "brush.log",
+                lambda *_: None,
+            )
+        command = start.call_args.args[0]
+        self.assertEqual(
+            command[-2:], ["--growth-select-fraction", "0.12"]
+        )
 
     def test_camera_metadata_uses_the_same_normalized_world_as_the_splat(self):
         model = pycolmap.Reconstruction()

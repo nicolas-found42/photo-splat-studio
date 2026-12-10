@@ -14,7 +14,7 @@ import sys
 import tempfile
 from collections.abc import Callable
 from contextlib import closing
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from itertools import islice, pairwise
 from pathlib import Path
 
@@ -31,6 +31,7 @@ class TrainingPreset:
     resolution: int
     steps: int
     max_splats: int
+    dense_refinement: bool = False
 
 
 PRESETS = {
@@ -38,9 +39,11 @@ PRESETS = {
     "high": TrainingPreset(resolution=1600, steps=12_000, max_splats=1_000_000),
 }
 
-# Retain the established minimum for captures with three or more input photos.
 MIN_VIEWS = 3
 PAIR_VIEWS = 2
+# The measured well-covered bowl registered 40 cameras. Keep the baseline
+# growth rate for sparse captures, where additional splits can amplify errors.
+DENSE_REFINEMENT_MIN_VIEWS = 40
 VIDEO_FRAME_BUDGET = {"standard": 48, "high": 80}
 DENSE_VIDEO_FRAME_BUDGET = 80
 MIN_POINTS = 30
@@ -343,10 +346,7 @@ def _register(
     two_view: bool,
     progress: Callable[[str, float], None],
 ) -> _Registration:
-    minimum_views = PAIR_VIEWS if two_view else MIN_VIEWS
     database = image_dir.parent / "registration.db"
-    sparse = image_dir.parent / "sparse"
-    sparse.mkdir()
     progress("Registering cameras", 0.08)
     if has_clips:
         _extract_features(database, image_dir, staged, preset.resolution, threads)
@@ -375,35 +375,51 @@ def _register(
             "No overlapping views could be matched. Capture distinct, overlapping views of the same scene with visible texture."
         )
     progress("Registering cameras", 0.32)
-    models = pycolmap.incremental_mapping(
-        database,
-        image_dir,
-        sparse,
-        options=_mapping_options(threads, two_view),
-    )
-    if not models:
-        if two_view:
-            raise RuntimeError(NO_DEPTH_ERROR)
-        raise RuntimeError(
-            "No coherent camera reconstruction was found. "
-            "Capture the same static scene from more overlapping camera positions."
+    # A still capture can contain a valid overlapping pair alongside other
+    # photos. Reuse verified matches and apply the established two-view gate.
+    attempts = (two_view,) if has_clips or two_view else (False, True)
+    first_error = None
+    for index, pair_mode in enumerate(attempts):
+        if index:
+            progress("Checking smaller connected view sets", 0.34)
+        sparse = image_dir.parent / ("sparse-pair" if index else "sparse")
+        sparse.mkdir()
+        minimum_views = PAIR_VIEWS if pair_mode else MIN_VIEWS
+        models = pycolmap.incremental_mapping(
+            database,
+            image_dir,
+            sparse,
+            options=_mapping_options(threads, pair_mode),
         )
-
-    model_id, model, supported_pairs, depth_ratio = _choose_component(
-        models, pairs, minimum_views
-    )
-    registered = tuple(model.image(image_id) for image_id in model.reg_image_ids())
-    return _Registration(
-        image_dir,
-        staged,
-        sparse / str(model_id),
-        model,
-        supported_pairs,
-        depth_ratio,
-        len(models),
-        registered,
-        frozenset(image.name for image in registered),
-    )
+        try:
+            if not models:
+                if pair_mode:
+                    raise RuntimeError(NO_DEPTH_ERROR)
+                raise RuntimeError(
+                    "No coherent camera reconstruction was found. "
+                    "Capture the same static scene from more overlapping camera positions."
+                )
+            model_id, model, supported_pairs, depth_ratio = _choose_component(
+                models, pairs, minimum_views
+            )
+        except RuntimeError as error:
+            if first_error is None:
+                first_error = error
+            continue
+        registered = tuple(model.image(image_id) for image_id in model.reg_image_ids())
+        return _Registration(
+            image_dir,
+            staged,
+            sparse / str(model_id),
+            model,
+            supported_pairs,
+            depth_ratio,
+            len(models),
+            registered,
+            frozenset(image.name for image in registered),
+        )
+    assert first_error is not None
+    raise first_error
 
 
 @dataclass(frozen=True)
@@ -692,6 +708,8 @@ def _train(
         "--export-name",
         "scene.ply",
     ]
+    if preset.dense_refinement:
+        command.extend(("--growth-select-fraction", "0.12"))
     # Brush inherits the worker's process group so an app cancellation stops
     # both processes. Also stop the child for an interrupt handled here.
     with log_path.open("wb", buffering=0) as log, _launch_brush(command, run) as brush:
@@ -812,15 +830,14 @@ def reconstruct(
                 raise RuntimeError(
                     "The video has too few distinct views. Record the same static scene from different, overlapping positions."
                 )
-        two_view = (len(staged) if clips else len(stills)) == PAIR_VIEWS
-        minimum_views = PAIR_VIEWS if two_view else MIN_VIEWS
-        if len(staged) < minimum_views:
-            if two_view:
+        two_view = len(staged) == PAIR_VIEWS
+        if len(staged) < PAIR_VIEWS:
+            if len(stills) == PAIR_VIEWS:
                 raise RuntimeError(
                     "These photos show the same view. Take two overlapping photos from different positions."
                 )
             raise RuntimeError(
-                "Multi-photo reconstruction requires at least three distinct views."
+                "Multi-photo reconstruction requires at least two distinct views."
             )
         if duplicates:
             warnings.append(f"Skipped {len(duplicates)} duplicate input photo(s).")
@@ -904,6 +921,12 @@ def reconstruct(
         )
         progress("Registering cameras", 0.42)
 
+        if (
+            not clips
+            and quality == "standard"
+            and len(registered) >= DENSE_REFINEMENT_MIN_VIEWS
+        ):
+            preset = replace(preset, dense_refinement=True)
         progress("Training Gaussian splat", 0.42)
         export = _train(executable, posed, run, preset, workdir / "brush.log", progress)
         progress("Training Gaussian splat", 0.93)
