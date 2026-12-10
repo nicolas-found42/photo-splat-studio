@@ -129,6 +129,7 @@ def _stage_video_views(
     progress: Callable[[str, float], None],
     *,
     frame_budget: int | None = None,
+    clip_indices: list[int] | None = None,
 ) -> dict:
     if len(clips) > video.MAX_CLIPS:
         raise RuntimeError(
@@ -144,6 +145,7 @@ def _stage_video_views(
     sample_size = max(1600, PRESETS[quality].resolution)
     progress("Sampling video frames", 0.04)
     for index, clip in enumerate(clips):
+        clip_index = index if clip_indices is None else clip_indices[index]
         with tempfile.TemporaryDirectory(prefix="clip-", dir=images.parent) as folder:
             sample = video.sample_video(
                 clip,
@@ -160,7 +162,7 @@ def _stage_video_views(
                 name = f"view_{len(staged):05d}.jpg"
                 os.replace(frame.path, images / name)
                 signatures.append(signature)
-                staged[name] = _ViewSource(clip, frame, index)
+                staged[name] = _ViewSource(clip, frame, clip_index)
                 record = asdict(frame)
                 del record["path"]
                 kept.append(record)
@@ -168,7 +170,7 @@ def _stage_video_views(
             metadata.append(
                 {
                     "filename": clip.name,
-                    "clip_index": index,
+                    "clip_index": clip_index,
                     "duration_seconds": sample.duration_seconds,
                     "decoded_frames": sample.decoded_frames,
                     "analyzed_frames": sample.analyzed_frames,
@@ -477,7 +479,10 @@ def _recover_video_coverage(
     progress: Callable[[str, float], None],
 ) -> tuple[_Registration, dict, str | None]:
     initial_coverage = _clip_coverage(first, len(clips))
-    if not any(clip.fragmented for clip in initial_coverage):
+    fragmented = [
+        index for index, clip in enumerate(initial_coverage) if clip.fragmented
+    ]
+    if not fragmented:
         return first, receipt, None
 
     initial_receipt = {
@@ -489,29 +494,44 @@ def _recover_video_coverage(
     chosen, selected_receipt = first, initial_receipt
     dense_directory = first.image_dir.parent / "dense"
     dense_images = dense_directory / "images"
-    dense_images.mkdir(parents=True)
-    dense_staged = {
-        name: source for name, source in first.staged.items() if source.frame is None
-    }
-    first_stills = first.names & dense_staged.keys()
+    dense_staged = {}
+    first_stills = {name for name in first.names if first.staged[name].frame is None}
+    retained_clips = [
+        entry for entry in receipt["videos"] if entry["clip_index"] not in fragmented
+    ]
+    retained_count = sum(entry["selected_frames"] for entry in retained_clips)
 
     def retry_progress(_stage: str, fraction: float) -> None:
         progress("Improving video coverage", 0.32 + min(fraction, 0.32) * 0.25)
 
     retry_progress("", 0.0)
     try:
-        # Preserve still pixels/identities and keep both pose runs isolated.
-        for name in dense_staged:
-            shutil.copyfile(first.image_dir / name, dense_images / name)
+        # Keep unchanged clips and stills byte-for-byte, and spend the
+        # remaining frame budget on the fragmented clips only.
+        dense_images.mkdir(parents=True)
+        for name, source in first.staged.items():
+            if source.clip_index in fragmented:
+                continue
+            staged_name = (
+                name if source.frame is None else f"view_{len(dense_staged):05d}.jpg"
+            )
+            shutil.copyfile(first.image_dir / name, dense_images / staged_name)
+            dense_staged[staged_name] = source
         dense_receipt = _stage_video_views(
-            clips,
+            [clips[index] for index in fragmented],
             dense_images,
             dense_staged,
             dense_directory,
             "standard",
             retry_progress,
-            frame_budget=DENSE_VIDEO_FRAME_BUDGET,
+            frame_budget=DENSE_VIDEO_FRAME_BUDGET - retained_count,
+            clip_indices=fragmented,
         )
+        dense_receipt["videos"] = sorted(
+            [*retained_clips, *dense_receipt["videos"]],
+            key=lambda entry: entry["clip_index"],
+        )
+        dense_receipt["frame_count"] += retained_count
         _write_receipt(workdir / "video-sampling-retry.json", dense_receipt)
         dense = _register(
             dense_images,

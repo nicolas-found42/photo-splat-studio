@@ -120,7 +120,7 @@ class VideoTests(unittest.TestCase):
         with (
             patch.object(multiview, "asset", return_value=brush),
             patch.object(multiview, "_train") as train,
-            self.assertRaisesRegex(RuntimeError, r"Capture .*overlapping views .*visible texture"),
+            self.assertRaisesRegex(RuntimeError, r"Capture (?:distinct, )?overlapping views"),
         ):
             multiview.reconstruct(
                 [clip], "auto", "standard", output, lambda *_: None

@@ -179,7 +179,7 @@ def stage_licenses(destination: Path) -> None:
     for package in NOTICE_PACKAGES:
         wheel = importlib.metadata.distribution(package)
         for item in wheel.files or ():
-            if ".." in item.parts or not any(word in item.name.lower() for word in ("license", "notice", "copying")):
+            if ".." in item.parts or not any(word in item.name.lower() for word in ("license", "notice", "copying", "authors")):
                 continue
             if item.suffix.lower() not in {"", ".apache", ".bsd", ".md", ".rst", ".txt"}:
                 continue

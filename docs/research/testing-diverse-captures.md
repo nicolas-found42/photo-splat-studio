@@ -15,6 +15,12 @@ Studio decides how to process a capture from its files and the geometry of their
 
 We downloaded three of the individual uCO3D RGB MP4s with the HF CLI and exercised the product frame selector on them. It decoded 268, 356 and 352 frames, including a portrait 1080×1920 sequence, and retained 48 viewpoints from each. These figures measure decoding and selection. We also downloaded the anise sample and confirmed that its 16 PNGs are 512×512 and match 16 camera entries in its delivered transform file. [File digests and observed dimensions](results/hub-media-fixtures.json)
 
+## Outdoor tree and moving-camera results
+
+Studio accepted the outdoor tree without a subject label. We held out every tenth photograph, oriented the inputs and reduced the long edge to 960 pixels. In a 56-photo subset across the capture, only 11 cameras registered. The job exported 4,282 splats in 185 seconds on the Mac. Four of the 20 held-out cameras could be independently localized and rendered in Blender, with mean PSNR 13.47 dB for those four. The trunk and support stakes are recognizable; the canopy is mostly missing and the grass is grainy. Reporting that four-view score alone would hide how little of the tree was reconstructed. [Held-out Blender comparison](results/outdoor-tree-subset.png)
+
+The full 38-second handheld TUM plant video exposed a gap in the recovered camera trajectory. With the first 48 sampled views the largest camera component contained 26, with 16.5 seconds between its early and late segments. With 80 sampled views all 80 registered across 37.87 seconds. The 96-frame solve also registered every view but took 50 seconds to reach training, compared with 38 seconds at 80 on this Mac. This motivated one denser retry in Standard when a substantial part of a clip is missing from the camera solution. These timings cover sampling and camera registration before training. [COLMAP capture guidance](https://colmap.github.io/tutorial.html)
+
 ## Smaller depth model tested on the Mac
 
 We downloaded the Apache-2.0 INT8 ONNX export of Depth Anything V2 Small with the HF CLI and ran it on the same six masked SynCom bottle and kettle views as the released full-precision model. Both ran through Studio's actual image preparation and ONNX Runtime CPU path. We ranked predicted inverse depth against known foreground depth. Both also returned the expected dimensions for a rectangular input.

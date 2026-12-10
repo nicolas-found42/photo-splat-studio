@@ -227,6 +227,65 @@ class MultiViewTests(unittest.TestCase):
             20,
         )
 
+    def test_retry_reuses_good_clip_and_reserves_its_share_of_budget(self):
+        base = self._video_registration("base", range(12), [0, 1, 2, 10, 11])
+        other = self._video_registration("other", range(10), range(10))
+        connected = {}
+        for number, source in enumerate(other.staged.values(), start=12):
+            name = f"view_{number:05d}.jpg"
+            (base.image_dir / name).write_bytes(b"already sampled")
+            connected[name] = dataclasses.replace(source, clip_index=1)
+        base = dataclasses.replace(
+            base,
+            staged={**base.staged, **connected},
+            names=base.names | connected.keys(),
+        )
+        receipt = {
+            "frame_count": 22,
+            "videos": [
+                {"clip_index": 0, "selected_frames": 12},
+                {"clip_index": 1, "selected_frames": 10},
+            ],
+        }
+
+        def inspect_retry(clips, images, staged, *_args, frame_budget, clip_indices):
+            self.assertEqual(clips, [Path("torn.mp4")])
+            self.assertEqual(clip_indices, [0])
+            self.assertEqual(frame_budget, 70)
+            self.assertEqual(len(staged), 10)
+            self.assertTrue(all(source.clip_index == 1 for source in staged.values()))
+            self.assertTrue(
+                all(
+                    path.read_bytes() == b"already sampled"
+                    for path in images.glob("*.jpg")
+                )
+            )
+            return {
+                "frame_count": 1,
+                "videos": [{"clip_index": 0, "selected_frames": 1}],
+            }
+
+        with (
+            patch.object(multiview, "_stage_video_views", side_effect=inspect_retry),
+            patch.object(
+                multiview, "_register", side_effect=RuntimeError("no viable map")
+            ),
+        ):
+            multiview._recover_video_coverage(
+                base,
+                receipt,
+                [Path("torn.mp4"), Path("good.mp4")],
+                self.root,
+                2,
+                lambda *_: None,
+            )
+        retry = json.loads((self.root / "video-sampling-retry.json").read_text())
+        self.assertEqual(retry["frame_count"], 11)
+        self.assertEqual(
+            retry["videos"],
+            [{"clip_index": 0, "selected_frames": 1}, receipt["videos"][1]],
+        )
+
     def test_dense_retry_cannot_drop_another_connected_clip(self):
         fragmented = multiview._ClipCoverage(24, 10, 19.0, 9.0)
         connected = multiview._ClipCoverage(24, 24, 19.0, 1.0)
