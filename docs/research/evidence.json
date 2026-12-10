@@ -1,0 +1,1364 @@
+{
+  "date": "2026-12-10",
+  "platform": "Apple M5 Pro, 48 GiB; Windows x64 binaries tested separately through Wine 11 on the same Mac",
+  "scope": "Engineering measurements. Single scene measurements, checkpoint comparisons and Wine runs are not product qualification. No Windows 11 device or participant evaluation in this research.",
+  "tools": {
+    "Blender_native": "5.3.1 (6dba84d904e6)",
+    "Blender_control": "5.2.2 LTS",
+    "pycolmap": "4.2.1",
+    "brush_tag": "v0.3.0",
+    "brush_mac_arm64_archive_sha256": "65b2631398c839be3c1d4d7160fe2326389dec87830aac0710985e6690a1048c",
+    "brush_windows_x64_archive_sha256": "b68e3e9cf052d51bf3ee30776fa5a364de7f2ba13b58443128ff797bb7bcfcd6",
+    "single_photo_model": "depth-anything/Depth-Anything-V2-Small-hf@5426e4f0f36572d16453bbda7a8389317b1bef99",
+    "onnxruntime": "1.32.0",
+    "dynamic_onnx_sha256": "ca8c0e3f9f543bad6238cab8ec3581b127ffb2afe517413cb4f0673334426fe4"
+  },
+  "single_photo": {
+    "input": "COLMAP South Building P1180153.JPG, resized to 1024x768",
+    "weights_bytes": 99173660,
+    "raw_relative_depth_projection": "2nd and 98th percentiles mapped to 1.5\u20136 arbitrary units; assumed horizontal field of view 62 degrees; 512x384 grid",
+    "ply": {
+      "bytes": 13369760,
+      "gaussians": 196608,
+      "float_fields": 17,
+      "sha256": "82a2efd43bc2270cf741501f3da9f2b15e8b72086b44ae789555c0f0815ddbb5"
+    },
+    "coverage_test": {
+      "Reference view": {
+        "center_alpha_under_0.5_percent": 0.0
+      },
+      "Nearby lateral move": {
+        "center_alpha_under_0.5_percent": 1.2186316287878787
+      },
+      "Wider lateral move": {
+        "center_alpha_under_0.5_percent": 13.225615530303031
+      }
+    },
+    "real_object_and_room_coverage": {
+      "room": {
+        "reference": {
+          "inner_area_below_half_opacity_percent": 0.0,
+          "crop_border_pixels": 16,
+          "frame_safe_area_below_half_opacity_percent": 0.0,
+          "frame_safe_right_crop_pixels": 78
+        },
+        "near": {
+          "inner_area_below_half_opacity_percent": 0.008102852203975799,
+          "crop_border_pixels": 16,
+          "frame_safe_area_below_half_opacity_percent": 0.009521995810321844,
+          "frame_safe_right_crop_pixels": 78
+        },
+        "wide": {
+          "inner_area_below_half_opacity_percent": 6.649740708729472,
+          "crop_border_pixels": 16,
+          "frame_safe_area_below_half_opacity_percent": 0.6252777248778011,
+          "frame_safe_right_crop_pixels": 78
+        }
+      },
+      "bowl": {
+        "reference": {
+          "inner_area_below_half_opacity_percent": 0.0,
+          "crop_border_pixels": 16,
+          "frame_safe_area_below_half_opacity_percent": 0.0,
+          "frame_safe_right_crop_pixels": 59
+        },
+        "near": {
+          "inner_area_below_half_opacity_percent": 0.04981654858299595,
+          "crop_border_pixels": 16,
+          "frame_safe_area_below_half_opacity_percent": 0.02486737400530504,
+          "frame_safe_right_crop_pixels": 59
+        },
+        "wide": {
+          "inner_area_below_half_opacity_percent": 9.076891447368421,
+          "crop_border_pixels": 16,
+          "frame_safe_area_below_half_opacity_percent": 2.147804302976717,
+          "frame_safe_right_crop_pixels": 59
+        }
+      }
+    }
+  },
+  "facade": {
+    "source": "https://colmap.github.io/datasets.html",
+    "archive_bytes": 419421847,
+    "archive_sha256": "d210016bd2de20936a5f02b87fd38a76bf0440c42d045231218372cf9db9a7a1",
+    "inputs_24": [
+      "P1180141.JPG",
+      "P1180142.JPG",
+      "P1180143.JPG",
+      "P1180144.JPG",
+      "P1180145.JPG",
+      "P1180146.JPG",
+      "P1180147.JPG",
+      "P1180148.JPG",
+      "P1180149.JPG",
+      "P1180150.JPG",
+      "P1180151.JPG",
+      "P1180152.JPG",
+      "P1180153.JPG",
+      "P1180154.JPG",
+      "P1180155.JPG",
+      "P1180156.JPG",
+      "P1180157.JPG",
+      "P1180158.JPG",
+      "P1180159.JPG",
+      "P1180160.JPG",
+      "P1180161.JPG",
+      "P1180162.JPG",
+      "P1180163.JPG",
+      "P1180164.JPG"
+    ],
+    "pose_method": "CPU SIFT, exhaustive matching, single SIMPLE_RADIAL, incremental mapper random seed 42, undistort to pinhole",
+    "smoke_100_steps": {
+      "registered": 24,
+      "sparse_points": 6835,
+      "mean_reprojection_px": 0.2224427783865896,
+      "pose_seconds": 13.617319832905196,
+      "train_resolution_cap": 640,
+      "ply": {
+        "bytes": 1614609,
+        "gaussians": 6835,
+        "float_fields": 59,
+        "sha256": "3c63551d57e8ecfaa0c2d9b312cb1e74bd5fc08877f62ae2e74edf73df979797"
+      }
+    },
+    "heldout": {
+      "train": [
+        "P1180141.JPG",
+        "P1180142.JPG",
+        "P1180143.JPG",
+        "P1180145.JPG",
+        "P1180146.JPG",
+        "P1180147.JPG",
+        "P1180148.JPG",
+        "P1180149.JPG",
+        "P1180151.JPG",
+        "P1180152.JPG",
+        "P1180153.JPG",
+        "P1180154.JPG",
+        "P1180155.JPG",
+        "P1180157.JPG",
+        "P1180158.JPG",
+        "P1180159.JPG",
+        "P1180160.JPG",
+        "P1180161.JPG",
+        "P1180163.JPG",
+        "P1180164.JPG"
+      ],
+      "tests": [
+        {
+          "name": "P1180144.JPG",
+          "size": [
+            1024,
+            768
+          ],
+          "params": [
+            850.52218051332,
+            512.0,
+            384.0,
+            -0.01840608788785298
+          ],
+          "matrix": [
+            [
+              0.9953584405899749,
+              0.0002980543778921379,
+              -0.09623661418546049,
+              -2.780613387240062
+            ],
+            [
+              0.002096212986661137,
+              0.9996908076183998,
+              0.024776905666086053,
+              -0.5687286830550282
+            ],
+            [
+              0.09621424342272776,
+              -0.024863634626888186,
+              0.9950500585577253,
+              -2.469973783897411
+            ]
+          ],
+          "inliers": 650
+        },
+        {
+          "name": "P1180150.JPG",
+          "size": [
+            1024,
+            768
+          ],
+          "params": [
+            850.52218051332,
+            512.0,
+            384.0,
+            -0.01840608788785298
+          ],
+          "matrix": [
+            [
+              0.8756097749871735,
+              -0.0981600976150976,
+              -0.47293986634994706,
+              -0.2881069653775324
+            ],
+            [
+              0.09199557812084898,
+              0.9951006852594978,
+              -0.036213806790900534,
+              -0.36810979795808846
+            ],
+            [
+              0.4741775359009767,
+              -0.01179921320565105,
+              0.880350182038151,
+              -1.3978857257626434
+            ]
+          ],
+          "inliers": 609
+        },
+        {
+          "name": "P1180156.JPG",
+          "size": [
+            1024,
+            768
+          ],
+          "params": [
+            850.52218051332,
+            512.0,
+            384.0,
+            -0.01840608788785298
+          ],
+          "matrix": [
+            [
+              0.48289089407505625,
+              -0.2037311594103496,
+              -0.8516513365836442,
+              1.990818682906066
+            ],
+            [
+              0.18965850771637058,
+              0.973807236696397,
+              -0.12541577336414625,
+              0.19132077481576334
+            ],
+            [
+              0.8548953356231348,
+              -0.10096078666017919,
+              0.5088819948541761,
+              0.8143830942729913
+            ]
+          ],
+          "inliers": 401
+        },
+        {
+          "name": "P1180162.JPG",
+          "size": [
+            1024,
+            768
+          ],
+          "params": [
+            850.52218051332,
+            512.0,
+            384.0,
+            -0.01840608788785298
+          ],
+          "matrix": [
+            [
+              0.18849142438463473,
+              -0.24482173336254232,
+              -0.9510695567658608,
+              1.4589024667374457
+            ],
+            [
+              0.23696309993140857,
+              0.9511530305153163,
+              -0.19787976605107185,
+              1.1097603178237663
+            ],
+            [
+              0.953057958470705,
+              -0.1880697514617645,
+              0.23729790639776271,
+              4.206502490908805
+            ]
+          ],
+          "inliers": 1033
+        }
+      ],
+      "renderer": "Blender Cycles, 16 samples, Standard, 512x384, distorted targets bilinearly sampled to pinhole rays",
+      "training": "4000 steps, cap 640 px, 350000 maximum splats; 37.61 s; PnP for scoring only",
+      "per_view_log": [
+        "scene_2000.ply P1180144.JPG 15.002 196608",
+        "scene_2000.ply P1180150.JPG 15.995 196608",
+        "scene_2000.ply P1180156.JPG 13.743 196608",
+        "scene_2000.ply P1180162.JPG 13.575 196608",
+        "MEAN scene_2000.ply 14.579",
+        "scene_4000.ply P1180144.JPG 14.084 196608",
+        "scene_4000.ply P1180150.JPG 14.971 196608",
+        "scene_4000.ply P1180156.JPG 12.964 196608",
+        "scene_4000.ply P1180162.JPG 13.288 196608",
+        "MEAN scene_4000.ply 13.827"
+      ],
+      "native_brush": {
+        "2000": {
+          "checkpoint": "scene_2000.ply",
+          "splats": 8258,
+          "max_quaternion_delta": 2.384185791015625e-07,
+          "psnr": {
+            "P1180144.png": 18.331831144446337,
+            "P1180150.png": 18.285873587290308,
+            "P1180156.png": 17.11848453264371,
+            "P1180162.png": 17.134540609929193
+          },
+          "mean_psnr": 17.717682468577387
+        },
+        "4000": {
+          "checkpoint": "scene_4000.ply",
+          "splats": 17687,
+          "max_quaternion_delta": 2.384185791015625e-07,
+          "psnr": {
+            "P1180144.png": 19.67403807333397,
+            "P1180150.png": 19.028897273215016,
+            "P1180156.png": 17.55647686736847,
+            "P1180162.png": 18.26074324746569
+          },
+          "mean_psnr": 18.63003886534579
+        },
+        "10000": {
+          "checkpoint": "quality_10000.ply",
+          "splats": 141285,
+          "max_quaternion_delta": 2.384185791015625e-07,
+          "psnr": {
+            "P1180144.png": 19.717054281365677,
+            "P1180150.png": 19.962519652282687,
+            "P1180156.png": 18.047586822732097,
+            "P1180162.png": 19.052192043151372
+          },
+          "mean_psnr": 19.19483819988296
+        },
+        "20000": {
+          "checkpoint": "quality_20000.ply",
+          "splats": 347563,
+          "max_quaternion_delta": 2.384185791015625e-07,
+          "psnr": {
+            "P1180144.png": 19.522460194548067,
+            "P1180150.png": 19.509872896732418,
+            "P1180156.png": 17.405208568759225,
+            "P1180162.png": 18.440630156345602
+          },
+          "mean_psnr": 18.71954295409633
+        }
+      }
+    },
+    "long_training_checkpoints": {
+      "10000": {
+        "gaussians": 141285,
+        "brush_psnr_db": 19.19483819988296,
+        "eevee_psnr_db": 12.755
+      },
+      "20000": {
+        "gaussians": 347563,
+        "brush_psnr_db": 18.71954295409633,
+        "eevee_psnr_db": 11.719
+      },
+      "30000": {
+        "gaussians": 347563,
+        "brush_psnr_db": 18.582527468363843,
+        "eevee_psnr_db": 11.414
+      }
+    }
+  },
+  "synthetic_object": {
+    "train_views": 10,
+    "heldout_views": 2,
+    "pose_source": "exact simulator poses",
+    "no_seed": {
+      "300": 12.7371,
+      "600": 11.6944,
+      "900": 11.4526,
+      "1200": 11.4776,
+      "1500": 11.7151
+    },
+    "privileged_train_depth_seed_1218_points": {
+      "300": 20.8185,
+      "600": 25.8232,
+      "900": 27.3698,
+      "1200": 27.9174,
+      "1500": 28.3672
+    }
+  },
+  "posed_room": {
+    "scene": "Eyeful Tower playroom_small",
+    "conditions": "24 training views selected by published pose, 9 official test images from camera 45. Both control runs share upstream poses and track identity. Dense control has test-derived initialization.",
+    "retriangulated_101_points": {
+      "500": {
+        "mean_psnr_db": 17.906117306895666,
+        "view_psnr_db": {
+          "45_DSC0001": 17.503746326567622,
+          "45_DSC0015": 20.72972236809924,
+          "45_DSC0029": 18.81596413101882,
+          "45_DSC0043": 15.497175527865911,
+          "45_DSC0057": 20.037528417777132,
+          "45_DSC0071": 17.040284503226808,
+          "45_DSC0085": 18.344489781714778,
+          "45_DSC0099": 16.441788220901064,
+          "45_DSC0113": 16.744356484889614
+        }
+      },
+      "1000": {
+        "mean_psnr_db": 19.189079289944335,
+        "view_psnr_db": {
+          "45_DSC0001": 18.598677141178076,
+          "45_DSC0015": 20.953397417989244,
+          "45_DSC0029": 20.471161291211754,
+          "45_DSC0043": 16.904309951317206,
+          "45_DSC0057": 20.352498485839273,
+          "45_DSC0071": 18.01608080830892,
+          "45_DSC0085": 21.058306824523797,
+          "45_DSC0099": 18.325676060313285,
+          "45_DSC0113": 18.021605628817458
+        }
+      },
+      "1500": {
+        "mean_psnr_db": 20.56274372932292,
+        "view_psnr_db": {
+          "45_DSC0001": 22.289229025381452,
+          "45_DSC0015": 21.68232407963098,
+          "45_DSC0029": 21.171855219511993,
+          "45_DSC0043": 19.095959799825117,
+          "45_DSC0057": 21.670774164516224,
+          "45_DSC0071": 18.099132298354682,
+          "45_DSC0085": 21.609558908569632,
+          "45_DSC0099": 18.6599356050828,
+          "45_DSC0113": 20.78592446303341
+        }
+      },
+      "2000": {
+        "mean_psnr_db": 21.163821177218107,
+        "view_psnr_db": {
+          "45_DSC0001": 21.487263245429826,
+          "45_DSC0015": 22.323747958721253,
+          "45_DSC0029": 22.591122471067003,
+          "45_DSC0043": 20.11725096599992,
+          "45_DSC0057": 21.98287860307866,
+          "45_DSC0071": 18.537547933284895,
+          "45_DSC0085": 23.499978279051795,
+          "45_DSC0099": 18.33378667382688,
+          "45_DSC0113": 21.600814464502726
+        }
+      },
+      "2500": {
+        "mean_psnr_db": 21.346861562885714,
+        "view_psnr_db": {
+          "45_DSC0001": 21.612243914141935,
+          "45_DSC0015": 23.36933401386593,
+          "45_DSC0029": 22.48993524245565,
+          "45_DSC0043": 20.82385487933278,
+          "45_DSC0057": 21.06660897447192,
+          "45_DSC0071": 18.882468751876505,
+          "45_DSC0085": 22.12189020774988,
+          "45_DSC0099": 18.934895551941896,
+          "45_DSC0113": 22.820522530134923
+        }
+      }
+    },
+    "full_cloud_10288_points": {
+      "500": {
+        "mean_psnr_db": 21.47523840291173,
+        "view_psnr_db": {
+          "45_DSC0001": 24.05608697253697,
+          "45_DSC0015": 21.616435461788008,
+          "45_DSC0029": 22.58552967724293,
+          "45_DSC0043": 22.424064049270104,
+          "45_DSC0057": 21.86043058401622,
+          "45_DSC0071": 19.00087496035298,
+          "45_DSC0085": 21.306041499722568,
+          "45_DSC0099": 19.288157133684155,
+          "45_DSC0113": 21.139525287591646
+        }
+      },
+      "1000": {
+        "mean_psnr_db": 23.35686491347421,
+        "view_psnr_db": {
+          "45_DSC0001": 24.672564003899446,
+          "45_DSC0015": 25.651601787726428,
+          "45_DSC0029": 19.626783009504553,
+          "45_DSC0043": 25.958754123057787,
+          "45_DSC0057": 23.598718540855366,
+          "45_DSC0071": 20.204666374398514,
+          "45_DSC0085": 24.737317121173156,
+          "45_DSC0099": 20.609049783816058,
+          "45_DSC0113": 25.152329476836613
+        }
+      },
+      "1500": {
+        "mean_psnr_db": 25.47317016614548,
+        "view_psnr_db": {
+          "45_DSC0001": 25.123853985447692,
+          "45_DSC0015": 28.82317762817353,
+          "45_DSC0029": 23.02782148920352,
+          "45_DSC0043": 25.434164514300623,
+          "45_DSC0057": 26.196701862548345,
+          "45_DSC0071": 22.539452074439907,
+          "45_DSC0085": 25.857762212479734,
+          "45_DSC0099": 23.59684647546072,
+          "45_DSC0113": 28.65875125325523
+        }
+      },
+      "2000": {
+        "mean_psnr_db": 26.825258061310606,
+        "view_psnr_db": {
+          "45_DSC0001": 26.333281014710707,
+          "45_DSC0015": 31.25363367836922,
+          "45_DSC0029": 21.02641987664759,
+          "45_DSC0043": 28.099703407197453,
+          "45_DSC0057": 28.418802141168925,
+          "45_DSC0071": 23.734954503497903,
+          "45_DSC0085": 26.92393085876391,
+          "45_DSC0099": 26.03645648116549,
+          "45_DSC0113": 29.600140590274272
+        }
+      },
+      "2500": {
+        "mean_psnr_db": 26.01943443271506,
+        "view_psnr_db": {
+          "45_DSC0001": 25.910405979745047,
+          "45_DSC0015": 31.913749474445066,
+          "45_DSC0029": 18.11859740996904,
+          "45_DSC0043": 28.149265319121675,
+          "45_DSC0057": 30.000619395501214,
+          "45_DSC0071": 17.113500616442387,
+          "45_DSC0085": 26.092014031797067,
+          "45_DSC0099": 28.30645068625317,
+          "45_DSC0113": 28.570306981160876
+        }
+      }
+    }
+  },
+  "windows_target_on_mac": {
+    "four_photo_room": "Windows CPU PyCOLMAP 4.2.1, four real Eyeful Tower training photos selected for overlap, 4/4 registered, 173 points, 20 Brush steps on Vulkan via MoltenVK",
+    "wine_room_ply": {
+      "bytes": 42376,
+      "gaussians": 173,
+      "float_fields": 59,
+      "sha256": "b749571831852be847b53fc8f0a3c07e941936b0a3377629533c6edf6e70dcc1"
+    },
+    "wine_south_building_ply": {
+      "bytes": 300561,
+      "gaussians": 1267,
+      "float_fields": 59,
+      "sha256": "57d1986ef3e7a19042371067acf3c68054c63f95238a03ee878f18cc41eccf92"
+    },
+    "native_mac_south_building_ply": {
+      "bytes": 300561,
+      "gaussians": 1267,
+      "float_fields": 59,
+      "sha256": "4c5228ab3f92280faa5a1767929987a08663f26d580385ec524316070b2b9168"
+    },
+    "core_wheels": "CPython 3.13 win_amd64; seven packages; no HF CLI required",
+    "core_lock_sha256": "9debc88ce6a56ee65f3d254ac9549f116f73250e07bb6276561ba3c082de4659"
+  },
+  "packaging_probe": {
+    "contents": "blender_manifest.toml and __init__.py; native GUI operator import only",
+    "zip_sha256": "c5e3bda154b1152915da17a5194946b4a6316443f5af69519c2a09e198de5395"
+  },
+  "local_evidence_companion": "Gaussian splat research 2026-12-10 (kept local; photo derivatives are not bundled in this repository). Scripts include original research-machine paths.",
+  "raw_object_dataset_split": {
+    "period": 14,
+    "num_training": 26,
+    "num_test": 2,
+    "num_points": 1833,
+    "views": [
+      {
+        "old": "IMG_20260201_161457.jpg",
+        "new": "0000_test_IMG_20260201_161457.jpg",
+        "eval": true
+      },
+      {
+        "old": "IMG_20260201_161439.jpg",
+        "new": "0001_train_IMG_20260201_161439.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161442.jpg",
+        "new": "0002_train_IMG_20260201_161442.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161444.jpg",
+        "new": "0003_train_IMG_20260201_161444.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161446.jpg",
+        "new": "0004_train_IMG_20260201_161446.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161448.jpg",
+        "new": "0005_train_IMG_20260201_161448.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161450.jpg",
+        "new": "0006_train_IMG_20260201_161450.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161452.jpg",
+        "new": "0007_train_IMG_20260201_161452.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161453.jpg",
+        "new": "0008_train_IMG_20260201_161453.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161459.jpg",
+        "new": "0009_train_IMG_20260201_161459.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161528.jpg",
+        "new": "0010_train_IMG_20260201_161528.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161530.jpg",
+        "new": "0011_train_IMG_20260201_161530.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161532.jpg",
+        "new": "0012_train_IMG_20260201_161532.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161535.jpg",
+        "new": "0013_train_IMG_20260201_161535.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161545.jpg",
+        "new": "0014_test_IMG_20260201_161545.jpg",
+        "eval": true
+      },
+      {
+        "old": "IMG_20260201_161537.jpg",
+        "new": "0015_train_IMG_20260201_161537.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161538.jpg",
+        "new": "0016_train_IMG_20260201_161538.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161540.jpg",
+        "new": "0017_train_IMG_20260201_161540.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161542.jpg",
+        "new": "0018_train_IMG_20260201_161542.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161543.jpg",
+        "new": "0019_train_IMG_20260201_161543.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161547.jpg",
+        "new": "0020_train_IMG_20260201_161547.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161548.jpg",
+        "new": "0021_train_IMG_20260201_161548.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161550.jpg",
+        "new": "0022_train_IMG_20260201_161550.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161551.jpg",
+        "new": "0023_train_IMG_20260201_161551.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161552.jpg",
+        "new": "0024_train_IMG_20260201_161552.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161554.jpg",
+        "new": "0025_train_IMG_20260201_161554.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161556.jpg",
+        "new": "0026_train_IMG_20260201_161556.jpg",
+        "eval": false
+      },
+      {
+        "old": "IMG_20260201_161557.jpg",
+        "new": "0027_train_IMG_20260201_161557.jpg",
+        "eval": false
+      }
+    ]
+  },
+  "raw_room_frozen_solve": {
+    "pycolmap": "4.2.1",
+    "models": {
+      "0": {
+        "registered": 108,
+        "points": 1269,
+        "names": [
+          "40/40_DSC0001.jpg",
+          "40/40_DSC0015.jpg",
+          "40/40_DSC0029.jpg",
+          "40/40_DSC0043.jpg",
+          "40/40_DSC0057.jpg",
+          "40/40_DSC0071.jpg",
+          "40/40_DSC0085.jpg",
+          "40/40_DSC0099.jpg",
+          "40/40_DSC0113.jpg",
+          "41/41_DSC0001.jpg",
+          "41/41_DSC0015.jpg",
+          "41/41_DSC0029.jpg",
+          "41/41_DSC0043.jpg",
+          "41/41_DSC0057.jpg",
+          "41/41_DSC0071.jpg",
+          "41/41_DSC0085.jpg",
+          "41/41_DSC0099.jpg",
+          "41/41_DSC0113.jpg",
+          "42/42_DSC0001.jpg",
+          "42/42_DSC0015.jpg",
+          "42/42_DSC0029.jpg",
+          "42/42_DSC0043.jpg",
+          "42/42_DSC0057.jpg",
+          "42/42_DSC0071.jpg",
+          "42/42_DSC0085.jpg",
+          "42/42_DSC0099.jpg",
+          "42/42_DSC0113.jpg",
+          "43/43_DSC0001.jpg",
+          "43/43_DSC0015.jpg",
+          "43/43_DSC0029.jpg",
+          "43/43_DSC0043.jpg",
+          "43/43_DSC0057.jpg",
+          "43/43_DSC0071.jpg",
+          "43/43_DSC0085.jpg",
+          "43/43_DSC0099.jpg",
+          "43/43_DSC0113.jpg",
+          "44/44_DSC0001.jpg",
+          "44/44_DSC0015.jpg",
+          "44/44_DSC0029.jpg",
+          "44/44_DSC0043.jpg",
+          "44/44_DSC0057.jpg",
+          "44/44_DSC0071.jpg",
+          "44/44_DSC0085.jpg",
+          "44/44_DSC0099.jpg",
+          "44/44_DSC0113.jpg",
+          "46/46_DSC0001.jpg",
+          "46/46_DSC0015.jpg",
+          "46/46_DSC0029.jpg",
+          "46/46_DSC0043.jpg",
+          "46/46_DSC0057.jpg",
+          "46/46_DSC0071.jpg",
+          "46/46_DSC0085.jpg",
+          "46/46_DSC0099.jpg",
+          "46/46_DSC0113.jpg",
+          "47/47_DSC0001.jpg",
+          "47/47_DSC0015.jpg",
+          "47/47_DSC0029.jpg",
+          "47/47_DSC0043.jpg",
+          "47/47_DSC0057.jpg",
+          "47/47_DSC0071.jpg",
+          "47/47_DSC0085.jpg",
+          "47/47_DSC0099.jpg",
+          "47/47_DSC0113.jpg",
+          "48/48_DSC0001.jpg",
+          "48/48_DSC0015.jpg",
+          "48/48_DSC0029.jpg",
+          "48/48_DSC0043.jpg",
+          "48/48_DSC0057.jpg",
+          "48/48_DSC0071.jpg",
+          "48/48_DSC0085.jpg",
+          "48/48_DSC0099.jpg",
+          "48/48_DSC0113.jpg",
+          "49/49_DSC0001.jpg",
+          "49/49_DSC0015.jpg",
+          "49/49_DSC0029.jpg",
+          "49/49_DSC0043.jpg",
+          "49/49_DSC0057.jpg",
+          "49/49_DSC0071.jpg",
+          "49/49_DSC0085.jpg",
+          "49/49_DSC0099.jpg",
+          "49/49_DSC0113.jpg",
+          "50/50_DSC0001.jpg",
+          "50/50_DSC0015.jpg",
+          "50/50_DSC0029.jpg",
+          "50/50_DSC0043.jpg",
+          "50/50_DSC0057.jpg",
+          "50/50_DSC0071.jpg",
+          "50/50_DSC0085.jpg",
+          "50/50_DSC0099.jpg",
+          "50/50_DSC0113.jpg",
+          "51/51_DSC0001.jpg",
+          "51/51_DSC0015.jpg",
+          "51/51_DSC0029.jpg",
+          "51/51_DSC0043.jpg",
+          "51/51_DSC0057.jpg",
+          "51/51_DSC0071.jpg",
+          "51/51_DSC0085.jpg",
+          "51/51_DSC0099.jpg",
+          "51/51_DSC0113.jpg",
+          "52/52_DSC0001.jpg",
+          "52/52_DSC0015.jpg",
+          "52/52_DSC0029.jpg",
+          "52/52_DSC0043.jpg",
+          "52/52_DSC0057.jpg",
+          "52/52_DSC0071.jpg",
+          "52/52_DSC0085.jpg",
+          "52/52_DSC0099.jpg",
+          "52/52_DSC0113.jpg"
+        ]
+      }
+    },
+    "times": {
+      "features": 39.6255,
+      "matches": 0.9783,
+      "reverification": 3.231176165980287,
+      "mapping": 43.1056300830096
+    },
+    "model_sha256": {
+      "0/rigs.bin": "4eb76af977d0daf9d145c6b12e0ab789d66b9ae10b88691949a6ae69b6473f6f",
+      "0/cameras.bin": "356e036a37d7b9fd52a2c4314dc269cd793e682a9dcae8c53977f9e11c5f0fc4",
+      "0/images.bin": "14cd4033688a3b1e983f9fbb8529a617171f5f310a7584646af1d126b72dacd7",
+      "0/frames.bin": "08ea285d0c250e8943c585e7210ead8ecc7e1f538fa7ba4915f3bf8467c5d3a3",
+      "0/points3D.bin": "b9560c46b2a8fa1a70dc7ad305dad5dd4f72cf1caabf40a1214a385b977cc705"
+    }
+  },
+  "raw_object": {
+    "dataset": "promc/reconstruction-scenes@bb2ec30fd17ffb65e24ab40e713517d0c65de41b",
+    "train": [
+      "IMG_20260201_161439.jpg",
+      "IMG_20260201_161442.jpg",
+      "IMG_20260201_161444.jpg",
+      "IMG_20260201_161446.jpg",
+      "IMG_20260201_161448.jpg",
+      "IMG_20260201_161450.jpg",
+      "IMG_20260201_161452.jpg",
+      "IMG_20260201_161453.jpg",
+      "IMG_20260201_161459.jpg",
+      "IMG_20260201_161528.jpg",
+      "IMG_20260201_161530.jpg",
+      "IMG_20260201_161532.jpg",
+      "IMG_20260201_161535.jpg",
+      "IMG_20260201_161537.jpg",
+      "IMG_20260201_161538.jpg",
+      "IMG_20260201_161540.jpg",
+      "IMG_20260201_161542.jpg",
+      "IMG_20260201_161543.jpg",
+      "IMG_20260201_161547.jpg",
+      "IMG_20260201_161548.jpg",
+      "IMG_20260201_161550.jpg",
+      "IMG_20260201_161551.jpg",
+      "IMG_20260201_161552.jpg",
+      "IMG_20260201_161554.jpg",
+      "IMG_20260201_161556.jpg",
+      "IMG_20260201_161557.jpg",
+      "IMG_20260201_161604.jpg",
+      "IMG_20260201_161605.jpg",
+      "IMG_20260201_161608.jpg",
+      "IMG_20260201_161611.jpg",
+      "IMG_20260201_161618.jpg",
+      "IMG_20260201_161619.jpg",
+      "IMG_20260201_161620.jpg",
+      "IMG_20260201_161622.jpg",
+      "IMG_20260201_161623.jpg",
+      "IMG_20260201_161624.jpg",
+      "IMG_20260201_161625.jpg",
+      "IMG_20260201_161626.jpg",
+      "IMG_20260201_161637.jpg",
+      "IMG_20260201_161638.jpg",
+      "IMG_20260201_161639.jpg",
+      "IMG_20260201_161640.jpg",
+      "IMG_20260201_161642.jpg",
+      "IMG_20260201_161646.jpg",
+      "IMG_20260201_161648.jpg",
+      "IMG_20260201_161649.jpg",
+      "IMG_20260201_161652.jpg"
+    ],
+    "conditions": "47 train-only images, CPU COLMAP guided SIFT and larger feature cap; 640 px; four PnP-localized test views. Brush 3000 steps native output.",
+    "audit": {
+      "train_db_JPEGs": 47,
+      "predeclared_holdouts": [
+        "IMG_20260201_161457.jpg",
+        "IMG_20260201_161545.jpg",
+        "IMG_20260201_161607.jpg",
+        "IMG_20260201_161629.jpg"
+      ],
+      "eval_names": [
+        "IMG_20260201_161457.jpg",
+        "IMG_20260201_161545.jpg",
+        "IMG_20260201_161607.jpg",
+        "IMG_20260201_161629.jpg"
+      ],
+      "train_camera_pose_and_point_coordinates_exactly_preserved": true,
+      "heldout_cameras_have_zero_2d_track_observations": true,
+      "final_points": 5636,
+      "period": 13,
+      "native_raster_size": 476,
+      "export": {
+        "bytes": 3180942,
+        "sha256": "a7334fee9cadafd78d87a0a2b84950ed1d4e8bdb5e5085b5e3c13c8c8d8a7e2f",
+        "vertices": 13472,
+        "float_fields": 59,
+        "all_values_finite": true
+      }
+    },
+    "native_psnr": 23.833183,
+    "native_ssim": 0.82679695,
+    "per_view_png": [
+      {
+        "view": "IMG_20260201_161457.jpg",
+        "size": [
+          476,
+          636
+        ],
+        "png_PSNR": 23.974137397485663
+      },
+      {
+        "view": "IMG_20260201_161545.jpg",
+        "size": [
+          476,
+          636
+        ],
+        "png_PSNR": 23.829593041171574
+      },
+      {
+        "view": "IMG_20260201_161607.jpg",
+        "size": [
+          476,
+          636
+        ],
+        "png_PSNR": 24.96566924862686
+      },
+      {
+        "view": "IMG_20260201_161629.jpg",
+        "size": [
+          476,
+          636
+        ],
+        "png_PSNR": 22.565098516185415
+      }
+    ]
+  },
+  "raw_room": {
+    "dataset": "Eyeful Tower playroom_small official training JPEGs (117 fisheye); nine camera-45 test views.",
+    "conditions": "Train-only estimated fisheye; no published poses or track sources for mapping; focal initialization 0.34 times image width; training camera centers mapped to upstream only for scoring after freezing.",
+    "solve": {
+      "pycolmap": "4.2.1",
+      "models": {
+        "0": {
+          "registered": 108,
+          "points": 1269,
+          "names": [
+            "40/40_DSC0001.jpg",
+            "40/40_DSC0015.jpg",
+            "40/40_DSC0029.jpg",
+            "40/40_DSC0043.jpg",
+            "40/40_DSC0057.jpg",
+            "40/40_DSC0071.jpg",
+            "40/40_DSC0085.jpg",
+            "40/40_DSC0099.jpg",
+            "40/40_DSC0113.jpg",
+            "41/41_DSC0001.jpg",
+            "41/41_DSC0015.jpg",
+            "41/41_DSC0029.jpg",
+            "41/41_DSC0043.jpg",
+            "41/41_DSC0057.jpg",
+            "41/41_DSC0071.jpg",
+            "41/41_DSC0085.jpg",
+            "41/41_DSC0099.jpg",
+            "41/41_DSC0113.jpg",
+            "42/42_DSC0001.jpg",
+            "42/42_DSC0015.jpg",
+            "42/42_DSC0029.jpg",
+            "42/42_DSC0043.jpg",
+            "42/42_DSC0057.jpg",
+            "42/42_DSC0071.jpg",
+            "42/42_DSC0085.jpg",
+            "42/42_DSC0099.jpg",
+            "42/42_DSC0113.jpg",
+            "43/43_DSC0001.jpg",
+            "43/43_DSC0015.jpg",
+            "43/43_DSC0029.jpg",
+            "43/43_DSC0043.jpg",
+            "43/43_DSC0057.jpg",
+            "43/43_DSC0071.jpg",
+            "43/43_DSC0085.jpg",
+            "43/43_DSC0099.jpg",
+            "43/43_DSC0113.jpg",
+            "44/44_DSC0001.jpg",
+            "44/44_DSC0015.jpg",
+            "44/44_DSC0029.jpg",
+            "44/44_DSC0043.jpg",
+            "44/44_DSC0057.jpg",
+            "44/44_DSC0071.jpg",
+            "44/44_DSC0085.jpg",
+            "44/44_DSC0099.jpg",
+            "44/44_DSC0113.jpg",
+            "46/46_DSC0001.jpg",
+            "46/46_DSC0015.jpg",
+            "46/46_DSC0029.jpg",
+            "46/46_DSC0043.jpg",
+            "46/46_DSC0057.jpg",
+            "46/46_DSC0071.jpg",
+            "46/46_DSC0085.jpg",
+            "46/46_DSC0099.jpg",
+            "46/46_DSC0113.jpg",
+            "47/47_DSC0001.jpg",
+            "47/47_DSC0015.jpg",
+            "47/47_DSC0029.jpg",
+            "47/47_DSC0043.jpg",
+            "47/47_DSC0057.jpg",
+            "47/47_DSC0071.jpg",
+            "47/47_DSC0085.jpg",
+            "47/47_DSC0099.jpg",
+            "47/47_DSC0113.jpg",
+            "48/48_DSC0001.jpg",
+            "48/48_DSC0015.jpg",
+            "48/48_DSC0029.jpg",
+            "48/48_DSC0043.jpg",
+            "48/48_DSC0057.jpg",
+            "48/48_DSC0071.jpg",
+            "48/48_DSC0085.jpg",
+            "48/48_DSC0099.jpg",
+            "48/48_DSC0113.jpg",
+            "49/49_DSC0001.jpg",
+            "49/49_DSC0015.jpg",
+            "49/49_DSC0029.jpg",
+            "49/49_DSC0043.jpg",
+            "49/49_DSC0057.jpg",
+            "49/49_DSC0071.jpg",
+            "49/49_DSC0085.jpg",
+            "49/49_DSC0099.jpg",
+            "49/49_DSC0113.jpg",
+            "50/50_DSC0001.jpg",
+            "50/50_DSC0015.jpg",
+            "50/50_DSC0029.jpg",
+            "50/50_DSC0043.jpg",
+            "50/50_DSC0057.jpg",
+            "50/50_DSC0071.jpg",
+            "50/50_DSC0085.jpg",
+            "50/50_DSC0099.jpg",
+            "50/50_DSC0113.jpg",
+            "51/51_DSC0001.jpg",
+            "51/51_DSC0015.jpg",
+            "51/51_DSC0029.jpg",
+            "51/51_DSC0043.jpg",
+            "51/51_DSC0057.jpg",
+            "51/51_DSC0071.jpg",
+            "51/51_DSC0085.jpg",
+            "51/51_DSC0099.jpg",
+            "51/51_DSC0113.jpg",
+            "52/52_DSC0001.jpg",
+            "52/52_DSC0015.jpg",
+            "52/52_DSC0029.jpg",
+            "52/52_DSC0043.jpg",
+            "52/52_DSC0057.jpg",
+            "52/52_DSC0071.jpg",
+            "52/52_DSC0085.jpg",
+            "52/52_DSC0099.jpg",
+            "52/52_DSC0113.jpg"
+          ]
+        }
+      },
+      "times": {
+        "features": 39.6255,
+        "matches": 0.9783,
+        "reverification": 3.231176165980287,
+        "mapping": 43.1056300830096
+      },
+      "model_sha256": {
+        "0/rigs.bin": "4eb76af977d0daf9d145c6b12e0ab789d66b9ae10b88691949a6ae69b6473f6f",
+        "0/cameras.bin": "356e036a37d7b9fd52a2c4314dc269cd793e682a9dcae8c53977f9e11c5f0fc4",
+        "0/images.bin": "14cd4033688a3b1e983f9fbb8529a617171f5f310a7584646af1d126b72dacd7",
+        "0/frames.bin": "08ea285d0c250e8943c585e7210ead8ecc7e1f538fa7ba4915f3bf8467c5d3a3",
+        "0/points3D.bin": "b9560c46b2a8fa1a70dc7ad305dad5dd4f72cf1caabf40a1214a385b977cc705"
+      }
+    },
+    "evaluation": {
+      "600": {
+        "mean_psnr_db": 20.58921118638272,
+        "view_psnr_db": {
+          "45_DSC0001": 20.48893943043278,
+          "45_DSC0015": 22.147574171430158,
+          "45_DSC0029": 22.40918240941852,
+          "45_DSC0043": 22.51125044035274,
+          "45_DSC0057": 20.895730915992026,
+          "45_DSC0071": 18.847733735407036,
+          "45_DSC0085": 19.804802395127943,
+          "45_DSC0099": 17.36196264439204,
+          "45_DSC0113": 20.83572453489125
+        }
+      },
+      "1200": {
+        "mean_psnr_db": 21.300286904404793,
+        "view_psnr_db": {
+          "45_DSC0001": 22.532551799795502,
+          "45_DSC0015": 23.003311224767472,
+          "45_DSC0029": 22.121365606289444,
+          "45_DSC0043": 22.7081438908115,
+          "45_DSC0057": 21.644126374936874,
+          "45_DSC0071": 19.616594026844673,
+          "45_DSC0085": 21.7719912277034,
+          "45_DSC0099": 17.877769365537027,
+          "45_DSC0113": 20.42672862295724
+        }
+      },
+      "1800": {
+        "mean_psnr_db": 21.87139804195244,
+        "view_psnr_db": {
+          "45_DSC0001": 25.377292746394012,
+          "45_DSC0015": 23.817608049489802,
+          "45_DSC0029": 20.820457431123977,
+          "45_DSC0043": 23.124341314212344,
+          "45_DSC0057": 20.389264707124664,
+          "45_DSC0071": 20.939184136859023,
+          "45_DSC0085": 21.874842363067483,
+          "45_DSC0099": 19.01807962257143,
+          "45_DSC0113": 21.481512006729226
+        }
+      }
+    },
+    "ply": {
+      "bytes": 600281,
+      "gaussians": 2537,
+      "float_fields": 59,
+      "sha256": "777d08260ec6943b3fbe781f7db5fb8dbb96ddd1c5af23cad8681cad00888ee2"
+    }
+  },
+  "linux_x64": {
+    "platform": "Debian glibc 2.41 linux/amd64 under emulation on Apple Silicon, network disabled at execution",
+    "onnx": "CPU execution provider, 1x3x126x1036 synthetic tensor",
+    "onnx_mae_vs_torch": 4.8e-06,
+    "raw_room_4_image_sfm_points": 172,
+    "software_vulkan_output": {
+      "bytes": 42140,
+      "gaussians": 172,
+      "float_fields": 59,
+      "sha256": "e2f1b5a05a432ea4680e8ff37096b768b2faeaa2f21194a804c0c5691212fab8"
+    }
+  },
+  "desktop_and_blender": {
+    "bridge_5_3_1_log": [
+      "IMPORT FINISHED 1b9cb817-31d7-492a-b41c-24d9521fe9f1",
+      "IMPORT SKIPPED 1b9cb817-31d7-492a-b41c-24d9521fe9f1",
+      "Info: Saved as \"primary.blend\"",
+      "IMPORT SKIPPED 1b9cb817-31d7-492a-b41c-24d9521fe9f1",
+      "PASS EXACTLY ONE POINTCLOUD AFTER REPEATED IMPORT, SAVE AND REOPEN",
+      "Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)",
+      "PLY import of 'facade.ply' took 0.19 ms",
+      "",
+      "Blender quit"
+    ],
+    "sqlite_local_concurrency": [
+      "SQLite 3.55.0",
+      "journal delete",
+      "synchronous 3",
+      "both GUI claims  [0, 1]",
+      "zero-wait write returned SQLITE_BUSY",
+      "uncommitted 'succeeded' rolled back after child exit",
+      "cancel request prevented success before terminal cancellation",
+      "late publication fenced; reopened state cancelled"
+    ],
+    "proof_limits": "Headless process handoff and contention tests; not combined shipped GUI or multi-platform install."
+  },
+  "held_out_blender": {
+    "bowl": {
+      "total": 4,
+      "scored": 4,
+      "mean_native_psnr_db": 23.83362447110637,
+      "mean_eevee_psnr_db": 20.606028296247295,
+      "views": [
+        {
+          "id": "IMG_20260201_161457",
+          "size": [
+            476,
+            636
+          ],
+          "native": {
+            "psnr_db": 23.974137556803875,
+            "mae_u8": 10.973028204992689
+          },
+          "eevee": {
+            "psnr_db": 23.818744665168463,
+            "mae_u8": 10.728766978489508
+          }
+        },
+        {
+          "id": "IMG_20260201_161545",
+          "size": [
+            476,
+            636
+          ],
+          "native": {
+            "psnr_db": 23.829592876323304,
+            "mae_u8": 8.204383797544175
+          },
+          "eevee": {
+            "psnr_db": 19.538183792193443,
+            "mae_u8": 17.801254778641017
+          }
+        },
+        {
+          "id": "IMG_20260201_161607",
+          "size": [
+            476,
+            636
+          ],
+          "native": {
+            "psnr_db": 24.96566890645017,
+            "mae_u8": 7.835884511037119
+          },
+          "eevee": {
+            "psnr_db": 19.783661046661905,
+            "mae_u8": 16.87133674224407
+          }
+        },
+        {
+          "id": "IMG_20260201_161629",
+          "size": [
+            476,
+            636
+          ],
+          "native": {
+            "psnr_db": 22.56509854484813,
+            "mae_u8": 12.089516938851013
+          },
+          "eevee": {
+            "psnr_db": 19.283523680965363,
+            "mae_u8": 18.127388219438718
+          }
+        }
+      ]
+    },
+    "room": {
+      "total": 9,
+      "scored": 7,
+      "mean_native_psnr_db": 21.649066045907563,
+      "mean_eevee_psnr_db": 17.949688132119846,
+      "views": [
+        {
+          "id": "45_DSC0001",
+          "size": [
+            384,
+            256
+          ],
+          "native": {
+            "psnr_db": 25.377292746394012,
+            "mae_u8": 9.740227593315971
+          },
+          "eevee": {
+            "psnr_db": 20.093157910002923,
+            "mae_u8": 20.648440890842014
+          }
+        },
+        {
+          "id": "45_DSC0029",
+          "size": [
+            384,
+            256
+          ],
+          "native": {
+            "psnr_db": 20.820457431123977,
+            "mae_u8": 21.028157552083332
+          },
+          "eevee": {
+            "psnr_db": 13.954738525499813,
+            "mae_u8": 46.064242892795136
+          }
+        },
+        {
+          "id": "45_DSC0043",
+          "size": [
+            384,
+            256
+          ],
+          "native": {
+            "psnr_db": 23.124341314212344,
+            "mae_u8": 13.258748372395834
+          },
+          "eevee": {
+            "psnr_db": 22.987470833149114,
+            "mae_u8": 13.378306070963541
+          }
+        },
+        {
+          "id": "45_DSC0057",
+          "size": [
+            384,
+            256
+          ],
+          "native": {
+            "psnr_db": 20.389264707124664,
+            "mae_u8": 17.865186903211807
+          },
+          "eevee": {
+            "psnr_db": 18.65708078007525,
+            "mae_u8": 26.08116997612847
+          }
+        },
+        {
+          "id": "45_DSC0071",
+          "size": [
+            384,
+            256
+          ],
+          "native": {
+            "psnr_db": 20.939184136859023,
+            "mae_u8": 12.845818413628471
+          },
+          "eevee": {
+            "psnr_db": 15.30530229699908,
+            "mae_u8": 38.14848158094618
+          }
+        },
+        {
+          "id": "45_DSC0085",
+          "size": [
+            384,
+            256
+          ],
+          "native": {
+            "psnr_db": 21.874842363067483,
+            "mae_u8": 15.458777533637154
+          },
+          "eevee": {
+            "psnr_db": 19.497264395788232,
+            "mae_u8": 24.02425808376736
+          }
+        },
+        {
+          "id": "45_DSC0099",
+          "size": [
+            384,
+            256
+          ],
+          "native": {
+            "psnr_db": 19.01807962257143,
+            "mae_u8": 19.719790988498264
+          },
+          "eevee": {
+            "psnr_db": 15.152802183324498,
+            "mae_u8": 40.767907036675346
+          }
+        }
+      ]
+    }
+  }
+}
